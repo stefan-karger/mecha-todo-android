@@ -6,11 +6,11 @@ Build the application described in [IDEA.md](IDEA.md), then prepare it for Googl
 
 ## 1. Scope and working rules
 
-The deliverable is a tested native task application with exact-once XP, Active/Standby/Completed, editing, deletion and Undo, durable unfinished input, Settings, local erasure, automatic branded light/dark appearance, and the approved identity. It includes a signed release candidate, English Play material, privacy/support readiness, and evidence for the required submission checks.
+The deliverable is a tested native task application with exact-once XP, Active/Standby/Completed, editing, deletion and Undo, durable unfinished input, Settings, local erasure, automatic branded light/dark appearance, an English and German interface, and the approved identity. It includes automated GitHub releases, a signed release candidate built by them, English and German Play material, privacy/support readiness, and evidence for the required submission checks.
 
 The application is free, has no ads or purchases, and targets teenagers and adults. It has no account, backend, synchronization, analytics, reminders, import/export, app backup or device transfer. The publisher uses a new organization Play developer account for the owner's business. Optional press kits, social campaigns and a marketing website are outside delivery.
 
-- Preserve `stefankarger.mechatodo`, minSdk 26, compileSdk/targetSdk 37, initial versionName `1.0` and versionCode `1`. Subsequent uploaded builds need increasing version codes.
+- Preserve `stefankarger.mechatodo`, minSdk 26, compileSdk/targetSdk 37, and start at version 1.0.0. The changesets version in `package.json` drives versionName and versionCode as described in IDEA section 14; every uploaded build needs a version bump.
 - Keep one `:app` module, one task-screen ViewModel, one concrete repository, Room, pure rule functions and manual dependency injection. Follow [KISS_GUIDELINES.md](KISS_GUIDELINES.md).
 - Treat [_reference/mecha-todo](../_reference/mecha-todo/) as read-only. Run reference tooling only in a disposable copy outside that directory. Port behavior and geometry, not browser architecture.
 - Apply every row of the register of differences from Web V1 in IDEA section 13. In particular, LINK and upcoming COMBO coexist; system appearance selects the branded palettes; update metadata tolerates clock rollback; inline edits do not save on blur.
@@ -34,7 +34,7 @@ The existing stack is AGP 9.4.1, Gradle 9.6.0, Kotlin Compose plugin 2.2.10 and 
 | 05 | Screen state, drafts, lifecycle and Undo | 04 | Implementer |
 | 06 | Native task interaction | 05 | Implementer |
 | 07 | Settings, theme, accessibility and identity | 06 | Implementer |
-| 08 | Device, failure and release-candidate acceptance | 07 | Implementer, with physical-device support from owner |
+| 08 | Release workflow, device, failure and release-candidate acceptance | 07 | Implementer, with physical-device support and GitHub/Play secrets from owner |
 | 09 | Store assets, internal test and submission handoff | 08 plus external prerequisites | Implementer and publisher |
 
 Rule work and storage preparation can overlap after phase 01. Asset conversion and policy drafting can begin before phase 07, but their acceptance depends on the integrated app. Owner account and support-page work can proceed alongside development. Request the D-U-N-S number early: Dun & Bradstreet can take up to 30 days, and the organization account cannot be created without it.
@@ -47,23 +47,26 @@ The phases above are acceptance gates grouped by layer. The repository's to-tick
 
 | Ticket | Slice | Blocked by | Phase gates touched |
 | --- | --- | --- | --- |
-| 01 | Walking skeleton with protected storage: pinned dependencies, container, Room file in the no-backup directory behind the nondeleting open path, new-file versus existing-file check, Opening then an empty Ready screen or LocalDataProblem with Retry, backup disabled | None | 01, 03 |
-| 02 | Add a task: exact normalization and messages, creation order, capacity placement, composer, three sections with disclosures, counts and empty states | 01 | 02, 04, 06 |
-| 03 | Complete and reopen with exact-once XP: award rules, day keys, clock bounds, completion order, promotion, HUD level and progress, completion feedback | 02 | 02, 04, 06 |
-| 04 | Rank identity: ranks, designations, pips, the nine native badge vectors, HUD identity and feedback priority | 03 | 02, 07 |
-| 05 | Daily indicators: LINK READY/ACTIVE and ordinal-based COMBO hints, refreshed on foreground, mutation, clock change and local midnight | 03 | 02, 05 |
-| 06 | Inline editing: Save, Cancel, Escape, IME Done, the changed-edit guard and clamped updatedAt | 02 | 04, 06 |
-| 07 | Delete and Undo: retained awards, promotion after an Active delete, accessibility-adjusted monotonic deadline, newest offer by commit order | 03 | 04, 05 |
-| 08 | History and consistent snapshots: Standby and Completed prefixes of 20 plus one, "Show 20 more" and "Show 20 older", one read transaction per snapshot | 03 | 04 |
-| 09 | Durable drafts and restoration: both draft rows, serialized writes, the restoration matrix and draft failure warnings | 06 | 05, 06 |
-| 10 | Startup trust and failure states: raw storage-class and domain validation over all tables, quick_check, the load-failure screen, healthy and unreadable-file erase | 07, 09 | 03, 04, 05 |
-| 11 | Settings and appearance: Settings overlay, light and dark palettes, JetBrains Mono, offline policy text and the erase entry point | 04, 10 | 07 |
-| 12 | Launcher icon and system splash integration | 01 | 07 |
-| 13 | Adaptive layout, insets, IME and the accessibility pass | 08, 09, 11 | 06, 07 |
-| 14 | Device, failure and deep-history acceptance on the release candidate | 05, 12, 13 | 08 |
-| 15 | Store assets, internal test and submission handoff | 14 and the owner prerequisites | 09 |
+| 01 | Walking skeleton with protected storage: pinned dependencies, container, Room file in the no-backup directory behind the nondeleting open path, new-file versus existing-file check, Opening then an empty Ready screen or LocalDataProblem with Retry, backup disabled, English and German string resources with the locale config | None | 01, 03 |
+| 02 | GitHub check workflow: debug build, unit tests and lint on every push and pull request | 01 | 01 |
+| 03 | Add a task: exact normalization and messages, creation order, capacity placement, composer, three sections with disclosures, counts and empty states | 01 | 02, 04, 06 |
+| 04 | Complete and reopen with exact-once XP: award rules, day keys, clock bounds, completion order, promotion, HUD level and progress, completion feedback | 03 | 02, 04, 06 |
+| 05 | Rank identity: ranks, designations, pips, the nine native badge vectors, HUD identity and feedback priority | 04 | 02, 07 |
+| 06 | Daily indicators: LINK READY/ACTIVE and ordinal-based COMBO hints, refreshed on foreground, mutation, clock change and local midnight | 04 | 02, 05 |
+| 07 | Inline editing: Save, Cancel, Escape, IME Done, the changed-edit guard and clamped updatedAt | 03 | 04, 06 |
+| 08 | Delete and Undo: retained awards, promotion after an Active delete, accessibility-adjusted monotonic deadline, newest offer by commit order | 04 | 04, 05 |
+| 09 | History and consistent snapshots: Standby and Completed prefixes of 20 plus one, "Show 20 more" and "Show 20 older", one read transaction per snapshot | 04 | 04 |
+| 10 | Durable drafts and restoration: both draft rows, serialized writes, the restoration matrix and draft failure warnings | 07 | 05, 06 |
+| 11 | Startup trust and failure states: raw storage-class and domain validation over all tables, quick_check, the load-failure screen, healthy and unreadable-file erase | 08, 10 | 03, 04, 05 |
+| 12 | Settings and appearance: Settings overlay, light and dark palettes, JetBrains Mono, offline policy text in both languages and the erase entry point | 05, 11 | 07 |
+| 13 | Launcher icon and system splash integration | 01 | 07 |
+| 14 | Adaptive layout, insets, IME and the accessibility pass in both languages | 09, 10, 12 | 06, 07 |
+| 15 | Release workflow: changesets version pull request, version from `package.json`, signed App Bundle and APK, GitHub Release with notes and files | 02 and the owner's signing secrets | 08 |
+| 16 | Device, failure and deep-history acceptance on a release candidate built by ticket 15 | 06, 13, 14, 15 | 08 |
+| 17 | Automatic upload of the App Bundle to the Play internal track | 15, the organization account, the first manual upload and the service account | 08, 09 |
+| 18 | Store assets in English and German, internal test and submission handoff | 16, 17 and the owner prerequisites | 09 |
 
-Each ticket adds the tests for its own behavior: pure rules as JVM tests, storage behavior in file-backed instrumented tests, and interaction in Compose tests. Startup validation grows with each table and is completed in ticket 10. Room schema version 1 may still change during development, with its export updated each time. Freeze it before the first build reaches any tester, because closed-test users keep real data and every later change then needs a migration.
+Each ticket adds the tests for its own behavior: pure rules as JVM tests, storage behavior in file-backed instrumented tests, and interaction in Compose tests. Each ticket that adds user-visible text adds the English and German strings together. Startup validation grows with each table and is completed in ticket 11. Room schema version 1 may still change during development, with its export updated each time. Freeze it before the first build reaches any tester, because internal-test users keep real data and every later change then needs a migration.
 
 ## 3. Phase 01: establish the build and test foundation
 
@@ -76,8 +79,10 @@ Work in the version catalog, app Gradle configuration, application container and
 5. Configure Room schema export to `app/schemas/` and make exported schemas available to instrumented tests. Use the existing JVM, Android and Compose test source sets.
 6. Provide controllable clocks, timezones, IDs and elapsed time for behavior tests. Use ordinary constructor arguments and test fixtures, without a general test framework or production service interfaces.
 7. Create `docs/release-checklist.md` during implementation. Map IDEA acceptance areas to test names, commands, artifact versions and actual device configurations. Create local run evidence under `.scratch/native-v1-design/verification/` without task content, credentials or identity documents.
+8. Create `res/values/strings.xml` (English, default) and `res/values-de/strings.xml` (German). Enable AGP's generated locale config with `unqualifiedResLocale=en-US` and make lint `MissingTranslation` an error.
+9. Add the GitHub check workflow: debug build, unit tests and lint on every push and pull request.
 
-Exit when a clean debug build, unit-test task and Android lint run succeed; a configured emulator runs the instrumented test runner; and selected dependencies work together. Record any pre-existing failure before changing code. Do not mark an emulator or API as covered merely because it is installed.
+Exit when a clean debug build, unit-test task and Android lint run succeed, locally and in the GitHub check workflow; a configured emulator runs the instrumented test runner; and selected dependencies work together. Record any pre-existing failure before changing code. Do not mark an emulator or API as covered merely because it is installed.
 
 ## 4. Phase 02: implement pure rules and reference parity
 
@@ -169,13 +174,15 @@ Complete the approved visual and platform behavior in IDEA sections 9 through 11
 5. Integrate the [system splash resources](assets/splash/README.md) before `super.onCreate`. Match the splash, ordinary window, system icons and first Compose background in light and dark modes. Keep the colored helmet. Show Opening for slow validation rather than extending a brand timer.
 6. Keep edge-to-edge and adjustResize, with one owner for each system/cutout/caption/IME inset. Check gesture and three-button navigation without duplicate bottom padding.
 7. Supply 48 dp minimum targets, independent row-action semantics, heading/disclosure states, progress semantics, visible keyboard focus and polite one-time announcements. Hide duplicate badge/decorative separator speech. Verify controls remain reachable at 200% font scale and enlarged display size.
-8. Write the final English policy and data-loss copy from actual implementation behavior. Bundle it offline. Link the public policy and support address through user actions without appending task data. Keep website/support handling distinct from the app's device-local behavior.
+8. Write the final English and German policy and data-loss copy from actual implementation behavior. Bundle it offline. Link the public policy and support address through user actions without appending task data. Keep website/support handling distinct from the app's device-local behavior.
 
 Exit with native visual comparisons for all badge families, long designations, both themes, normal/error/confirmation states and launcher masks. Verify Settings/erase flows and reduced animations. Run the local launcher consistency script when integrating assets; do not regenerate approved art without a concrete correction.
 
 ## 10. Phase 08: complete acceptance on devices and failure fixtures
 
-Populate the full verification matrix from IDEA section 12. Record actual OS builds, sizes and devices, not only broad labels such as "tablet tested".
+Start by adding the release workflow from IDEA section 14: the changesets version pull request, `versionName` and `versionCode` from `package.json`, the signed App Bundle and APK, and the GitHub Release. Add the optional internal-track upload once the owner has made the first manual upload and created the service account. Run all acceptance below on a candidate built by this workflow.
+
+Populate the full verification matrix from IDEA section 12 in English and German. Record actual OS builds, sizes and devices, not only broad labels such as "tablet tested".
 
 | Configuration | Required evidence |
 | --- | --- |
@@ -204,12 +211,12 @@ Exit only when required evidence passes for the release candidate. Record defect
 Use [IDEA section 14](IDEA.md#14-google-play-and-launch-preparation) for the verified policy baseline and official links. Recheck the actual Console and current official requirements at submission time. Policies and account approval are external facts, not guarantees made by this plan.
 
 - Produce a signed Android App Bundle with an owner-controlled upload key and Play App Signing. Confirm package ownership before the first upload. Keep keystores, passwords, identity documents and recovery details out of the repository.
-- Retain versionName `1.0` for the launch candidate; increase versionCode for each uploaded replacement as required. Record which code, build revision and signing identity the acceptance evidence covers.
-- Prepare the approved 512 by 512 icon, a 1024 by 500 feature graphic and six English phone screenshots covering focus, XP, rank, Active/Standby, momentum and privacy. Include truthful light/dark presentation and tablet material appropriate to the supported listing. Six is the chosen narrative, not a universal Play minimum.
+- Release the launch candidate as version 1.0.0 through the release workflow; every uploaded replacement needs a new changeset and version bump. Record which code, build revision and signing identity the acceptance evidence covers.
+- Prepare the approved 512 by 512 icon, a 1024 by 500 feature graphic and six phone screenshots in English and in German, covering focus, XP, rank, Active/Standby, momentum and privacy. Include truthful light/dark presentation and tablet material appropriate to the supported listing. Six is the chosen narrative, not a universal Play minimum.
 - Capture real native UI from valid deterministic records. Keep clean captures and annotated exports outside runtime resources. Derive levels/ranks from actual awards; do not use impossible debug states for store images.
-- Prepare the title `Mecha Todo`, short/full descriptions, screenshot alt text and `1.0` release notes. Preserve `MECHA//TODO` in allowed display contexts. Avoid pixel/procedural badge wording, a separate progression-screen claim and medical benefit claims.
+- Prepare the title `Mecha Todo` and the short/full descriptions, screenshot alt text and 1.0.0 release notes in English and German. Preserve `MECHA//TODO` in allowed display contexts. Avoid pixel/procedural badge wording, a separate progression-screen claim and medical benefit claims.
 - Prepare Data safety, privacy, content rating, target audience, ads, app access, Health and Financial features declarations from the audited release. Set the selected age groups to 13-15, 16-17 and 18-and-over; content rating remains a separate questionnaire. Use all countries the verified account permits.
-- Publish and verify the agreed English privacy page and support alias through the owner. Confirm that the page loads without login and matches the bundled text. No marketing website is required.
+- Publish and verify both policy pages and support@stefan-karger.de through the owner. Confirm that both pages load without login and match the bundled texts. No marketing website is required.
 - Run an internal test of the release candidate on several real devices, record feedback and resulting fixes, and rerun affected acceptance checks. Organization accounts have no mandatory closed test or production-access application.
 - Assemble the submission handoff with artifact hashes, version/revision, required test results, declarations, store assets and remaining Console actions. Stop before actual publication unless separately instructed.
 
@@ -224,8 +231,9 @@ The [store and press brief](MECHA_TODO_APP_STORE_PRESS_IDEA.md) supplies screens
 | D-U-N-S number | Now; it can take up to 30 days | Dun & Bradstreet confirms the number, with legal name and address exactly as they will appear in the Google payments profile |
 | Organization Play account | After the D-U-N-S number arrives | Owner completes registration, fee, payments profile, official phone, website, contact and developer details, and the trader status declaration; Console permits uploads |
 | Package ownership and signing | Before the first upload | Correct app entry and stable application ID; accepted signed bundle; private owner-controlled key/recovery arrangements |
-| Privacy page | Draft alongside implementation, finalize against release | `https://stefan-karger.de/mecha-todo/privacy` is public, English and consistent with the bundled policy |
-| Support alias | Alongside implementation | Test mail to `mecha-todo@stefan-karger.de` reaches the owner's inbox |
+| Privacy pages | Draft alongside implementation, finalize against release | `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/` and `https://stefan-karger.de/apps/mecha-todo/datenschutz/` are public and match the bundled English and German texts |
+| Support email | Alongside implementation | Test mail to `support@stefan-karger.de` reaches the owner's inbox |
+| Signing and API secrets | Before ticket 15 and ticket 17 | Upload keystore, passwords and alias stored as GitHub Actions secrets; Play Developer API service account invited in Play Console without production release rights |
 | Internal test | After an eligible candidate is ready | A few real users install through the internal track; feedback and fixes are recorded. Not a Console requirement for organization accounts |
 | Distribution declarations | Before submission | Account/country obligations and all required app declarations are complete for the final release |
 
@@ -264,6 +272,8 @@ An unsigned bundle build does not establish signing readiness. Test installation
 | Input, editing guards, restoration, pagination and feedback | Compose interaction tests and physical IME checks | 06, 08 |
 | Theme, geometry, accessibility, insets and splash | Native visual/state tests and named device review | 07, 08 |
 | No backup/transfer and offline/privacy behavior | Manifest/transport audit and offline release smoke test | 08 |
+| English and German interface | Lint `MissingTranslation`, Compose tests and device review in both locales | 01, 06, 08 |
+| Release automation | A real workflow run that produces the version pull request, the GitHub Release and, once enabled, the internal-track upload | 08 |
 | Deep history, target/min API and 16 KB compatibility | Measured fixture runs and artifact/device evidence | 08 |
 | Publisher, signing, store material and production eligibility | Owner/Console evidence and submission artifact manifest | 09 |
 

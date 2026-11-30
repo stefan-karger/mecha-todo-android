@@ -1,6 +1,6 @@
 # MECHA//TODO Google Play and press asset brief
 
-Status: aligned with the design confirmed on 2026-09-23. [IDEA.md](IDEA.md) defines product behavior and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) defines delivery and acceptance. Required work is the English Google Play package. Optional press and social concepts below are retained for future use and are outside V1 delivery.
+Status: aligned with the design confirmed on 2026-09-23. [IDEA.md](IDEA.md) defines product behavior and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) defines delivery and acceptance. Required work is the Google Play package in English (default) and German. Optional press and social concepts below are retained for future use and are outside V1 delivery.
 
 The six phone screenshots are the selected story, not a universal Play screenshot requirement. Capture the completed native app with valid records and include both branded appearances. This brief does not certify the current skeleton, privacy behavior or unpublished support endpoints.
 
@@ -112,20 +112,20 @@ Create the following assets before the first production submission.
 play-store/
 ├─ icon/
 │  └─ play-icon-512.png
-├─ feature/
-│  └─ feature-graphic-1024x500.png
-├─ screenshots/
-│  └─ phone/
-│     ├─ 01-focus.png
-│     ├─ 02-xp.png
-│     ├─ 03-rank.png
-│     ├─ 04-standby.png
-│     ├─ 05-combo.png
-│     └─ 06-privacy.png
-├─ listing/
-│  └─ en.md
-├─ release-notes/
-│  └─ 1.0.md
+├─ en-US/
+│  ├─ listing.md
+│  ├─ release-notes-1.0.0.md
+│  ├─ feature-graphic-1024x500.png
+│  └─ screenshots/
+│     └─ phone/
+│        ├─ 01-focus.png
+│        ├─ 02-xp.png
+│        ├─ 03-rank.png
+│        ├─ 04-standby.png
+│        ├─ 05-combo.png
+│        └─ 06-privacy.png
+├─ de-DE/
+│  └─ the same files, captured from the German app
 └─ compliance-notes/
    ├─ privacy.md
    ├─ data-safety.md
@@ -1137,18 +1137,19 @@ Framework: Kotlin + Jetpack Compose
 Category: Productivity
 Developer: legal organization name from the Dun & Bradstreet profile (organization Play account, Q31)
 Application ID: stefankarger.mechatodo
-Launch version: 1.0
-Initial versionCode: 1
+Launch version: 1.0.0 (from the changesets version)
+Initial versionCode: 1000000 (derived from the version)
 Pricing: Free, no purchases
 Ads: None
 Account required: No
 Cloud sync: No
 Data model: App-private device-local storage, no app backup or transfer
-Language: English interface and store material
+Language: English (default) and German interface and store material
 Audience: Teenagers and adults, ages 13 and up
 Publisher website: https://stefan-karger.de
-Support email: mecha-todo@stefan-karger.de
-Privacy policy: https://stefan-karger.de/mecha-todo/privacy
+Support email: support@stefan-karger.de
+Privacy policy: https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/ (English)
+Datenschutzerklärung: https://stefan-karger.de/apps/mecha-todo/datenschutz/ (German)
 ```
 
 The owner must activate the support alias and publish the policy before submission. These addresses are agreed destinations, not a claim that they are live. No marketing website or public native source repository is required.
@@ -1223,7 +1224,7 @@ Avoid loading the card with feature lists.
 
 ## 29. Language Strategy
 
-Ship English-only interface, listing text, screenshots and release notes. Multilingual user-entered task text remains supported. Translation is outside V1 delivery.
+Ship the interface, listing text, screenshots and release notes in English (default, `en-US`) and German (`de-DE`). Play supports a translated listing with its own screenshots and feature graphic; without German graphics, Play falls back to the English ones. Capture German screenshots from the app running in German, never by editing English captures. German annotations and listing text need owner approval like the English ones; draft them in the store-assets ticket. Multilingual user-entered task text remains supported.
 
 #### English annotation set
 
@@ -1360,21 +1361,19 @@ The fixture must never be exposed in production UI.
 
 ## 34. Asset Naming Convention
 
-Use the names from the inventory in section 4, under the location in section 35. V1 ships English only, so no language folder is needed. Record each capture's pixel size in `manifest.md` instead of in the file name.
+Use the names from the inventory in section 4, under the location in section 35. Each Play language has its own folder named after the Play locale. Record each capture's pixel size in `manifest.md` instead of in the file name.
 
 ```text
 docs/release-assets/1.0/play-store/
 ├─ icon/play-icon-512.png
-├─ feature/feature-graphic-1024x500.png
-└─ screenshots/
-   ├─ phone/
-   │  ├─ 01-focus.png
-   │  ├─ 02-xp.png
-   │  ├─ 03-rank.png
-   │  ├─ 04-standby.png
-   │  ├─ 05-combo.png
-   │  └─ 06-privacy.png
-   └─ tablet/        only if tablet screenshots are produced
+├─ en-US/
+│  ├─ listing.md
+│  ├─ release-notes-1.0.0.md
+│  ├─ feature-graphic-1024x500.png
+│  └─ screenshots/
+│     ├─ phone/01-focus.png … 06-privacy.png
+│     └─ tablet/        only if tablet screenshots are produced
+└─ de-DE/               the same structure in German
 ```
 
 ---
@@ -1416,7 +1415,7 @@ The agent receiving this handoff should:
 7. capture the six clean screenshots,
 8. create annotated versions using this brief,
 9. export final Play Store graphics,
-10. prepare English listing copy,
+10. prepare English and German listing copy,
 11. verify both branded light and dark presentation,
 12. prepare initial release notes,
 13. align privacy and support copy with the approved endpoints and verified release,
@@ -1458,8 +1457,8 @@ The required Play package is complete when the screenshot, store-graphics and te
 - [ ] Full description is finalized.
 - [ ] Initial release notes are finalized.
 - [ ] Screenshot alt text exists.
-- [ ] English copy has been proofread.
-- [ ] All release copy is English, matching the approved V1 language scope.
+- [ ] English and German copy have been proofread.
+- [ ] Every release text and screenshot exists in English and German, matching the approved V1 language scope.
 - [ ] Privacy wording matches the actual application.
 
 ### Optional future press package, excluded from V1 acceptance

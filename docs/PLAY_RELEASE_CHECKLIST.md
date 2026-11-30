@@ -9,24 +9,34 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [ ] **D-U-N-S-Nummer beantragen.** Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
 - [ ] **Name und Adresse im D&B-Eintrag prüfen.** Sie müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Rechtsform und Straße. Abweichungen blockieren die Verifizierung.
 - [ ] **Kontotyp klären.** Google beschreibt Organisationskonten für Unternehmen mit "commercial, industrial, professional, or governmental activities". Ob ein Einzelunternehmen dazu zählt, sagen die Hilfeseiten nicht ausdrücklich. Kläre das vor Zahlung der Gebühr, denn der Kontotyp muss zum tatsächlichen Herausgeber passen.
-- [ ] **Öffentliche Angaben festlegen.** Bei Organisationskonten zeigt Google im Store den rechtlichen Namen, die D-U-N-S-Nummer, die Geschäftsadresse, die Entwickler-E-Mail und die Entwickler-Telefonnummer. Verwende dafür Firmennummer, Firmen-E-Mail und Geschäftsadresse, keine privaten Daten.
-  - [x] Firmen-Telefonnummer vorhanden
-  - [x] Firmen-E-Mail vorhanden
+- [x] Firmen-Telefonnummer und Firmen-E-Mail vorhanden.
+- [x] **E-Mail-Rollen festgelegt.** Bei Organisationskonten zeigt Google im Store den rechtlichen Namen, die D-U-N-S-Nummer, die Geschäftsadresse sowie Entwickler-E-Mail und -Telefon.
+
+  | Adresse | Verwendung | Öffentlich |
+  | --- | --- | --- |
+  | `play@stefan-karger.de` (Alias von kontakt@) | Login des Google-Kontos für die Play Console | nein |
+  | `kontakt@stefan-karger.de` | Kontakt-E-Mail des Kontos, über die Google dich erreicht | nein |
+  | `support@stefan-karger.de` | Entwickler-E-Mail im Store, Support-Adresse in der App und in der Datenschutzerklärung | ja |
 
 ## 2. Website stefan-karger.de
 
-- [x] Website ist online.
-- [ ] **Datenschutzseite** unter `https://stefan-karger.de/mecha-todo/privacy`. Wenn du eine andere URL willst, sag es mir, damit App und Docs passen. Anforderungen: öffentlich, ohne Login, als normale Webseite statt PDF, auf Englisch, mit der Überschrift "MECHA//TODO privacy policy". Sie nennt den Herausgeber mit rechtlichem Namen und einen Kontakt.
-- [ ] **Text der Datenschutzerklärung (ich).** Ich schreibe ihn aus dem tatsächlichen Verhalten der fertigen App. Die Webseite muss wörtlich mit dem Text in den App-Einstellungen übereinstimmen. Stelle ihn erst online, wenn die Release-Version feststeht.
-- [ ] **Impressum und allgemeine Datenschutzerklärung der Website.** Für geschäftsmäßige Websites in Deutschland sind sie in der Regel Pflicht. Lass das rechtlich prüfen; es ist nicht Teil der App-Policy.
-- [ ] **Support-E-Mail festlegen.** Entweder der vereinbarte Alias `mecha-todo@stefan-karger.de` oder deine Firmen-E-Mail. Sie erscheint öffentlich im Store und in der App. Schicke eine Testmail und prüfe, dass sie ankommt.
+- [x] Website ist online, mit Deutsch unter `/` und Englisch unter `/en/`.
+- [x] Impressum ist verlinkt (`/impressum/`, englisch `/en/legal-notice/`). Lass rechtlich prüfen, ob es für den App-Vertrieb ausreicht.
+- [ ] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache:
+  - Englisch: `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/`, Überschrift "MECHA//TODO privacy policy". Diese URL kommt in die Play Console.
+  - Deutsch: `https://stefan-karger.de/apps/mecha-todo/datenschutz/`, Überschrift "Datenschutzerklärung für MECHA//TODO".
+  - Optional eine kurze App-Seite unter `/en/apps/mecha-todo/` und `/apps/mecha-todo/`, wie bei n8n.
+  - Beide Seiten verlinken aufeinander.
+  - Googles Anforderungen: HTTPS mit gültigem Zertifikat, weltweit ohne Login und ohne Geoblocking erreichbar, normale Webseite statt PDF, klar als Datenschutzerklärung betitelt, App oder Herausgeber genannt. Eine Sprache schreibt Google nicht vor. Weil die App standardmäßig englisch ist, brauchst du trotzdem beide Fassungen.
+- [ ] **Text beider Fassungen (ich).** Ich schreibe ihn aus dem tatsächlichen Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht.
+- [ ] **Support-E-Mail testen:** eine Testmail an `support@stefan-karger.de` schicken und den Empfang prüfen.
 
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
 
-- [ ] Google-Konto für die Console mit aktivierter 2-Schritt-Bestätigung vorbereiten.
+- [ ] Ein Google-Konto mit `play@stefan-karger.de` anlegen und die 2-Schritt-Bestätigung aktivieren.
 - [ ] Konto vom Typ "Organisation" anlegen und die einmalige Gebühr zahlen (am 2026-09-23 waren es 25 USD; den Betrag zeigt die Console).
 - [ ] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B anlegen.
-- [ ] Offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson sowie Entwickler-E-Mail und -Telefon eintragen.
+- [ ] Eintragen: offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon.
 - [ ] **Händlerstatus (Trader) nach dem EU Digital Services Act** direkt bei der Kontoerstellung erklären. Bei einem Unternehmen ist das in der Regel "Händler"; im Zweifel rechtlich prüfen.
 - [ ] Verifizierung durch Google abwarten.
 - Entfällt beim Organisationskonto: der geschlossene Test mit 12 Testern über 14 Tage und die Verifizierung eines physischen Android-Geräts. Beides gilt nur für neue persönliche Konten.
@@ -35,21 +45,32 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [ ] App in der Console anlegen: Name "Mecha Todo", Standardsprache Englisch (USA), Typ App (kein Spiel), kostenlos.
   - Achtung: Eine einmal kostenlos veröffentlichte App lässt sich nicht mehr auf kostenpflichtig umstellen. Das passt zur Entscheidung "kostenlos, ohne Käufe".
+- [ ] Übersetzung Deutsch (de-DE) für den Store-Eintrag hinzufügen.
 - [ ] Paketname `stefankarger.mechatodo` bestätigen. Er wird mit dem ersten Upload dauerhaft festgelegt.
-- [ ] Play App Signing aktiviert lassen.
-- [ ] **Upload-Schlüssel (ich, mit dir).** Ich erzeuge die Keystore-Datei mit dir. Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup, niemals ins Repository.
+- [ ] **Signaturstrategie entscheiden** (siehe IDEA Abschnitt 14, "Build and release pipeline"). Entweder du lässt Google den App-Signaturschlüssel erzeugen: Dann sind die GitHub-APK und die Play-Installation nicht gegeneinander austauschbar. Oder du erzeugst ihn selbst und lädst ihn bei Play App Signing hoch: Dann sind beide austauschbar, aber der Schlüssel liegt in den GitHub-Secrets.
+- [ ] **Upload-Schlüssel (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup, niemals ins Repository.
 
-## 5. Store-Eintrag (Inhalte liefere ich, du prüfst)
+## 5. GitHub-Automatisierung
 
-- [ ] Titel `Mecha Todo` (höchstens 30 Zeichen), Kurzbeschreibung (höchstens 80), Beschreibung (höchstens 4.000).
+- [ ] **Signatur-Secrets** im GitHub-Repository unter Settings > Secrets and variables > Actions anlegen (ich sage dir die Namen): Keystore als Base64, Keystore-Passwort, Key-Alias, Key-Passwort.
+- [ ] **Erstes App Bundle manuell hochladen.** Die API kann eine neue App nicht registrieren. Lade das erste vom Workflow gebaute `.aab` in der Console in den internen Test-Track.
+- [ ] **Dienstkonto für die automatische Übertragung:**
+  - In der Google Cloud ein Projekt anlegen und die "Google Play Android Developer API" aktivieren.
+  - Ein Dienstkonto erstellen und einen JSON-Schlüssel herunterladen.
+  - In der Play Console unter "Nutzer und Berechtigungen" das Dienstkonto einladen. Gib ihm nur Rechte für Test-Tracks, keine für Produktions-Releases.
+  - Den JSON-Schlüssel als GitHub-Secret hinterlegen und die lokale Datei danach löschen.
+
+## 6. Store-Eintrag (Inhalte liefere ich, du prüfst)
+
+- [ ] Englisch und Deutsch jeweils: Titel `Mecha Todo` (höchstens 30 Zeichen), Kurzbeschreibung (höchstens 80), Beschreibung (höchstens 4.000).
 - [ ] App-Symbol 512 × 512 (liegt bereits vor: `docs/assets/appicon/google-play-icon.png`).
-- [ ] Feature-Grafik 1024 × 500 (ich).
-- [ ] Sechs Smartphone-Screenshots, hell und dunkel, aus der echten App (ich). Tablet-Screenshots, falls die App für Tablets beworben wird.
-- [ ] Kategorie "Productivity", Kontakt-E-Mail, Website, Datenschutz-URL.
+- [ ] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich).
+- [ ] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird.
+- [ ] Kategorie "Productivity", Kontakt-E-Mail `support@stefan-karger.de`, Website, Datenschutz-URL (englisch).
 
-## 6. App-Inhalte (Erklärungen in der Console)
+## 7. App-Inhalte (Erklärungen in der Console)
 
-- [ ] Datenschutzerklärung: URL aus Abschnitt 2.
+- [ ] Datenschutzerklärung: englische URL aus Abschnitt 2.
 - [ ] Datensicherheit (Data safety): voraussichtlich "keine Daten erhoben oder geteilt". Ich bestätige das erst nach dem Audit der fertigen Release-Version.
 - [ ] Werbung: "enthält keine Werbung".
 - [ ] App-Zugriff: keine Anmeldung nötig, alle Funktionen frei zugänglich.
@@ -59,22 +80,24 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [ ] Werbe-ID: wird nicht verwendet.
 - [ ] Länder: alle, die das Konto zulässt.
 
-## 7. Vor dem Live-Schalten
+## 8. Vor dem Live-Schalten
 
-- [ ] **Release-Kandidat (ich).** Alle Prüfungen aus Phase 08 bestanden, mit Nachweisen in `docs/release-checklist.md`.
+- [ ] **Release-Kandidat (ich).** Er ist vom Release-Workflow gebaut und hat alle Prüfungen aus Phase 08 bestanden, mit Nachweisen in `docs/release-checklist.md`.
 - [ ] Ziel-API: Google verlangt seit 2026-08-31 mindestens API 36. Die App zielt auf API 37 und erfüllt das.
-- [ ] **Interner Test.** Das signierte App Bundle in den internen Test-Track laden. Installiere es auf 2 bis 3 echten Geräten über den Play Store und teste den Kernablauf: Aufgabe anlegen, abschließen, XP, Löschen mit Undo, Einstellungen, Erase, Neustart und Flugmodus. Freiwillig, aber dringend empfohlen.
+- [ ] **Interner Test.** Installiere die App aus dem internen Test-Track auf 2 bis 3 echten Geräten, mindestens eines auf Deutsch. Teste den Kernablauf: Aufgabe anlegen, abschließen, XP, Löschen mit Undo, Einstellungen, Erase, Neustart und Flugmodus. Freiwillig, aber dringend empfohlen.
 - [ ] Den Pre-Launch-Bericht der Console auf Abstürze und Barrierefreiheitshinweise prüfen.
 
-## 8. Live schalten
+## 9. Live schalten
 
-- [ ] Produktions-Release mit Version 1.0 und den Release Notes anlegen.
+- [ ] Das geprüfte Release aus dem internen Test in die Produktion übernehmen, mit Release Notes in Englisch und Deutsch.
 - [ ] Optional "Verwaltete Veröffentlichung" aktivieren. Dann geht die App nach der Freigabe erst live, wenn du auf "Veröffentlichen" klickst.
 - [ ] Zur Prüfung einreichen. Die Prüfung neuer Apps kann mehrere Tage dauern.
-- [ ] Nach der Freigabe den Store-Eintrag kontrollieren: Name, Entwicklerangaben und Datenschutzlink. Die App einmal frisch aus dem Store installieren.
+- [ ] Nach der Freigabe den Store-Eintrag in beiden Sprachen kontrollieren: Name, Entwicklerangaben und Datenschutzlink. Die App einmal frisch aus dem Store installieren.
 
-## 9. Danach
+## 10. Jedes weitere Update
 
-- [ ] Jedes Update braucht einen höheren `versionCode`.
+- [ ] Jede Änderung bekommt eine Changeset-Datei (`npx changeset`).
+- [ ] Den "Version Packages"-Pull-Request mergen. Der Workflow baut daraus das signierte App Bundle und die APK, erstellt das GitHub-Release und lädt das App Bundle in den internen Test-Track.
+- [ ] In der Console vom internen Test in die Produktion übernehmen.
 - [ ] Die Anforderung an die Ziel-API steigt jährlich, meist Ende August. Plane das Update rechtzeitig.
 - [ ] E-Mails und Hinweise der Play Console beachten, etwa neue Erklärungen und Fristen.

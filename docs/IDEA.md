@@ -43,7 +43,7 @@ The environment used Node 24.13.0 and npm 10.1.0; the reference requests Node 24
 
 Keep the loop short: add a real task, complete it, receive XP once, see progress, leave.
 
-The initial Android scope includes task creation, editing, completion, reopening, deletion, Undo, Active and Standby placement, Completed history, progression, Settings, and confirmed local-data erasure.
+The initial Android scope includes task creation, editing, completion, reopening, deletion, Undo, Active and Standby placement, Completed history, progression, Settings, confirmed local-data erasure, an English and German interface, and automated GitHub releases (section 14).
 
 Use one dataset per Android app installation and OS user/profile. Core task use works without connectivity because the executable, font, assets, and database are on the device. This is an explicit Android capability beyond Web V1's unsupported-offline boundary. Airplane-mode cold start must verify it.
 
@@ -51,7 +51,7 @@ Support one MECHA//TODO app window per profile. Further launches return to that 
 
 Keep accounts, synchronization, backend services, analytics, telemetry, ads, import/export, reminders, due dates, recurring tasks, categories, manual task prioritization, and alternate game systems outside this release. There is no Web-to-Android data adoption path. Room schema version 1 is an independent native schema.
 
-The app is free, without in-app purchases. The interface, listing, screenshots, and release notes are English. The intended audience is teenagers and adults, represented by Play's 13-15, 16-17, and 18-and-over target groups. Distribute in every country the verified publisher account can support, subject to the applicable submission requirements. Target audience and content rating remain distinct declarations.
+The app is free, without in-app purchases. The interface ships in English and German (Q32). English is the default and the fallback for every other device language; a device set to German shows German automatically. The store listing, screenshots and release notes exist in English and German (Q36). The intended audience is teenagers and adults, represented by Play's 13-15, 16-17, and 18-and-over target groups. Distribute in every country the verified publisher account can support, subject to the applicable submission requirements. Target audience and content rating remain distinct declarations.
 
 Use the domain terms todo, Active, Standby, Completed, completion award, Lifetime XP, LINK, COMBO, rules version, and local data problem. User-facing copy can continue to call an individual todo a "task". Use "Active", rather than introducing "Active Bay" from older code and press copy.
 
@@ -541,7 +541,7 @@ Settings contains progression, device-local data information, application/databa
 
 ### Copy inventory
 
-These strings were copied verbatim from Web V1 source at the inspected revision. Keep them unless a row below replaces them.
+These strings were copied verbatim from Web V1 source at the inspected revision. Keep them unless a row below replaces them. Each one also needs an owner-approved German translation (see Localization below); add a German column to these tables as tickets land.
 
 | Context | Inherited copy |
 | --- | --- |
@@ -572,7 +572,19 @@ The following states are new on Android, or their Web wording names the browser 
 | Newer schema or rules (7) | None | "This data needs a newer version of MECHA//TODO. Update the app, then retry." |
 | Undo control (8) | "Undo" | Visible "Undo"; accessible name "Undo delete of {task}" so the control names the deletion it restores |
 
-Use Android string resources, plural resources, and locale-aware number formatting. Ship English UI and store material. Users may enter tasks in other languages; test emoji, composing input, mixed-direction text and unsupported-font fallback. Keep canonical rank/designation spelling stable. Uppercase is for the product mark, rank presentation, and short status labels, not explanations or error paragraphs.
+### Localization
+
+All user-visible text lives in Android string resources: `res/values/strings.xml` for English, the default, and `res/values-de/strings.xml` for German. This is Android's form of one translation file per language. Android picks the file from the device language without app code, falls back to English for every other language, and supports plural rules. Do not add a JSON or TypeScript translation loader; it would duplicate this mechanism (Q32).
+
+- Declare the supported locales through AGP's generated locale config with `unqualifiedResLocale=en-US`, so Android 13 and later list English and German in the system's per-app language setting. Add no in-app language picker.
+- Treat lint `MissingTranslation` as an error. A change that adds an English string adds its German translation in the same change.
+- The owner approves German copy the same way as English copy. Keep LINK, COMBO, XP, LV and the spelling-alphabet designations Alfa through Zulu untranslated in both languages. Whether the nine base rank names are translated is an open decision: keep them English in both languages, or use German ranks such as Kadett, Spezialist, Feldwebel, Leutnant, Hauptmann, Major, Oberst, General and Marschall.
+- Keep uppercase labels as uppercase text in each language file. Where a rank or designation is uppercased at runtime, use the app's current locale.
+- Format numbers with the current locale, for example "1,938 XP" in English and "1.938 XP" in German. The level keeps at least three digits.
+- Text rules do not depend on the language: normalization, the 280-code-point limit and ordering behave the same.
+- Test German as well as English at 200% font scale and with long rank identities, because German text is usually longer. Check TalkBack in both languages.
+
+Users may enter tasks in any language; test emoji, composing input, mixed-direction text and unsupported-font fallback. Keep canonical rank/designation spelling stable within each language. Uppercase is for the product mark, rank presentation, and short status labels, not explanations or error paragraphs.
 
 ### Edge-to-edge and IME
 
@@ -667,9 +679,11 @@ Do not add analytics or crash-reporting SDKs. Do not log task text or database a
 
 Do not claim application-level encryption, guaranteed anonymity, forensic erasure, or control over the user's keyboard and OS services. The award history has no task text, but its timestamps and opaque identifiers still belong in the data explanation.
 
-Use https://stefan-karger.de/mecha-todo/privacy for the public English policy page, headed "MECHA//TODO privacy policy". Use mecha-todo@stefan-karger.de as the dedicated support alias forwarding to the owner's inbox. The owner must publish the page and activate/test the alias before submission. No marketing website is required.
+The public policy follows the existing structure of stefan-karger.de, which serves German at the root and English under `/en/` (Q34). Publish one page per language: English at https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/, headed "MECHA//TODO privacy policy", and German at https://stefan-karger.de/apps/mecha-todo/datenschutz/, headed "Datenschutzerklärung für MECHA//TODO". Short app pages at `/en/apps/mecha-todo/` and `/apps/mecha-todo/`, like the existing n8n pages, are optional. Each policy page links to the other language. Enter the English URL in Play Console; the app links to the page in its current language. Google's policy requires an active HTTPS URL reachable worldwide without login or geofencing, a normal web page rather than a PDF, clear labeling as a privacy policy, and naming of the app or publisher. It sets no language requirement (checked 2026-11-30). [Prepare your app for review](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en)
 
-Bundle the same policy text in Settings for offline reading, with a user-requested external link to the public page. Cover the publisher/contact, tasks, awards, both drafts, nonportable storage, retained XP after deletion, full erasure, external links and voluntary support contact. Distinguish the app's behavior from the separately hosted website and from the user's keyboard/OS services. Verify wording against the final release, not the current skeleton.
+Use support@stefan-karger.de as the public support and developer email in the app, both policy pages and the Play listing (Q33). The Play Console Google account signs in as play@stefan-karger.de, an alias of kontakt@stefan-karger.de; kontakt@ is also the non-public account contact email. The owner publishes both pages and tests support@ before submission. No marketing website is required.
+
+Bundle the same policy text in English and German in Settings for offline reading, with a user-requested external link to the public page in the same language. Cover the publisher/contact, tasks, awards, both drafts, nonportable storage, retained XP after deletion, full erasure, external links and voluntary support contact. Distinguish the app's behavior from the separately hosted website and from the user's keyboard/OS services. Verify wording against the final release, not the current skeleton.
 
 A public policy is required even without collected data. Local-only processing is outside Play's data-collection definition, but declarations must describe the actual release and its SDKs. [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en), [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
 
@@ -736,7 +750,7 @@ Record actual device/emulator names, OS builds, window sizes and commands in the
 | Physical Android device | TalkBack, Switch Access, real IME composition, launcher/splash appearance and release smoke test |
 | Supported backup and device-transfer paths | Attempt backup/reinstall/restore/transfer and verify absence of tasks, awards and both drafts under the selected no-backup policy |
 
-Across relevant configurations test both light and dark appearance, 200% font scale, enlarged display size, long task text, long rank designations, disabled animations and the IME consuming most of a short window. Controls must remain reachable by scrolling; simultaneous visibility of every region is not required.
+Across relevant configurations test English and German, both light and dark appearance, 200% font scale, enlarged display size, long task text, long rank designations, disabled animations and the IME consuming most of a short window. Controls must remain reachable by scrolling; simultaneous visibility of every region is not required.
 
 Use valid deterministic history fixtures of 1,000 todos with 10,000 retained awards and 10,000 todos with 100,000 retained awards. Include orphaned awards, reopened rewarded tasks and deep history pages. These are verification sizes, not user-facing storage limits. Both must pass complete off-main-thread validation, file-backed reopening, mutations and history loading without an ANR, crash or out-of-memory failure. Stream award validation and keep only the queried UI prefixes instead of retaining all awards in screen state. Record startup, transaction, refresh and memory measurements on the named configurations; optimize a demonstrated bottleneck before adding a cache or a new paging framework. No latency claim may be published without corresponding device evidence.
 
@@ -765,9 +779,10 @@ The [decision log](DECISION_LOG.md) records all thirty answers. The following re
 | Navigation | One task destination with Settings containing progression; no separate progression screen, dashboard or navigation rail |
 | Add keyboard | Touch success hides the software keyboard; hardware entry keeps focus; failures retain input |
 | Brand and package | MECHA//TODO in the launcher and app; Mecha Todo only where platform rules require a plain name, currently the Play title; keep stefankarger.mechatodo |
-| Version and publisher | Initial version 1.0, versionCode 1; new organization Play developer account for the owner's business, with the legal name from its Dun & Bradstreet profile as public developer name (Q31 replaces Q30's personal account) |
-| Market and language | Free, no purchases/ads; English app and store material; ages 13+; all supported distribution countries |
-| Privacy/contact | Public policy at stefan-karger.de/mecha-todo/privacy, offline copy in Settings, support alias mecha-todo@stefan-karger.de |
+| Version and publisher | Initial version 1.0.0 from the changesets version, with versionCode derived from it (Q35); new organization Play developer account for the owner's business, with the legal name from its Dun & Bradstreet profile as public developer name (Q31 replaces Q30's personal account) |
+| Market and language | Free, no purchases/ads; English (default) and German app, listing and screenshots (Q32, Q36); ages 13+; all supported distribution countries |
+| Release automation | GitHub Actions checks every push; changesets open a version pull request; merging it builds the signed App Bundle and APK and creates a GitHub Release; the App Bundle can go to the Play internal track automatically (Q35) |
+| Privacy/contact | Public policy pages in English (/en/apps/mecha-todo/privacy-policy/) and German (/apps/mecha-todo/datenschutz/); offline copy in Settings in both languages; public support email support@stefan-karger.de (Q33, Q34) |
 | Reference evidence | Preserve the recorded newline/toolchain limitation; do not claim a clean untouched Web release gate or a native release pass |
 
 ### Register of differences from Web V1
@@ -776,6 +791,7 @@ Everything not listed here follows Web V1. A ticket that implements one of these
 
 | Topic | Web V1 | Android | Source |
 | --- | --- | --- | --- |
+| Interface language | English only | English default plus German, selected by the device language | Q32, section 9 |
 | Offline use | No offline promise | Core task use works offline; airplane-mode cold start is tested | Section 2 |
 | Storage wording | "Browser-local", "stored in this browser" | "Device-local", "stored on this device" | Sections 9, 11 |
 | Windows | Several tabs share data without syncing their views | One app window per OS user/profile; repeated launches return to it | Q8 |
@@ -795,7 +811,7 @@ Everything not listed here follows Web V1. A ticket that implements one of these
 | Conflict message | "List changed in another tab. Reload to continue." | Native wording without tabs; see the copy inventory in section 9 | Section 9 |
 | Settings content | Progression, browser-local data, application/schema/rules versions, erase | Same sections with device-local wording, plus the offline privacy policy and support address | Section 9 |
 
-Use the read-only Web reference for inherited behavior and approved geometry. The explicit native decisions here take precedence for the Android differences. The store and press brief follows this specification for badges, Settings progression, English-only scope, version 1.0, recovery claims and release identity. Its optional press/social concepts are outside V1 delivery. Asset READMEs describe prepared resources for the existing app module; product integration remains pending.
+Use the read-only Web reference for inherited behavior and approved geometry. The explicit native decisions here take precedence for the Android differences. The store and press brief follows this specification for badges, Settings progression, the English and German scope, version 1.0.0, recovery claims and release identity. Its optional press/social concepts are outside V1 delivery. Asset READMEs describe prepared resources for the existing app module; product integration remains pending.
 
 The user has confirmed shared understanding. This specification is reconciled into docs/IDEA.md, with dependency-ordered work in the implementation plan. Confirmation completes the design interview; it does not mean that application implementation, account creation, payment or publication has occurred.
 
@@ -824,11 +840,11 @@ Use Play App Signing and an owner-controlled upload key. During release setup, c
 | Testing eligibility | An organization account has no mandatory closed test and no production-access application. Still run an internal test of the release candidate on several real devices, and record feedback and resulting changes. If the account type ever changes back to personal, the 12-tester, 14-day closed test applies again. [Testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) |
 | Listing text | Prefer MECHA//TODO where allowed. Android launcher labels accept it, but current Play metadata policy prohibits repeated special characters in titles, so use the user's authorized Mecha Todo fallback for the Play title. Limits are 30 characters for name, 80 for short description and 4,000 for full description. Remove outdated pixel-badge wording and unsupported privacy/medical claims. [Application label](https://developer.android.com/guide/topics/manifest/application-element#label), [metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842?hl=en), [listing limits](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en&rd=2) |
 | Package registration | Verify the new package's registration and publisher identity in Play Console before submission. Play automatically registers new apps through its flow; no separate Android Developer Console account is needed for this distribution path. [Play registration](https://developer.android.com/developer-verification/guides/google-play-console) |
-| Store artwork | Reuse the approved 512 by 512 Play icon. Produce a 1024 by 500 feature graphic and truthful screenshots. The brief's six portrait images are the chosen narrative, not a claim that Google universally requires exactly six. [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en-GB) |
+| Store artwork | Reuse the approved 512 by 512 Play icon. Produce a 1024 by 500 feature graphic and truthful screenshots, each in English and German; Play supports translated listings with localized graphics (de-DE). The brief's six portrait images are the chosen narrative, not a claim that Google universally requires exactly six. [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en-GB) |
 
 Keep the six-image narrative: focus, XP, rank, Active/Standby, momentum, privacy. Use real native UI and valid deterministic records. Include truthful light and dark presentation in the asset set, with native phone/tablet evidence appropriate to the selected supported devices. Keep clean originals and annotated exports outside runtime resources. Do not produce shipping screenshots from the current skeleton or leave developer fixture controls in the release. The feature graphic should complement the listing and avoid simply duplicating the adjacent app icon.
 
-The approved icon is available. The native screenshots, 1024 by 500 feature graphic, final English listing, policy publication and support-alias activation remain deliverables with the choices settled above. Do not create optional press/social assets or claim these deliverables already exist.
+The approved icon is available. The native screenshots, 1024 by 500 feature graphic, final English and German listing, policy publication and support-alias activation remain deliverables with the choices settled above. Do not create optional press/social assets or claim these deliverables already exist.
 
 "ADHD-friendly" can describe the interaction approach. Keep the app in productivity positioning and do not claim treatment, clinical benefit, dopamine effects, or guaranteed focus. The press brief is not evidence for such claims.
 
@@ -837,20 +853,39 @@ The approved icon is available. The native screenshots, 1024 by 500 feature grap
 | Owner | Task | Completion evidence |
 | --- | --- | --- |
 | Publisher | Obtain a D-U-N-S number, register the organization account with legal name and address exactly matching Dun & Bradstreet, declare trader status, and confirm package ownership | Console shows the verified organization account and the package ready for upload |
-| Publisher | Activate mecha-todo@stefan-karger.de and publish the policy at the agreed URL | Test mail received; public English page loads without login and matches the bundled policy |
+| Publisher | Test support@stefan-karger.de and publish both policy pages at the agreed URLs | Test mail received; both pages load without login and match the bundled texts |
+| Publisher | Create the Play Developer API service account and add the signing secrets to GitHub | The release workflow uploads to the internal track; no secret is in the repository |
 | Publisher with implementation support | Establish upload-key ownership and recovery; configure Play App Signing | Signed bundle accepted by the intended app entry; recovery details stored privately by the owner |
 | Publisher with implementation support | Run an internal test of the release candidate on real devices; document use, feedback and fixes | Recorded feedback and fixes; organization accounts have no Console testing gate |
 | Implementation owner | Complete native acceptance, manifest/dependency audit, release bundle and store assets | Recorded passing evidence and submission-ready artifacts, without developer fixtures or secrets |
 
 These tasks have explicit owners and pass conditions. Their future completion is not an unresolved product decision and must not be described as already verified. Actual publication requires a separate user instruction.
 
+### Build and release pipeline
+
+Q35 adds release automation to V1. Use GitHub Actions and keep each workflow small.
+
+| Workflow | Trigger | Result |
+| --- | --- | --- |
+| Check | Every push and pull request | Debug build, unit tests and lint |
+| Version | Changeset files reach main | The changesets action opens or updates a "Version Packages" pull request that raises the version and writes CHANGELOG.md |
+| Release | That pull request is merged | Builds the signed release App Bundle and APK, creates tag vX.Y.Z and a GitHub Release with the changelog section as notes and both files attached |
+| Play upload | Optional last step of Release | Uploads the App Bundle to the Play internal testing track through the Google Play Developer API; production stays a manual Console action |
+
+- Changesets is a Node tool. A private `package.json` holds only the version and the `@changesets/cli` development dependency; Node runs only in CI and for `npx changeset`. Every user-visible change adds a changeset file that describes it. Releasing on the merged version pull request, rather than on every push, lets several changes share one version.
+- The `package.json` version is the single version source. Gradle reads it: `versionName` is the semantic version, and `versionCode` = major × 1,000,000 + minor × 1,000 + patch, so 1.0.0 becomes 1,000,000. Every upload to Play therefore needs a version bump. This replaces the skeleton's fixed versionName 1.0 and versionCode 1.
+- Google Play accepts only App Bundles for new apps; the APK is for the GitHub Release. GitHub attaches the tagged source code as zip and tar.gz automatically, so the workflow builds no source archive. [App Bundles](https://developer.android.com/guide/app-bundle)
+- Signing material lives only in GitHub Actions secrets: the keystore as Base64 plus its passwords and key alias. Workflows triggered from forks never receive them.
+- The first App Bundle must be uploaded manually in Play Console, because the API cannot register a new app. The API needs a Google Cloud project with the Play Developer API enabled and a service account invited in Play Console with the minimum permissions; do not allow it to release to production. [Play Developer API](https://developers.google.com/android-publisher/getting_started)
+- Open decision, which key signs the GitHub APK: Play App Signing re-signs Play installs with Google's app signing key, so an APK signed with the upload key has a different signature. A user then cannot switch between the GitHub APK and the Play install without uninstalling, and with backup disabled that deletes every task and all XP. The alternative is to create the app signing key yourself, hand it to Play App Signing at setup, and sign the GitHub APK with it. Installs from both sources are then interchangeable, but CI holds the app signing key.
+
 ## 15. Implementation order
 
-1. Establish the build/test baseline and pin compatible stable Room/KSP/lifecycle/splash dependencies without changing the agreed build stack. Export native schema v1 and prove the selected nondeleting SQLite open path before feature work. Begin the owner's account and policy-hosting prerequisites in parallel with implementation when authorized.
+1. Establish the build/test baseline and pin compatible stable Room/KSP/lifecycle/splash dependencies without changing the agreed build stack. Set up English and German string resources and the GitHub check workflow. Export native schema v1 and prove the selected nondeleting SQLite open path before feature work. Begin the owner's account and policy-hosting prerequisites in parallel with implementation when authorized.
 2. Implement pure Kotlin rules with parity fixtures for text, rewards, progression, rank, capacity, clock bounds and the explicitly changed HUD hint contract.
 3. Implement Room, the concrete repository, authoritative and optional-draft validation, safe startup, transactions, migration fixtures and confirmed erasure. Verify these through actual SQLite, including file preservation, before relying on UI behavior.
 4. Add the task screen and ViewModel with consistent snapshots, both draft slots, guarded row actions, separate Undo feedback, load-failure recovery and lifecycle restoration.
 5. Integrate Settings, offline privacy text, accessibility, window/IME behavior, branded light/dark palettes, approved vectors, launcher branding and matching system splash resources. Review native screenshots against the selected identity and contrast requirements.
-6. Complete device/failure/history testing, produce the native store assets, and verify declarations against the release bundle. Run an internal test of the release candidate. Prepare the submission handoff; do not publish automatically.
+6. Add the changesets release workflow and the optional Play upload. Complete device/failure/history testing on a release candidate built by that workflow, produce the native English and German store assets, and verify declarations against the release bundle. Run an internal test of the release candidate. Prepare the submission handoff; do not publish automatically.
 
 Each step should leave a buildable application and behavior-focused evidence. Nothing in this sequence requires extra Gradle modules, a DI framework, generalized navigation, or an extensible game engine.

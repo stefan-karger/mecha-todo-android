@@ -153,3 +153,17 @@ The user answered the review's simplification candidates and changed the publish
 | Q31 | Publish through a new organization Play developer account for the owner's business instead of a personal account | Replaces Q30's account type. Requires a free D-U-N-S number (up to 30 days), a legal name and address matching Dun & Bradstreet, official phone, website and trader status. The 12-tester, 14-day closed test and the physical-device verification no longer apply. Google shows the legal name, D-U-N-S number, address, developer email and phone on the listing. The legal organization name and the public developer email are still to be confirmed. |
 
 The copy proposals in IDEA section 9 remain drafts until the user approves them.
+
+## Scope additions on 2026-11-30
+
+The user added these goals to V1 and supplied the contact details. Q10 (English-only interface) and Q22 (English-only store material) are replaced by Q32 and Q36; Q25's privacy URL and support alias are replaced by Q33 and Q34.
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| Q32 | The app ships in English and German. English is the default; a device set to German shows German automatically | The user asked for one JSON/TS translation file per language. Android string resources (`values/strings.xml`, `values-de/strings.xml`) are the idiomatic equivalent: the system picks the file from the device language, falls back to English, and lint reports missing translations. No custom loader. Android 13+ also offers the per-app language setting through the generated locale config. |
+| Q33 | Email roles: `support@stefan-karger.de` public, `play@stefan-karger.de` Play Console login (alias of kontakt@), `kontakt@stefan-karger.de` non-public account contact | `support@` appears in the app, both policy pages and the Play listing as developer email. |
+| Q34 | Privacy pages follow the site's existing n8n pattern, in both languages | English `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/` (entered in Play Console) and German `https://stefan-karger.de/apps/mecha-todo/datenschutz/`. Google sets no language requirement; both exist because the app is bilingual. |
+| Q35 | GitHub Actions with changesets build and publish releases | Checks on every push; changesets open a "Version Packages" pull request; merging it builds the signed App Bundle and APK and creates a GitHub Release with notes. Play requires App Bundles for new apps, so the APK serves GitHub only. GitHub adds source archives itself. An optional step uploads the App Bundle to the Play internal track; production stays manual, and the first upload must be manual. The `package.json` version drives versionName, and versionCode = major × 1,000,000 + minor × 1,000 + patch. |
+| Q36 | Store listing, screenshots and release notes in English (default) and German | Play supports translated listings with localized graphics (de-DE). German screenshots come from the app running in German. |
+
+Open sub-decisions: whether base rank names are translated into German, and which key signs the GitHub APK (see IDEA section 14). German copy needs owner approval like English copy.
