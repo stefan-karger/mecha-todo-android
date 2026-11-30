@@ -23,13 +23,13 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [x] Website ist online, mit Deutsch unter `/` und Englisch unter `/en/`.
 - [x] Impressum ist verlinkt (`/impressum/`, englisch `/en/legal-notice/`). Lass rechtlich prüfen, ob es für den App-Vertrieb ausreicht.
-- [ ] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache:
+- [ ] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache. Vorbereitet im Website-PR https://github.com/stefan-karger/astro-portfolio/pull/8 (App-Seiten und Datenschutzerklärungen, Entwurfsstand 2026-11-30):
   - Englisch: `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/`, Überschrift "MECHA//TODO privacy policy". Diese URL kommt in die Play Console.
   - Deutsch: `https://stefan-karger.de/apps/mecha-todo/datenschutz/`, Überschrift "Datenschutzerklärung für MECHA//TODO".
   - Optional eine kurze App-Seite unter `/en/apps/mecha-todo/` und `/apps/mecha-todo/`, wie bei n8n.
   - Beide Seiten verlinken aufeinander.
   - Googles Anforderungen: HTTPS mit gültigem Zertifikat, weltweit ohne Login und ohne Geoblocking erreichbar, normale Webseite statt PDF, klar als Datenschutzerklärung betitelt, App oder Herausgeber genannt. Eine Sprache schreibt Google nicht vor. Weil die App standardmäßig englisch ist, brauchst du trotzdem beide Fassungen.
-- [ ] **Text beider Fassungen (ich).** Ich schreibe ihn aus dem tatsächlichen Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht.
+- [ ] **Text beider Fassungen (ich).** Der Entwurf steht im Website-PR. Vor dem Release prüfe ich ihn gegen das tatsächliche Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht.
 - [ ] **Support-E-Mail testen:** eine Testmail an `support@stefan-karger.de` schicken und den Empfang prüfen.
 
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
