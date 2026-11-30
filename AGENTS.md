@@ -12,6 +12,23 @@ This repository uses the single-context domain documentation layout. See `docs/a
 
 see `docs/KISS_GUIDELINES.md`
 
+## Approved Android specification
+
+Read these before changing product code:
+
+- `docs/IDEA.md`: the approved native Android specification. Section 13 lists every deliberate difference from Web V1.
+- `docs/IMPLEMENTATION_PLAN.md`: delivery phases, acceptance gates, and the proposed ticket slices.
+- `docs/DECISION_LOG.md`: the interview decisions behind the specification and later changes to them.
+- `docs/PLAY_RELEASE_CHECKLIST.md`: the owner's Google Play release checklist.
+
+Precedence for Android work:
+
+1. Explicit native decisions in `docs/IDEA.md`.
+2. Web V1 `CONTEXT.md` for everything IDEA does not change.
+3. Web V1 code and tests for exact algorithms, constants, and copy.
+
+If a source lower in this list contradicts a higher one, follow the higher one. If IDEA is silent or ambiguous on a product question, ask instead of copying web behavior.
+
 ## Canonical Web V1 Reference
 
 The completed MECHA//TODO Web V1 is available locally at:
@@ -22,9 +39,13 @@ Treat this checkout as read-only. Never modify files inside `_reference/`.
 
 ### Source of truth
 
-For product and domain behavior, use:
+For inherited product and domain behavior, use:
 
 `_reference/mecha-todo/CONTEXT.md`
+
+Android overrides in `docs/IDEA.md` take precedence over it. For example, Android
+stores data on the device and works offline, so use "device-local" where the Web
+context says "browser-local".
 
 For exact algorithms and constants, inspect:
 

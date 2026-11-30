@@ -1,10 +1,10 @@
 # MECHA//TODO native Android specification
 
-Status: approved by the user on 2026-09-23 after questions Q1 through Q30 and final shared-understanding confirmation. The [decision log](../.scratch/native-v1-design/decision-log.md) records the interview. The [implementation plan](IMPLEMENTATION_PLAN.md) defines the work and acceptance gates. Application implementation has not started; the Android application remains a skeleton.
+Status: approved by the user on 2026-09-23 after questions Q1 through Q30 and final shared-understanding confirmation. The [decision log](DECISION_LOG.md) records the interview and a later editorial review. The [implementation plan](IMPLEMENTATION_PLAN.md) defines the work and acceptance gates. Application implementation has not started; the Android application remains a skeleton.
 
 Build one native Android application with Kotlin, Jetpack Compose, and Room. Preserve Web V1's task and progression behavior, with the explicit Android differences recorded here. Use one app module, one screen ViewModel, one concrete repository, a small Room database, and pure Kotlin functions for the rules.
 
-Section 13 records the settled decisions. The deliverable includes a tested native application and Google Play submission readiness. Account registration, identity verification, the closed test, policy hosting, and store review are explicit release tasks. Actual publication is separate. Optional press campaigns and social media assets are outside this work.
+Section 13 records the settled decisions. The deliverable includes a tested native application and Google Play submission readiness. Organization account registration with a D-U-N-S number, policy hosting, and store review are explicit release tasks. Actual publication is separate. Optional press campaigns and social media assets are outside this work.
 
 ## 1. Evidence and current project
 
@@ -160,9 +160,19 @@ At 66 Lifetime XP the level is 4, and the HUD shows 12 / 21 XP. This differs fro
 
 Use Long for stored integer quantities and for derived levels/milestone inputs, but preserve the Web supported bound of 9,007,199,254,740,991. High reachable levels exceed Int. Keep only genuinely bounded values such as rank indexes, capacity and V1 award components as Int. Check additions and sequence increments before committing. Kotlin's wider integer range must not silently expand the product contract.
 
-Use Double only for the curve and progress ratio. Kotlin round uses ties-to-even and must not replace JavaScript Math.round. Select rounding with ties toward positive infinity for nonnegative values and verify it against Web-generated fixtures. Also check the floating-point exponent and threshold results, rather than assuming mathematical equivalence gives identical boundaries.
+Use Double only for the curve and progress ratio. Kotlin's `round()` uses ties-to-even and must not replace JavaScript Math.round. Use `Double.roundToLong()`, which rounds ties toward positive infinity like Math.round, and verify it against Web-generated fixtures. Compute the exponent and power with `StrictMath.log` and `StrictMath.pow`. StrictMath gives the same fdlibm result on every device, while `Math` may use device-specific intrinsics. Still compare the exponent and threshold results with Web fixtures, rather than assuming mathematical equivalence gives identical boundaries.
 
-Thresholds used for search bracketing or the next level may exceed the maximum supported stored XP. Do not clamp them to that maximum, which could prevent the search from terminating. Keep those intermediate comparisons representable and guard conversions; arbitrary safe-integer level inputs can produce thresholds beyond Long. Extend tests to high reachable levels and the maximum supported Lifetime XP before claiming parity across the supported range.
+Thresholds used for search bracketing or the next level may exceed the maximum supported stored XP. Do not clamp them to that maximum, which could prevent the search from terminating. These values were computed with the Web formula in Node 24:
+
+| Quantity | Value |
+| --- | --- |
+| Exponent p | 1.3520008831912302 |
+| Level at 9,007,199,254,740,991 XP | 115,101,208,233 |
+| Next-level threshold at that level | 9,007,199,254,745,338, above the safe-integer bound |
+| Highest bracketing level the search reaches | 2^37 = 137,438,953,472 |
+| Threshold at 2^37 | 11,448,124,404,557,802 |
+
+Every threshold the search, HUD and Settings need is therefore below 1.2 × 10^16 and fits in Long, whose maximum is about 9.2 × 10^18. Restrict level inputs of the threshold function to 0 through 2^37 and reject larger inputs; the Web function accepts any safe-integer level, but no reachable state needs one. This avoids BigInteger arithmetic or overflow handling. Extend tests to high reachable levels and the maximum supported Lifetime XP before claiming parity across the supported range.
 
 ### 3.5 Rank, designation, and badges
 
@@ -302,11 +312,11 @@ Use the stable database name mecha-todo.db, independent of the display name. Kee
 
 All columns are non-null except the two todo completion fields. Quantities and times map to Kotlin Long; small rule components can use Int with explicit allowed values. Require exactly one valid app_meta row. Each draft table permits zero or one valid row; absence means no stored draft. Empty raw composer text is valid. An edit draft requires a nonempty opaque todoId and raw text, which may be empty or over the task limit while the user is editing.
 
-Validate the raw SQLite storage class of every authoritative column before typed Room mapping or aggregates such as SUM and MAX. Integer fields require stored INTEGER values; text fields require TEXT; NULL is permitted only for the two nullable completion fields. Use typeof or cursor type inspection before getters can coerce malformed values. SQLite column affinity alone does not enforce the stored type. Values that SQLite legitimately stored as INTEGER through affinity conversion are integers; validate their bounds normally. Never repair a stored REAL, BLOB or nonnumeric TEXT value by casting it. Apply the same type checks separately to optional drafts so their logical failures retain the nonblocking policy. [SQLite storage classes and affinity](https://www.sqlite.org/datatype3.html)
+Validate the raw SQLite storage class of every authoritative column before typed Room mapping or aggregates such as SUM and MAX. Integer fields require stored INTEGER values; text fields require TEXT; NULL is permitted only for the two nullable completion fields. Use typeof or cursor type inspection before getters can coerce malformed values. SQLite column affinity alone does not enforce the stored type. Values that SQLite legitimately stored as INTEGER through affinity conversion are integers; validate their bounds normally. Never repair a stored REAL, BLOB or nonnumeric TEXT value by casting it. Apply the same type checks separately to optional drafts; a draft that fails them is treated as absent, as described below. [SQLite storage classes and affinity](https://www.sqlite.org/datatype3.html)
 
 A fresh dataset has no todos, awards or draft rows. Initialize app_meta with id 0, the validated current createdAt, rulesVersion 1 and both next-order counters at 0, matching the reference. Order values are nonnegative safe integers; daily award ordinals start at 1. Allocate the stored next counter, then increment it in the same transaction. Refuse the operation if its new stored counter would exceed the supported bound.
 
-Draft validation checks the expected SQLite value types, singleton ID and cardinality separately from authoritative records. Raw draft text is not subject to saved-task normalization or length validation. A valid draft whose task is missing is unresolved optional state, not permission to create that task. Do not add a foreign key that automatically deletes this recoverable text.
+Draft validation checks the expected SQLite value types, singleton ID and cardinality separately from authoritative records. Raw draft text is not subject to saved-task normalization or length validation. A draft row that fails these checks, or an edit draft whose task no longer exists, is treated as absent: it is not restored, it shows no warning or discard action, and the next write to that slot replaces the slot's rows. It never permits creating a task. Neither state arises in normal operation, because the app writes only valid drafts and Delete clears a matching edit draft in its own transaction; only external damage produces them. Do not add a foreign key from edit_draft to todos; the Delete transaction clears the draft explicitly.
 
 Do not add a foreign key from completion_awards to todos. Cascading deletion would destroy XP; a restrictive foreign key would prevent the required task deletion. Nor should every todo require an award. Enforce the conditional Completed-to-award requirement in repository transactions and startup validation.
 
@@ -329,13 +339,13 @@ Drafts are deliberately nonauthoritative. Two optional Room rows let Add clear t
 
 Typing updates the UI immediately and persists asynchronously. Serialize writes, coalesce obsolete queued snapshots, and retain only the latest pending value for each slot. Do not postpone persistence indefinitely during continuous typing. Attempt a final flush when leaving the foreground, but do not promise that Android will keep the process alive to finish it. The durability promise is the last committed draft, not every keystroke. Preserve raw whitespace, composition text and over-limit input.
 
-A failed draft save leaves the current text in memory and shows a persistent, nonmodal warning that the latest text may not survive restart. Keep valid task operations available. Composer and edit slots fail independently where possible. A logically malformed stored draft, or an unresolved edit whose task is missing, remains untouched until explicit Discard saved draft or full erasure. Its slot cannot silently overwrite that record; new typing or another task's editor can operate in memory with the warning. Add and Save must still work while preserving the protected record. Schema failure or physical corruption of the shared database still blocks the app through LocalDataProblem.
+A failed draft save leaves the current text in memory and shows a persistent, nonmodal warning that the latest text may not survive restart. Keep valid task operations available. Composer and edit slots fail independently where possible. Schema failure or physical corruption of the shared database still blocks the app through LocalDataProblem.
 
-Before Add or Save, finish or supersede earlier queued writes for the submitted slot, briefly prevent edits to that input, and transact the task change plus clearance of its matching valid draft. Match by slot/task ownership and current session, not exact raw-text equality: failed draft persistence may have left an older value for the same input. Await prior draft attempts, but do not require them to have succeeded before using the current in-memory text. Protected malformed/unresolved records, including one in the submitted slot, must not prevent a valid task write or be silently deleted by it. Keep typed input when the task write fails.
+Before Add or Save, finish or supersede earlier queued writes for the submitted slot, briefly prevent edits to that input, and transact the task change plus clearance of its matching valid draft. Match by slot/task ownership and current session, not exact raw-text equality: failed draft persistence may have left an older value for the same input. Await prior draft attempts, but do not require them to have succeeded before using the current in-memory text. Keep typed input when the task write fails.
 
-A known successful Add clears its submitted in-memory composer text immediately. A known successful Save closes and clears its submitted editor immediately. Do this even if the later refresh fails, while retaining any unrelated unsaved input. A protected saved draft remains stored with its warning until explicit discard; ordinary cancellation of a different memory-only editor does not authorize removing it.
+A known successful Add clears its submitted in-memory composer text immediately. A known successful Save closes and clears its submitted editor immediately. Do this even if the later refresh fails, while retaining any unrelated unsaved input.
 
-Cancel and Discard clear the corresponding valid draft, or the explicitly selected malformed slot, through the same serialized writer. Invalidate obsolete queued writes first. If durable clearance fails, honor cancellation in memory, permit the requested action, and show: "The saved draft could not be cleared. It may return after restarting." Do not claim that the stored draft was deleted.
+Cancel and Discard clear the corresponding draft through the same serialized writer. Invalidate obsolete queued writes first. If durable clearance fails, honor cancellation in memory, permit the requested action, and show: "The saved draft could not be cleared. It may return after restarting." Do not claim that the stored draft was deleted.
 
 Use a small in-memory dataset-session identity and draft generations to reject obsolete queued writes after Add, Save, Cancel, reset or replacement. They are coordination values, not another persistent command system. No old operation may resurrect text after a successful clearance. Cover these races with real Room transactions and controlled coroutine scheduling.
 
@@ -354,11 +364,11 @@ Use a small in-memory dataset-session identity and draft generations to reject o
 
 Do not await UI, animation, network, or a draft debounce timer inside a database transaction. Use suspending Room transaction APIs and dispatch database work off the main thread.
 
-SQLite transactions and uniqueness constraints are the authority for concurrency. A repository Mutex can coordinate local lifecycle operations, draft writes, reset, and closing connections. It does not replace SQL transactions or protect a second connection by itself.
+The app has one process, one Room database instance and one window, and SQLite serializes write transactions. Transactions and uniqueness constraints are therefore the authority for consistency, and no second writer can race them. A repository Mutex can coordinate local lifecycle operations, draft writes, reset, and closing connections; it does not replace SQL transactions.
 
 Repeated setTodoCompleted(id, true) on an already Completed todo succeeds as an unchanged, already-credited result. Setting false on an already open todo is unchanged and must not move Standby into Active. Editing a missing target and restoring an existing ID report a conflict; they never recreate or overwrite it. Edits retain Web's last successful write wins behavior.
 
-On a real uniqueness race, re-read within a fresh transaction and either recognize the already-applied result or retry the whole operation a bounded number of times. Do not catch a failed award insert and continue halfway through the same transaction.
+Do not add retry loops for uniqueness races. A uniqueness violation means a defect or damaged data: roll back the whole transaction and report a write failure. Never catch a failed award insert and continue halfway through the same transaction.
 
 ### Committed reads and pagination
 
@@ -368,15 +378,15 @@ Use Room invalidation to request a new snapshot, then publish it as one screen v
 
 Initially fetch 20 rows plus one to detect more. "Show 20 more" increases the Standby visible limit; "Show 20 older" increases Completed. Re-query that ordered prefix after mutations and preserve the user's visible limit. This is simpler than keeping Web cursor arrays synchronized in Compose. Exactly 20 records must not show a load-more action. Load collapsed history only when needed. Do not add Paging 3 until measurements justify it.
 
-Return a mutation's committed outcome separately from later snapshot/read failures. Once the transaction succeeds, a failed refresh must say that the task was saved and offer to reload. It must not ask the user to repeat an Add with a new ID. Keep the previous snapshot visibly marked as out of date, consume any input already submitted successfully, and preserve unrelated unsaved input. Make the stale task/input view read-only and suspend task mutations and draft writes until a successful reload. If erasure committed, immediately remove the old snapshot and both drafts from the display even if refresh fails.
+Return a mutation's committed outcome separately from later snapshot/read failures. Once the transaction succeeds, a failed refresh must say that the task was saved; it must not ask the user to repeat an Add with a new ID. Consume any input already submitted successfully and keep unrelated unsaved input in memory. Then replace the task screen with the blocking LocalDataProblem screen, showing "Task saved. Reload the lists." and Retry. A failed read without a preceding commit shows "Tasks could not be loaded. Retry." No out-of-date list stays visible, so there is no read-only mode to maintain. Task mutations and draft writes do not run while this screen shows. If erasure committed, the screen says that erasure succeeded; the old data and drafts are no longer displayed.
 
-Retry a failed read without reopening the database when the existing connection remains trustworthy. A required full reopen follows the startup path and invalidates Undo. If the data can no longer be trusted, use LocalDataProblem. The readonly stale state still permits Retry and the existing confirmed-erasure path. Never show optimistic XP or imply that known committed work must be submitted again.
+Retry first re-reads on the existing connection when it remains trustworthy; success returns to Ready with the in-memory input intact. If the data can no longer be trusted, Retry follows the full startup path, which invalidates Undo. The screen keeps the confirmed-erasure path. Never show optimistic XP or imply that known committed work must be submitted again.
 
 ## 7. Opening, migration, and local data problems
 
 ### Startup
 
-Use meaningful states: Opening, Ready, StaleSnapshot, and LocalDataProblem. StaleSnapshot means a prior committed view is visibly out of date after a failed refresh; it is read-only until reload succeeds. A transient busy/open failure can use a retryable explanation within the error state. Do not copy browser-tab-specific error categories or instructions.
+Use three states: Opening, Ready, and LocalDataProblem. LocalDataProblem covers a dataset that could not be opened or trusted and a read that failed after opening; its message says which, and whether the last change was saved. A transient busy/open failure can use a retryable explanation within the error state. Do not copy browser-tab-specific error categories or instructions.
 
 Before Ready:
 
@@ -386,7 +396,7 @@ Before Ready:
 4. Rebuild safe ordering counters if required.
 5. Read the initial committed screen snapshot.
 
-Load optional drafts after establishing trust in the authoritative dataset. A missing draft row is valid. Classify logical draft problems separately, preserve the affected records and show the agreed nonblocking warning. A draft problem must not turn healthy saved tasks into an apparently empty list or a global data error.
+Load optional drafts after establishing trust in the authoritative dataset. A missing draft row is valid. A malformed draft, or an edit draft whose task no longer exists, is treated as absent without a warning. A draft problem must not turn healthy saved tasks into an apparently empty list or a global data error.
 
 Check normalized nonempty text, safe integer values, status/completion fields, unique order values, strict day keys, allowed V1 award components, exact total XP, supported rules, safe Lifetime XP accumulation, one core metadata row, and Completed records with matching awards.
 
@@ -410,7 +420,7 @@ Disabling Room destructive migration is necessary but insufficient. The default 
 
 For an Android-only Room implementation, prefer the framework SQLite integration with one narrowly scoped open-helper factory/callback adapter. Delegate normal creation and migration to Room; override corruption handling so it never calls the deleting default, disable data-loss recovery, and report the failure. This adapter has one concrete purpose: preserving the product's no-automatic-erasure guarantee.
 
-Pin and test the chosen Room/SQLite integration before building features on it. If a different driver is selected, verify its actual corruption and reopen behavior instead of assuming that a catch around Room opening preserves the file. A physically damaged file, migration failure, and ordinary full-storage write failure need separate tests.
+Pin and test the chosen Room/SQLite integration before building features on it. On 2026-11-30 the stable line was Room 2.8.5 (released 2026-09-09), with no Room 3 release line. Confirm in phase 01 that the pinned version still exposes `openHelperFactory`. The framework `DefaultDatabaseErrorHandler` also deletes a corrupt file, so a driver-based path without the open helper needs the same preservation proof. If a different driver is selected, verify its actual corruption and reopen behavior instead of assuming that a catch around Room opening preserves the file. A physically damaged file, migration failure, and ordinary full-storage write failure need separate tests.
 
 Retry must close/reopen safely and inspect the same data. It must not switch to another filename, copy only good rows, or recreate missing tables.
 
@@ -456,7 +466,7 @@ Retain small disclosure/scroll presentation state when Android restores the same
 | Fresh task launch | Apply default disclosures, then restore durable drafts; reveal a valid edit as above |
 | Target moved between sections | Use its current persisted status and location, never an old todo snapshot from the draft |
 | Target text changed | Keep the raw draft; an explicit Save follows last-successful-write-wins; Cancel leaves the current saved task intact |
-| Target no longer exists | Never recreate it; retain the unresolved draft and show the nonblocking warning with explicit Discard |
+| Target no longer exists | Never recreate it; treat the edit draft as absent, without a warning; the next edit-draft write replaces it |
 | Draft persistence failed before process death | Restore only the last committed draft; never claim that newer typing was durable |
 | Any process restart | Discard Undo, pending actions, reward feedback and destructive confirmations; never replay a completion, deletion or reset |
 
@@ -505,7 +515,7 @@ Keep one inline editor. Save through the visible Save action, IME Done or hardwa
 
 For changed text, Back first dismisses the keyboard. A subsequent Back, opening another task's editor, or completing/deleting the edited task offers Save, Discard or Keep editing. Save continues the requested action only after a successful save and usable refreshed state. A failed validation or write returns to the original editor with its input and error, and cancels the continuation. Unchanged text needs no discard guard. Settings and section collapse preserve the unfinished editor. Unrelated row actions remain usable.
 
-If Save succeeds and the subsequent completion/deletion fails, keep the saved text and explain which second action failed. These are separate user-understandable outcomes. If the process dies between them, read committed state at restart and never replay the second action. A committed Save followed by failed refresh stops the continuation and enters StaleSnapshot.
+If Save succeeds and the subsequent completion/deletion fails, keep the saved text and explain which second action failed. These are separate user-understandable outcomes. If the process dies between them, read committed state at restart and never replay the second action. A committed Save followed by a failed refresh stops the continuation and shows the LocalDataProblem screen with the saved-change message.
 
 Use IME composition-aware input. Do not intercept an Enter key that is committing a composing character. Paste must reach the normalizer without losing newline separators or adjacent words.
 
@@ -528,6 +538,39 @@ Nothing completed yet. Finished tasks will collect here.
 ~~~
 
 Settings contains progression, device-local data information, application/database/rules versions, offline privacy policy text with its public link, the support address, and local-data erasure. Use a full-window view on compact windows and an opaque constrained dialog on larger windows. Preserve focus within dialogs and return it to the opener on dismissal. Native Back and predictive Back follow overlay order, with erasure confirmation above Settings. Dismissing Settings reveals any retained inline edit; it does not discard it.
+
+### Copy inventory
+
+These strings were copied verbatim from Web V1 source at the inspected revision. Keep them unless a row below replaces them.
+
+| Context | Inherited copy |
+| --- | --- |
+| Validation | "Enter a task." · "Task must be 280 characters or fewer." |
+| Add | "Task added." for Active (sentence case in Web) · "ADDED TO STANDBY" |
+| Completion | "TASK COMPLETE · +{xp} XP", then optionally "LINK +5", "COMBO +{n}", one of "RANK {RANK}", "DESIGNATION {DESIGNATION}" or "LEVEL {n}", "CAPACITY {n}", "{n} STANDBY TASK PROMOTED" / "{n} STANDBY TASKS PROMOTED", joined by " · " (see `completionFeedback` in App.tsx) |
+| Other status | "TASK COMPLETE · ALREADY CREDITED" · "TASK REOPENED · XP RETAINED" · "TASK DELETED" · "TASK DELETED · XP RETAINED" · "TASK RESTORED" · "LOCAL DATA ERASED" |
+| Failures | "Task could not be saved. Retry." · "Tasks could not be loaded. Retry." · "Task saved. Reload the lists." · "Local data could not be opened." |
+| HUD and sections | "LV {level, at least three digits}" · "LINK READY" · "LINK ACTIVE" · "COMBO {n}/{target}" · "Active" · "Standby" · "Completed" · "{count} / {capacity}" · "Show 20 more" · "Show 20 older" |
+| Settings and erase | "Settings" · "Named progression: Final" · "Erase local data" · "Erase local data?" · "Erasing..." · "Cancel" · "Undo" |
+
+The following states are new on Android, or their Web wording names the browser or another tab. The proposed wording is a draft. Approve or replace it before the ticket that implements the state is closed.
+
+| State (section) | Web wording | Proposed Android wording |
+| --- | --- | --- |
+| Local data problem explanation (7) | "Retry, or erase this browser's MECHA//TODO data and start again." | "Retry, or erase MECHA//TODO data on this device and start again." |
+| Erase confirmation body (7) | "This permanently removes every task and completion award stored in this browser." | "This permanently removes every task, completion award and progression value on this device, including the unfinished task draft and any unfinished edit." |
+| Settings data heading (9, 11) | "Browser-local data" | "Device-local data", followed by the section 11 copy |
+| Missing target or Undo conflict (6) | "List changed in another tab. Reload to continue." | "The list changed. Reload to continue." |
+| Draft save failed (6) | None | "Draft not saved. Your latest text may be lost if the app restarts." |
+| Saved draft could not be cleared (6) | None | Already approved: "The saved draft could not be cleared. It may return after restarting." |
+| Unsupported device clock (4) | None | "Check the device date and time, then try again." |
+| Supported limit reached (4) | None | "This action would exceed a supported limit and was not saved." |
+| Failed read after a committed change (6, 7) | "Task saved. Reload the lists." | Keep the Web text on the LocalDataProblem screen, with Retry |
+| Healthy erase rolled back (7) | None | "Local data could not be erased. Your tasks are unchanged." |
+| Unreadable-file reset failed (7) | None | "Erasing did not finish. Retry." |
+| Erase committed, reload failed (7) | None | "Local data erased. Reload to continue." |
+| Newer schema or rules (7) | None | "This data needs a newer version of MECHA//TODO. Update the app, then retry." |
+| Undo control (8) | "Undo" | Visible "Undo"; accessible name "Undo delete of {task}" so the control names the deletion it restores |
 
 Use Android string resources, plural resources, and locale-aware number formatting. Ship English UI and store material. Users may enter tasks in other languages; test emoji, composing input, mixed-direction text and unsupported-font fallback. Keep canonical rank/designation spelling stable. Uppercase is for the product mark, rank presentation, and short status labels, not explanations or error paragraphs.
 
@@ -574,8 +617,9 @@ Use semantic color roles with matched foreground/background pairs. The approved 
 | Status | #54FF73 | #246B2B |
 | Warning | #FFC857 | #8A5A00 |
 | Danger | #FF6B7A | #B32642 |
+| On filled accent, progress, status, warning or danger | #09070D | #FFFFFF |
 
-The selected light text/status/accent roles have calculated contrast of at least 4.72:1 on all three listed light backgrounds. The light border is at least 3.30:1. These token calculations are not a substitute for testing actual rendered states, opacity, disabled controls and filled buttons. Require at least 4.5:1 for ordinary text and 3:1 for meaningful control/focus graphics. The dark base border is decorative grouping; use a contrasting accent or foreground for meaningful control boundaries and focus. Choose explicit on-accent/on-status colors for filled controls instead of assuming the normal foreground works on every fill.
+The selected light text/status/accent roles have calculated contrast of at least 4.72:1 on all three listed light backgrounds. The on-fill pair reaches at least 6.32:1 on every dark fill and 5.80:1 on every light fill. The light border is at least 3.30:1. These token calculations are not a substitute for testing actual rendered states, opacity, disabled controls and filled buttons. Require at least 4.5:1 for ordinary text and 3:1 for meaningful control/focus graphics. The dark base border is decorative grouping; use a contrasting accent or foreground for meaningful control boundaries and focus. Choose explicit on-accent/on-status colors for filled controls instead of assuming the normal foreground works on every fill.
 
 Bundle a licensed native JetBrains Mono font asset and its license, with system fallback for unsupported scripts and emoji. The Web WOFF2 font is not an Android font resource. No runtime font download.
 
@@ -601,7 +645,7 @@ Dismiss the splash when the first useful app frame is available. If storage vali
 
 The skeleton currently enables Android backup and must be changed. Q2 selects no application backup, cloud backup, device transfer, import or export. Permanent loss after uninstall, clearing app storage, device loss or unrecoverable corruption is an accepted V1 limitation. Explain it plainly and verify the implemented exclusions before making a shipping claim.
 
-Android's default backup includes app databases and files. On some manufacturers' devices, allowBackup=false does not by itself disable device-to-device transfer. Use the old full-backup rules for older Android and explicit exclusions in both cloud-backup and device-transfer sections of data-extraction-rules. Keep product storage in a no-backup location where supported, and test the actual path and transport behavior. Do not opt into cross-platform transfer. [Android backup behavior](https://developer.android.com/identity/data/autobackup)
+Android's default backup includes app databases and files. For apps targeting Android 12 (API 31) or higher, allowBackup=false disables cloud backup but, on devices from some manufacturers, not device-to-device transfer. The official backup page and the Android 12 behavior changes both state this; it was rechecked on 2026-11-30. Use the old full-backup rules for older Android and explicit exclusions in both cloud-backup and device-transfer sections of data-extraction-rules. Keep product storage in a no-backup location where supported, and test the actual path and transport behavior. Do not opt into cross-platform transfer. [Android backup behavior](https://developer.android.com/identity/data/autobackup)
 
 The narrow open-helper factory for corruption handling can also select its supported no-backup database directory. Keep all Room files and both drafts under the same policy. Exclude any future product preferences explicitly as well. XML comments or absence of INTERNET permission are not evidence that system backup is disabled.
 
@@ -638,14 +682,17 @@ Port behaviors and fixtures, not Playwright APIs or IndexedDB schema assertions.
 | todo-text.spec.ts | Exact whitespace set, composition preservation, emoji/code-point counting, empty/1/280/281 boundaries, duplicates, and no truncation |
 | rewards.spec.ts | Every ordinal through at least 25, LINK eligibility, mutual exclusion, history retention, gap-aware max ordinal, repeat completion |
 | progression.spec.ts | Listed thresholds, every boundary and threshold-minus-one through level 1,000, high reachable levels, safe-integer endpoints, current/span progress |
+| capacity.spec.ts | Capacity 8 through 16 at every five-level step, the cap at level 40 and above, invalid level rejection |
+| schemas.spec.ts | Status/completion relationships, unsafe order values, immutable award fields, supported rules, metadata shape, cross-record uniqueness |
 | ranks.spec.ts and badge.spec.ts | Every base boundary, all 26 designations, final Zulu, pips, deterministic descriptors |
 | rank-badge-renderer.spec.ts | Approved native geometry at compact/detail sizes, transparent gaps, unchanged Marshal badge at every designation |
 | repository.spec.ts | Normalized insert, duplicate text, backward/equal clocks without reordered lists, last successful edit wins, missing targets, exact page sizes |
-| completion-repository.spec.ts | Same-todo and different-todo concurrent writers, unique awards and daily ordinals, reopen above capacity, newest re-completion order, multi-slot promotion after Active and Standby completion |
+| completion-repository.spec.ts | Concurrent requests for the same and for different todos through the single database, unique awards and daily ordinals, reopen above capacity, newest re-completion order, multi-slot promotion after Active and Standby completion |
 | delete-repository.spec.ts and delete-undo.spec.ts | Delete every status, retain awards, latest offer by commit order, deadline at invocation, failed Undo consumption, restore exact order/status, preserve promotions |
 | database.spec.ts and startup-erasure.spec.ts | Schema and record failures block Ready; no automatic deletion; safe metadata recovery; migration rollback; retry; confirmed atomic reset |
-| application.spec.ts and todo-row-actions.spec.ts | Durable composer and edit drafts, independent logical draft failures, guarded editing of all statuses, pending feedback, failed writes, no duplicate rows during delayed refresh, saved mutation with stale read-only view |
+| application.spec.ts and todo-row-actions.spec.ts | Durable composer and edit drafts, independent draft save failures, guarded editing of all statuses, pending feedback, failed writes, no duplicate rows during delayed refresh, saved mutation followed by a failed read |
 | progression-settings-badges.spec.ts and designation-identity.spec.ts | HUD current XP versus Lifetime XP, simultaneous LINK/COMBO, truthful ordinal-based hints including gaps, all names and milestones, committed feedback priority, derived identity changes without award rewrites |
+| shell.spec.ts | Accessible empty ready screen built only from bundled assets; no leftover debug or review destination in the release |
 | release-gates.spec.ts and visual-review.spec.ts | One column, long content, dialogs, focus, enlarged text, accessible targets and feedback, network/log privacy, representative visual states |
 
 Add Android-specific acceptance:
@@ -658,9 +705,9 @@ Add Android-specific acceptance:
 - Disk-full/write rejection, unreadable file, existing empty/foreign file, physically corrupted database, unsupported schema/rules, malformed row beyond the first page, and failure during migration. Assert the database is not automatically replaced.
 - Raw SQLite storage-class mismatches in authoritative integer/text columns, including values typed getters or aggregate queries could coerce. Accept valid stored integers after affinity conversion; classify optional-draft type failures independently.
 - Corruption-callback tests through the actual selected Room open path. Merely throwing an exception from a fake repository does not test preservation.
-- Cancellation and refresh failure after a known commit; pending draft writes racing Add/Save/Cancel/reset; stale Undo after reset; two repository connections with contending completions.
-- Restored inline edits in collapsed sections and beyond the first history page; changed/missing targets; independent malformed composer/edit slots; durable discard failure and warning; Save succeeding before a failed or interrupted follow-up action.
-- Opening and saving another editor while a malformed or missing-target draft remains protected; successful Add/Save consumes submitted input despite failed refresh and clears its older valid stored draft by ownership rather than raw-text equality.
+- Cancellation and refresh failure after a known commit; pending draft writes racing Add/Save/Cancel/reset; stale Undo after reset.
+- Restored inline edits in collapsed sections and beyond the first history page; changed targets; missing targets and malformed draft rows treated as absent; durable discard failure and warning; Save succeeding before a failed or interrupted follow-up action.
+- Successful Add/Save consumes submitted input despite failed refresh and clears its older valid stored draft by ownership rather than raw-text equality.
 - Repeated launcher intents return to the existing app window and preserve input. Window resize and theme changes do not create a competing draft owner.
 - Rolled-back erasure retains current drafts; committed erasure clears old UI immediately even when refresh fails. No stale action or delayed draft write survives the dataset change.
 - A real file-backed reopen and an install-over-old-version migration test for every supported released schema. In-memory Room tests alone do not cover durability.
@@ -686,7 +733,7 @@ Record actual device/emulator names, OS builds, window sizes and commands in the
 | Large tablet and resizable window | At least 600 dp and 840 dp widths, portrait/landscape, caption bars, mouse/keyboard, narrow split-screen resizing |
 | Foldable | Fold/unfold and continuity of text, editor, scroll and Undo deadline |
 | 16 KB-capable environment | Final bundle/native-library audit and install/run compatibility on a real or emulated 16 KB configuration |
-| Physical Android device | TalkBack, Switch Access, real IME composition, launcher/splash appearance and release smoke test; owner also completes Play device verification on an eligible device |
+| Physical Android device | TalkBack, Switch Access, real IME composition, launcher/splash appearance and release smoke test |
 | Supported backup and device-transfer paths | Attempt backup/reinstall/restore/transfer and verify absence of tasks, awards and both drafts under the selected no-backup policy |
 
 Across relevant configurations test both light and dark appearance, 200% font scale, enlarged display size, long task text, long rank designations, disabled animations and the IME consuming most of a short window. Controls must remain reachable by scrolling; simultaneous visibility of every region is not required.
@@ -697,7 +744,7 @@ Before release, run the native unit suite, Android lint, instrumented Room and C
 
 ## 13. Settled decisions and document precedence
 
-The [decision log](../.scratch/native-v1-design/decision-log.md) records all thirty answers. The following resolves the former proposal table and names the explicit differences from Web V1.
+The [decision log](DECISION_LOG.md) records all thirty answers. The following resolves the former proposal table. The register after it lists every explicit difference from Web V1 in one place.
 
 | Area | Settled native contract |
 | --- | --- |
@@ -705,23 +752,48 @@ The [decision log](../.scratch/native-v1-design/decision-log.md) records all thi
 | Dataset and recovery | One dataset and one app window per OS user/profile; no backup, transfer, import or export; accepted permanent-loss limitation |
 | Undo | Five-second base adjusted for accessibility; monotonic deadline includes background time; timely tap fixes eligibility before writer wait; separate labelled control |
 | Editing | Inline explicit Save/Cancel, composition-aware Done/Enter, Escape cancellation; no save on blur; changed-edit interruption guard |
-| Drafts | Separate optional composer/edit rows; both survive restart to their last committed values; logical draft failure is nonblocking and never silently overwrites malformed records |
+| Drafts | Separate optional composer/edit rows; both survive restart to their last committed values; a failed draft save warns without blocking tasks; malformed or orphaned draft rows are treated as absent (R1) |
 | Restored edit | Reveal current section and editor ahead of scroll/disclosure defaults, without opening the keyboard; never resurrect a missing task |
 | Failed discard | Honor cancellation in memory and warn that a draft not cleared from storage may return after restart |
 | Clock | Clamp update metadata only; preserve actual award/completion times and stored day keys; reject an unsupported live clock without calling healthy history corrupt |
 | Standby completion | A changed completion promotes oldest Standby tasks into available Active slots, including when the completed task was in Standby |
 | Daily HUD | LINK and one-away COMBO hints coexist; COMBO predicts the next actual ordinal, including valid gaps; foreground/date refresh changes display only |
-| Commit/read failures | Distinct committed outcome and stale read-only view; no repeated Add; committed erasure removes old UI; rolled-back erasure preserves typed drafts |
+| Commit/read failures | Distinct committed outcome; a failed read shows the blocking LocalDataProblem screen with Retry and the saved-change message, with no stale list (R3); no repeated Add; committed erasure removes old UI; rolled-back erasure preserves typed drafts |
 | Numeric bounds | Keep the Web safe-integer domain and guard additions/increments before commit; prove progression parity at supported boundaries |
 | Theme | Branded light/dark palettes follow system appearance; no wallpaper-derived colors or extra theme preference; match splash and system bars |
 | Badge and launcher identity | Fixed smooth badge geometry with one contrasting tint; preserve the whole approved launcher family including background gradients; flat app UI |
 | Navigation | One task destination with Settings containing progression; no separate progression screen, dashboard or navigation rail |
 | Add keyboard | Touch success hides the software keyboard; hardware entry keeps focus; failures retain input |
 | Brand and package | MECHA//TODO in the launcher and app; Mecha Todo only where platform rules require a plain name, currently the Play title; keep stefankarger.mechatodo |
-| Version and publisher | Initial version 1.0, versionCode 1; publisher Stefan Karger; new personal Play developer account |
+| Version and publisher | Initial version 1.0, versionCode 1; new organization Play developer account for the owner's business, with the legal name from its Dun & Bradstreet profile as public developer name (Q31 replaces Q30's personal account) |
 | Market and language | Free, no purchases/ads; English app and store material; ages 13+; all supported distribution countries |
 | Privacy/contact | Public policy at stefan-karger.de/mecha-todo/privacy, offline copy in Settings, support alias mecha-todo@stefan-karger.de |
 | Reference evidence | Preserve the recorded newline/toolchain limitation; do not claim a clean untouched Web release gate or a native release pass |
+
+### Register of differences from Web V1
+
+Everything not listed here follows Web V1. A ticket that implements one of these rows should name the row, so reviewers do not "fix" it back to Web behavior.
+
+| Topic | Web V1 | Android | Source |
+| --- | --- | --- | --- |
+| Offline use | No offline promise | Core task use works offline; airplane-mode cold start is tested | Section 2 |
+| Storage wording | "Browser-local", "stored in this browser" | "Device-local", "stored on this device" | Sections 9, 11 |
+| Windows | Several tabs share data without syncing their views | One app window per OS user/profile; repeated launches return to it | Q8 |
+| Backup | Not applicable | App backup and device transfer disabled and verified | Q2, section 11 |
+| Theme | Dark only | Branded light and dark palettes follow the system; no wallpaper colors | Q9, Q12 |
+| Interaction targets | 44 CSS px minimum | 48 dp minimum | Section 10 |
+| Forced colors | CSS forced-colors support | Android high-contrast text, color correction and inversion checks | Section 10 |
+| Undo duration | Fixed 5,000 ms timer | 5,000 ms base adjusted by the accessibility timeout; one monotonic deadline that includes background time | Q3, section 8 |
+| Inline edit commit | Saves on blur | Explicit Save, IME Done or hardware Enter; focus loss neither saves nor discards; changed-edit guard | Q4, Q13 |
+| Unfinished input after restart | Composer draft in localStorage; inline edit lost | Composer and inline-edit drafts in Room, restored to their last committed values | Q14, section 6 |
+| COMBO hint | Count-based; hidden while LINK is shown | Based on today's highest stored ordinal; shown alongside LINK | Q7, Q16, section 4 |
+| updatedAt on mutation | Raw current clock | max(previous updatedAt, createdAt, sampled instant); award and completion times stay raw | Q5, section 4 |
+| Completing a Standby task | Code and tests promote, CONTEXT wording says Active only | Every changed completion promotes into free Active slots, as the code does | Q6, section 3.2 |
+| Derived stats | Cached `derived-stats` metadata record | No cache; SUM and COUNT in a consistent read | Section 6 |
+| Feedback comparison | Compares with the previous UI snapshot | Before/after progression comes from the committing transaction | Section 3.5 |
+| Failed refresh after commit | "Task saved. Reload the lists." as feedback beside the old list | The same text on the blocking LocalDataProblem screen with Retry; the old list is not shown | Q18, R3, section 6 |
+| Conflict message | "List changed in another tab. Reload to continue." | Native wording without tabs; see the copy inventory in section 9 | Section 9 |
+| Settings content | Progression, browser-local data, application/schema/rules versions, erase | Same sections with device-local wording, plus the offline privacy policy and support address | Section 9 |
 
 Use the read-only Web reference for inherited behavior and approved geometry. The explicit native decisions here take precedence for the Android differences. The store and press brief follows this specification for badges, Settings progression, English-only scope, version 1.0, recovery claims and release identity. Its optional press/social concepts are outside V1 delivery. Asset READMEs describe prepared resources for the existing app module; product integration remains pending.
 
@@ -733,9 +805,11 @@ Policy details were checked against official sources on 2026-09-22 and 2026-09-2
 
 ### Publisher and account path
 
-The user supplied a Play Console screenshot showing that the old account was closed for inactivity on 2021-10-20 and that reactivation is unavailable for that account. This is not evidence of a policy termination. Q30 selects a new personal developer account. Google permits a new registration after dormant-account closure; do not promise reuse of the old Google login. [Enforcement process](https://support.google.com/googleplay/android-developer/answer/9899234?hl=en)
+The user supplied a Play Console screenshot showing that the old account was closed for inactivity on 2021-10-20 and that reactivation is unavailable for that account. This is not evidence of a policy termination. Q30 originally selected a new personal developer account. Q31 (2026-11-30) replaces it with a new organization account for the owner's business, which now has its own phone number and email. Google permits a new registration after dormant-account closure; do not promise reuse of the old Google login. [Enforcement process](https://support.google.com/googleplay/android-developer/answer/9899234?hl=en)
 
-The owner registers and controls the new account, currently a US$25 one-time fee, and completes identity/contact verification. New personal accounts also require device verification using the Play Console app on an eligible non-rooted physical Android device running Android 10 or later. These are owner tasks; do not place identity documents, account credentials or signing secrets in repository files or interview notes. [Registration](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en), [device verification](https://support.google.com/googleplay/android-developer/answer/14316361?hl=en)
+An organization account requires a D-U-N-S number. Dun & Bradstreet issues it free of charge; Google warns that this can take up to 30 days and that third-party services may charge high fees for it. The legal name and address in the Google payments profile must exactly match the Dun & Bradstreet profile. Registration also asks for an official organization phone number, the organization website, a contact person, a developer email and phone, and the trader status declaration. For organization accounts, Google displays the legal name, D-U-N-S number, legal address, developer email and developer phone on Google Play. The owner pays the one-time registration fee during sign-up (US$25 when checked on 2026-09-23). These are owner tasks; do not place identity documents, account credentials or signing secrets in repository files or interview notes. [Required account information](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en), [account types](https://support.google.com/googleplay/android-developer/answer/13634885?hl=en), [trader status](https://support.google.com/googleplay/android-developer/answer/17594752?hl=en)
+
+The closed-test requirement of 12 testers for 14 days and the physical-device verification apply to new personal accounts, not to organization accounts. Google describes organization accounts as being for businesses "engaged in commercial, industrial, professional, or governmental activities", and the account type must match the real publisher. Its help pages do not say whether a sole proprietorship qualifies; confirm this before paying the fee. These facts were rechecked on 2026-11-30. [Testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), [device verification](https://support.google.com/googleplay/android-developer/answer/14316361?hl=en)
 
 Use Play App Signing and an owner-controlled upload key. During release setup, confirm whether an appropriate key already exists before generating a new one. Keep any keystore and passwords outside version control and document owner-controlled recovery. A lost or unusable account/key blocks submission, not ordinary app development. Confirm the application ID/package registration before the first upload and keep it stable afterward.
 
@@ -746,8 +820,8 @@ Use Play App Signing and an owner-controlled upload key. During release setup, c
 | 16 KB devices | Inspect the final bundle for native libraries, including transitive ones, and test 16 KB compatibility. The current page states that API 35+ apps must support it and gives 2027-02-01 as the update enforcement date. Do not copy an older deadline into release plans. [Page-size guidance](https://developer.android.com/guide/practices/page-sizes) |
 | Data safety | Complete the form using the final SDK/permission/backup audit. "No data collected or shared" is a proposed answer contingent on the implementation, not an automatic consequence of using Room. [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) |
 | Privacy policy | Publish the agreed URL, verify the support alias, and bundle readable policy text in Settings. Explain local data, both drafts, retained XP history, erasure, backup policy and developer contact. [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) |
-| Console declarations | Complete content rating, target audience, ads, app access, Health and Financial features declarations truthfully, including the no-features answers where applicable. The app has no ads or login. Confirm account verification and distribution-country obligations. Target ages 13+ do not substitute for the actual country/age policy checks. [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en), [financial declaration](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en), [target audience](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) |
-| Testing eligibility | The new personal account needs a closed test with at least 12 testers continuously opted in for 14 days, followed by a production-access application. Recruit real participants, collect feedback and record resulting changes. Passing the elapsed-day count alone does not guarantee production approval; the old account's age gives the new registration no exemption. [Testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) |
+| Console declarations | Declare trader status for the account at registration. Complete content rating, target audience, ads, app access, Health and Financial features declarations truthfully, including the no-features answers where applicable. The app has no ads or login. Confirm account verification and distribution-country obligations. Target ages 13+ do not substitute for the actual country/age policy checks. [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en), [financial declaration](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en), [target audience](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) |
+| Testing eligibility | An organization account has no mandatory closed test and no production-access application. Still run an internal test of the release candidate on several real devices, and record feedback and resulting changes. If the account type ever changes back to personal, the 12-tester, 14-day closed test applies again. [Testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) |
 | Listing text | Prefer MECHA//TODO where allowed. Android launcher labels accept it, but current Play metadata policy prohibits repeated special characters in titles, so use the user's authorized Mecha Todo fallback for the Play title. Limits are 30 characters for name, 80 for short description and 4,000 for full description. Remove outdated pixel-badge wording and unsupported privacy/medical claims. [Application label](https://developer.android.com/guide/topics/manifest/application-element#label), [metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842?hl=en), [listing limits](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en&rd=2) |
 | Package registration | Verify the new package's registration and publisher identity in Play Console before submission. Play automatically registers new apps through its flow; no separate Android Developer Console account is needed for this distribution path. [Play registration](https://developer.android.com/developer-verification/guides/google-play-console) |
 | Store artwork | Reuse the approved 512 by 512 Play icon. Produce a 1024 by 500 feature graphic and truthful screenshots. The brief's six portrait images are the chosen narrative, not a claim that Google universally requires exactly six. [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en-GB) |
@@ -762,10 +836,10 @@ The approved icon is available. The native screenshots, 1024 by 500 feature grap
 
 | Owner | Task | Completion evidence |
 | --- | --- | --- |
-| Publisher | Register and verify the new personal account, verify an eligible physical device, and confirm package ownership | Console shows the account/device/package ready for the required testing/upload flow |
+| Publisher | Obtain a D-U-N-S number, register the organization account with legal name and address exactly matching Dun & Bradstreet, declare trader status, and confirm package ownership | Console shows the verified organization account and the package ready for upload |
 | Publisher | Activate mecha-todo@stefan-karger.de and publish the policy at the agreed URL | Test mail received; public English page loads without login and matches the bundled policy |
 | Publisher with implementation support | Establish upload-key ownership and recovery; configure Play App Signing | Signed bundle accepted by the intended app entry; recovery details stored privately by the owner |
-| Publisher and recruited testers | Run the required closed test, document use/feedback/fixes, then request production access | Console satisfies the test requirements and grants production access |
+| Publisher with implementation support | Run an internal test of the release candidate on real devices; document use, feedback and fixes | Recorded feedback and fixes; organization accounts have no Console testing gate |
 | Implementation owner | Complete native acceptance, manifest/dependency audit, release bundle and store assets | Recorded passing evidence and submission-ready artifacts, without developer fixtures or secrets |
 
 These tasks have explicit owners and pass conditions. Their future completion is not an unresolved product decision and must not be described as already verified. Actual publication requires a separate user instruction.
@@ -775,8 +849,8 @@ These tasks have explicit owners and pass conditions. Their future completion is
 1. Establish the build/test baseline and pin compatible stable Room/KSP/lifecycle/splash dependencies without changing the agreed build stack. Export native schema v1 and prove the selected nondeleting SQLite open path before feature work. Begin the owner's account and policy-hosting prerequisites in parallel with implementation when authorized.
 2. Implement pure Kotlin rules with parity fixtures for text, rewards, progression, rank, capacity, clock bounds and the explicitly changed HUD hint contract.
 3. Implement Room, the concrete repository, authoritative and optional-draft validation, safe startup, transactions, migration fixtures and confirmed erasure. Verify these through actual SQLite, including file preservation, before relying on UI behavior.
-4. Add the task screen and ViewModel with consistent snapshots, both draft slots, guarded row actions, separate Undo feedback, stale read-only recovery and lifecycle restoration.
+4. Add the task screen and ViewModel with consistent snapshots, both draft slots, guarded row actions, separate Undo feedback, load-failure recovery and lifecycle restoration.
 5. Integrate Settings, offline privacy text, accessibility, window/IME behavior, branded light/dark palettes, approved vectors, launcher branding and matching system splash resources. Review native screenshots against the selected identity and contrast requirements.
-6. Complete device/failure/history testing, produce the native store assets, and verify declarations against the release bundle. Complete the closed test and production-access application as the Console requires. Prepare the submission handoff; do not publish automatically.
+6. Complete device/failure/history testing, produce the native store assets, and verify declarations against the release bundle. Run an internal test of the release candidate. Prepare the submission handoff; do not publish automatically.
 
 Each step should leave a buildable application and behavior-focused evidence. Nothing in this sequence requires extra Gradle modules, a DI framework, generalized navigation, or an extensible game engine.

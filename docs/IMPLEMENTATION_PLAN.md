@@ -2,18 +2,18 @@
 
 Status: ready for implementation, based on the design confirmed on 2026-09-23. Implementation has not started. No native acceptance gate is marked as passed by this document.
 
-Build the application described in [IDEA.md](IDEA.md), then prepare it for Google Play submission. That specification is the behavior contract. The [local specification](../.scratch/native-v1-design/spec.md) and [decision log](../.scratch/native-v1-design/decision-log.md) preserve the thirty-question interview and final confirmation. Actual publication is a separate action.
+Build the application described in [IDEA.md](IDEA.md), then prepare it for Google Play submission. That specification is the behavior contract. The [decision log](DECISION_LOG.md) preserves the thirty-question interview and final confirmation. Actual publication is a separate action.
 
 ## 1. Scope and working rules
 
 The deliverable is a tested native task application with exact-once XP, Active/Standby/Completed, editing, deletion and Undo, durable unfinished input, Settings, local erasure, automatic branded light/dark appearance, and the approved identity. It includes a signed release candidate, English Play material, privacy/support readiness, and evidence for the required submission checks.
 
-The application is free, has no ads or purchases, and targets teenagers and adults. It has no account, backend, synchronization, analytics, reminders, import/export, app backup or device transfer. The publisher uses a new personal Play developer account. Optional press kits, social campaigns and a marketing website are outside delivery.
+The application is free, has no ads or purchases, and targets teenagers and adults. It has no account, backend, synchronization, analytics, reminders, import/export, app backup or device transfer. The publisher uses a new organization Play developer account for the owner's business. Optional press kits, social campaigns and a marketing website are outside delivery.
 
 - Preserve `stefankarger.mechatodo`, minSdk 26, compileSdk/targetSdk 37, initial versionName `1.0` and versionCode `1`. Subsequent uploaded builds need increasing version codes.
 - Keep one `:app` module, one task-screen ViewModel, one concrete repository, Room, pure rule functions and manual dependency injection. Follow [KISS_GUIDELINES.md](KISS_GUIDELINES.md).
 - Treat [_reference/mecha-todo](../_reference/mecha-todo/) as read-only. Run reference tooling only in a disposable copy outside that directory. Port behavior and geometry, not browser architecture.
-- Apply the explicit Android differences in IDEA sections 3, 4, 8, 9, 10 and 13. In particular, LINK and upcoming COMBO coexist; system appearance selects the branded palettes; update metadata tolerates clock rollback.
+- Apply every row of the register of differences from Web V1 in IDEA section 13. In particular, LINK and upcoming COMBO coexist; system appearance selects the branded palettes; update metadata tolerates clock rollback; inline edits do not save on blur.
 - Keep issues and tickets in `.scratch/` if later requested. This plan defines delivery phases; it does not publish tickets to an external tracker.
 - Update each phase's evidence as implementation proceeds. A planned test or an unavailable device is not a passing result.
 
@@ -35,22 +35,47 @@ The existing stack is AGP 9.4.1, Gradle 9.6.0, Kotlin Compose plugin 2.2.10 and 
 | 06 | Native task interaction | 05 | Implementer |
 | 07 | Settings, theme, accessibility and identity | 06 | Implementer |
 | 08 | Device, failure and release-candidate acceptance | 07 | Implementer, with physical-device support from owner |
-| 09 | Store assets, closed test and submission handoff | 08 plus external prerequisites | Implementer and publisher |
+| 09 | Store assets, internal test and submission handoff | 08 plus external prerequisites | Implementer and publisher |
 
-Rule work and storage preparation can overlap after phase 01. Asset conversion and policy drafting can begin before phase 07, but their acceptance depends on the integrated app. Owner account and support-page work can proceed alongside development. The closed-test clock starts when eligible testers opt into the required test, not when account registration begins.
+Rule work and storage preparation can overlap after phase 01. Asset conversion and policy drafting can begin before phase 07, but their acceptance depends on the integrated app. Owner account and support-page work can proceed alongside development. Request the D-U-N-S number early: Dun & Bradstreet can take up to 30 days, and the organization account cannot be created without it.
 
 Each phase leaves a buildable app and tests for its actual behavior. Do not postpone transaction, corruption or state-machine tests until the final device pass.
+
+### From phases to tickets
+
+The phases above are acceptance gates grouped by layer. The repository's to-tickets skill requires vertical slices, each one demoable from the user's perspective. The following breakdown is a proposal. Confirm or adjust it through the to-tickets skill before any ticket file is written.
+
+| Ticket | Slice | Blocked by | Phase gates touched |
+| --- | --- | --- | --- |
+| 01 | Walking skeleton with protected storage: pinned dependencies, container, Room file in the no-backup directory behind the nondeleting open path, new-file versus existing-file check, Opening then an empty Ready screen or LocalDataProblem with Retry, backup disabled | None | 01, 03 |
+| 02 | Add a task: exact normalization and messages, creation order, capacity placement, composer, three sections with disclosures, counts and empty states | 01 | 02, 04, 06 |
+| 03 | Complete and reopen with exact-once XP: award rules, day keys, clock bounds, completion order, promotion, HUD level and progress, completion feedback | 02 | 02, 04, 06 |
+| 04 | Rank identity: ranks, designations, pips, the nine native badge vectors, HUD identity and feedback priority | 03 | 02, 07 |
+| 05 | Daily indicators: LINK READY/ACTIVE and ordinal-based COMBO hints, refreshed on foreground, mutation, clock change and local midnight | 03 | 02, 05 |
+| 06 | Inline editing: Save, Cancel, Escape, IME Done, the changed-edit guard and clamped updatedAt | 02 | 04, 06 |
+| 07 | Delete and Undo: retained awards, promotion after an Active delete, accessibility-adjusted monotonic deadline, newest offer by commit order | 03 | 04, 05 |
+| 08 | History and consistent snapshots: Standby and Completed prefixes of 20 plus one, "Show 20 more" and "Show 20 older", one read transaction per snapshot | 03 | 04 |
+| 09 | Durable drafts and restoration: both draft rows, serialized writes, the restoration matrix and draft failure warnings | 06 | 05, 06 |
+| 10 | Startup trust and failure states: raw storage-class and domain validation over all tables, quick_check, the load-failure screen, healthy and unreadable-file erase | 07, 09 | 03, 04, 05 |
+| 11 | Settings and appearance: Settings overlay, light and dark palettes, JetBrains Mono, offline policy text and the erase entry point | 04, 10 | 07 |
+| 12 | Launcher icon and system splash integration | 01 | 07 |
+| 13 | Adaptive layout, insets, IME and the accessibility pass | 08, 09, 11 | 06, 07 |
+| 14 | Device, failure and deep-history acceptance on the release candidate | 05, 12, 13 | 08 |
+| 15 | Store assets, internal test and submission handoff | 14 and the owner prerequisites | 09 |
+
+Each ticket adds the tests for its own behavior: pure rules as JVM tests, storage behavior in file-backed instrumented tests, and interaction in Compose tests. Startup validation grows with each table and is completed in ticket 10. Room schema version 1 may still change during development, with its export updated each time. Freeze it before the first build reaches any tester, because closed-test users keep real data and every later change then needs a migration.
 
 ## 3. Phase 01: establish the build and test foundation
 
 Work in the version catalog, app Gradle configuration, application container and relevant test source sets.
 
 1. Record the starting revision, toolchain and existing build results. Keep existing unrelated workspace changes intact.
-2. Select and pin compatible stable Room runtime/compiler/testing, KSP, lifecycle ViewModel/Compose, coroutine-test and core-splashscreen dependencies. Align older Activity/Core/lifecycle/test dependencies where compatibility requires it. Check official release notes and prove resolution with the existing AGP Kotlin configuration; do not add a second Kotlin Android plugin.
-3. Establish the shallow `domain/`, `data/`, `ui/` and `ui/theme/` packages only as files become necessary. Add the process-owned container and a manual ViewModel factory when their first consumers exist.
-4. Configure Room schema export to `app/schemas/` and make exported schemas available to instrumented tests. Use the existing JVM, Android and Compose test source sets.
-5. Provide controllable clocks, timezones, IDs and elapsed time for behavior tests. Use ordinary constructor arguments and test fixtures, without a general test framework or production service interfaces.
-6. Create `docs/release-checklist.md` during implementation. Map IDEA acceptance areas to test names, commands, artifact versions and actual device configurations. Create local run evidence under `.scratch/native-v1-design/verification/` without task content, credentials or identity documents.
+2. Select and pin compatible stable Room runtime/compiler/testing, KSP, lifecycle ViewModel/Compose, coroutine-test and core-splashscreen dependencies. Align older Activity/Core/lifecycle/test dependencies where compatibility requires it. Check official release notes and prove resolution with the existing AGP Kotlin configuration; do not add a second Kotlin Android plugin. Room 2.8.5 was the stable line on 2026-11-30; confirm that the pinned version still exposes `openHelperFactory` for the nondeleting open path.
+3. Decide release shrinking. The skeleton's release build sets `optimization { enable = false }`. Enabling R8 is recommended for a Compose app's download size, but then every release-variant test, including the Room opening path, must run on the shrunk build. Record the decision and its reason in the release checklist.
+4. Establish the shallow `domain/`, `data/`, `ui/` and `ui/theme/` packages only as files become necessary. Add the process-owned container and a manual ViewModel factory when their first consumers exist.
+5. Configure Room schema export to `app/schemas/` and make exported schemas available to instrumented tests. Use the existing JVM, Android and Compose test source sets.
+6. Provide controllable clocks, timezones, IDs and elapsed time for behavior tests. Use ordinary constructor arguments and test fixtures, without a general test framework or production service interfaces.
+7. Create `docs/release-checklist.md` during implementation. Map IDEA acceptance areas to test names, commands, artifact versions and actual device configurations. Create local run evidence under `.scratch/native-v1-design/verification/` without task content, credentials or identity documents.
 
 Exit when a clean debug build, unit-test task and Android lint run succeed; a configured emulator runs the instrumented test runner; and selected dependencies work together. Record any pre-existing failure before changing code. Do not mark an emulator or API as covered merely because it is installed.
 
@@ -74,14 +99,14 @@ Exit tests cover all whitespace/code-point boundaries; reward ordinals 1, 5, 10,
 Implement the five-table schema, DAO, validation and narrowly scoped framework SQLite open-helper adapter under `data/`. This phase must pass before task features rely on storage.
 
 1. Create `mecha-todo.db`, schema version 1, with `todos`, `completion_awards`, `app_meta`, `composer_draft` and `edit_draft` exactly as specified. Add the required unique/order indexes. Export the actual Room schema.
-2. Keep one valid metadata row and zero or one row per draft slot. Do not add an award-to-todo foreign key, cascading history deletion, award upsert, or an edit-draft foreign key that removes unresolved text.
+2. Keep one valid metadata row and zero or one row per draft slot. Do not add an award-to-todo foreign key, cascading history deletion, award upsert, or an edit-draft foreign key; Delete clears a matching edit draft explicitly.
 3. Inspect every authoritative value's raw SQLite storage class before Room typed mapping or SUM/MAX. Then validate normalized values, safe bounds, uniqueness, day keys, award totals, supported rules, counters and cross-record relationships. Validate optional drafts independently after authoritative trust is established.
 4. Before automatic creation, distinguish a new dataset from an existing empty, foreign or damaged file. Never replace missing metadata in an existing dataset. Run `quick_check` and complete streaming domain validation off the main thread.
 5. Prove that the selected open-helper preserves files on corruption, failed opening and unknown schema/rules. Override the deleting corruption default and disable data-loss recovery. Preserve Room's normal creation/migration callbacks. Do not catch an exception and silently open a different database.
 6. Place the database and sidecars in the supported app-private no-backup location. Disable application backup and configure both older backup rules and newer cloud/transfer exclusions. Verify the actual path used by Room and by confirmed erasure.
 7. Add Opening, Ready and LocalDataProblem outcomes. Retry inspects the same storage. Diagnostics contain categories only, without records or SQL arguments.
 
-Use actual file-backed Room/SQLite tests for valid restart; malformed authoritative values beyond the first page; REAL/TEXT/BLOB type mismatches; valid affinity-converted integers; malformed and missing-target drafts; absent/duplicate metadata; existing empty/foreign files; physical corruption; and unsupported versions. Inspect file preservation before and after failed opening without requiring byte identity where SQLite legitimately manages its journal.
+Use actual file-backed Room/SQLite tests for valid restart; malformed authoritative values beyond the first page; REAL/TEXT/BLOB type mismatches; valid affinity-converted integers; malformed and missing-target drafts treated as absent; absent/duplicate metadata; existing empty/foreign files; physical corruption; and unsupported versions. Inspect file preservation before and after failed opening without requiring byte identity where SQLite legitimately manages its journal.
 
 Commit a native v1 fixture with orphaned awards and reopened rewarded tasks. There is no Web schema import or native v0 migration. Use test-only migration scenarios to prove rollback and preservation, then add production migration paths only when a released native schema changes. Validate transformed authoritative values inside any migration transaction.
 
@@ -93,30 +118,30 @@ Keep one concrete `TodoRepository`. Use suspending Room transactions and SQL con
 
 - Implement Add, Save, desired completion state, reopen, delete and exact-snapshot Undo with the transaction contents in IDEA section 6. Repeated desired-state requests are unchanged results. Missing-target edits never recreate tasks.
 - Insert an award once, preserve it through all ordinary task actions, allocate daily ordinals from their maximum and compute promotions using committed XP. Sample time and timezone after waiting for the writer. Return before/after progression from the committing transaction.
-- Guard additions and counters before commit. Clamp updatedAt without altering actual completion/award instants. Retry a real uniqueness race only by bounded re-execution of the whole transaction.
+- Guard additions and counters before commit. Clamp updatedAt without altering actual completion/award instants. Do not add retry loops for uniqueness races; a violation rolls back the whole transaction and reports a write failure.
 - Read Active rows, counts, requested history prefixes, XP and day indicators in one consistent read transaction. Publish one snapshot after Room invalidation. Draft changes alone must not trigger complete task snapshots.
 - Load 20 plus one history rows, preserve each visible prefix limit across mutations, and query collapsed history only when needed. Exactly 20 rows produce no load-more control.
-- Return committed outcomes separately from refresh results. A known saved write followed by a failed read enters a labelled stale read-only state, with Retry and confirmed erase available. Consume submitted input in the later state layer; never suggest repeating a successful Add.
+- Return committed outcomes separately from refresh results. A known saved write followed by a failed read shows the blocking LocalDataProblem screen with "Task saved. Reload the lists.", Retry and confirmed erase. No stale list stays visible. Consume submitted input in the later state layer; never suggest repeating a successful Add.
 - Implement healthy erasure as one transaction across all five tables. Implement confirmed erasure of unreadable storage against the exact configured file and sidecars after closing handles. Validate the current clock before destruction. Report partial file-reset failure accurately.
 - Introduce a small dataset-session identity and commit-order identity for ephemeral work. Full reopen/reset invalidates prior Undo and queued work. Never persist a command replay system.
 
-Exit with file-backed tests for rollback at transaction stages, immutable awards, retained XP, ordering, promotion, exact Undo, ID/order conflicts, two contending repository connections, calendar changes while waiting for the writer, safe-limit refusal and consistent snapshots. Inject a read failure after a known commit, a reset rollback and a reset commit followed by failed refresh. A fake DAO alone cannot establish these guarantees.
+Exit with file-backed tests for rollback at transaction stages, immutable awards, retained XP, ordering, promotion, exact Undo, ID/order conflicts, concurrent requests through the single database, calendar changes while waiting for the writer, safe-limit refusal and consistent snapshots. Inject a read failure after a known commit, a reset rollback and a reset commit followed by failed refresh. A fake DAO alone cannot establish these guarantees.
 
 ## 7. Phase 05: coordinate screen state, drafts and Undo
 
 Implement `TodoViewModel` with lifecycle-aware StateFlow collection and small Compose saveable presentation values. Keep task data and arbitrary text out of saved-instance-state bundles.
 
-1. Load the last committed composer/edit drafts after startup validation. Restore an edit against the task's current state. Preserve missing-target or malformed saved text with an explicit discard action; never recreate the target.
+1. Load the last committed composer/edit drafts after startup validation. Restore an edit against the task's current state. Treat a malformed draft or an edit draft whose task no longer exists as absent, without a warning; never recreate the target.
 2. Serialize draft persistence, coalesce obsolete queued text and avoid indefinite postponement during continuous typing. Attempt a best-effort background flush. Use slot/task/session ownership and generations to prevent stale writes after Add, Save, Cancel or erase.
-3. Let valid Add/Save succeed from in-memory input despite earlier draft-save failure. Clear a matching valid draft atomically with the task mutation, even when its stored text lags. Preserve protected malformed/unresolved records, including in the submitted slot.
-4. Consume a known successful Add's composer or Save's editor even when refresh fails. Preserve unrelated input. Suspend all task/draft writes while the snapshot is stale. A committed erase immediately clears old visible data and both drafts; rollback retains current typing.
-5. Honor Cancel/Discard in memory if durable clearing fails, permit the requested continuation and show the agreed persistent warning. Ordinary cancellation of a different memory-only editor must not delete a protected saved record.
+3. Let valid Add/Save succeed from in-memory input despite earlier draft-save failure. Clear a matching valid draft atomically with the task mutation, even when its stored text lags.
+4. Consume a known successful Add's composer or Save's editor even when refresh fails. Preserve unrelated input in memory. Run no task or draft writes while the load-failure screen shows. A committed erase immediately clears old visible data and both drafts; rollback retains current typing.
+5. Honor Cancel/Discard in memory if durable clearing fails, permit the requested continuation and show the agreed persistent warning.
 6. Coordinate changed-editor Save/Discard/Keep editing decisions. Save then completion/deletion has two distinct results. Failed validation, save or subsequent refresh cancels continuation; process restart never replays it.
 7. Implement the newest successful deletion offer by commit order, with an accessibility-adjusted 5-second base and one elapsedRealtime deadline. Start when the committed outcome becomes an offer, including in the background. A timely tap fixes eligibility before the writer wait; consume the offer before restore.
 8. Keep deletion/Undo separate from the latest ordinary status. Ordinary status has no queue and cannot reset Undo. Rotation keeps the deadline; background time counts; process restart, task finish, full reopen and reset discard it.
 9. Refresh daily indicators after mutation, on foreground entry, on clock/timezone/date changes and at the next local midnight while visible. Use no service, alarm permission or persistent scheduler.
 
-Exit with controlled coroutine tests for out-of-order result delivery, expiry, foreground return, eligible Undo waiting on a writer, one-time feedback, draft races, failed discard, protected slots and stale recovery. Use real Room integration for draft/task atomicity and reset races. Reserve actual process-death proof for device tests; Activity recreation alone is insufficient.
+Exit with controlled coroutine tests for out-of-order result delivery, expiry, foreground return, eligible Undo waiting on a writer, one-time feedback, draft races, failed discard, drafts treated as absent and load-failure recovery. Use real Room integration for draft/task atomicity and reset races. Reserve actual process-death proof for device tests; Activity recreation alone is insufficient.
 
 ## 8. Phase 06: build the task interaction
 
@@ -127,7 +152,7 @@ Use one task destination, a compact progression HUD, one LazyColumn with stable 
 - Restore a valid unfinished edit by opening its current section, fetching enough history and scrolling it into view. Do not automatically open the IME. A restored Settings overlay stays above it.
 - Implement touch Add dismissal and hardware-entry focus retention according to the initiating input. Preserve input/focus on failure. Paste and multilingual composition must reach normalization intact.
 - Show immediate per-row completion feedback while the write runs, without optimistic XP, counts or promotion. Coordinate conflicting actions on that row and keep unrelated rows usable. Honor disabled animations for the short visual hold.
-- Render Opening, LocalDataProblem, stale read-only content, persistent draft warnings, validation and committed feedback explicitly. Keep Undo labelled with the deletion it restores.
+- Render Opening, LocalDataProblem including the load-failure messages, persistent draft warnings, validation and committed feedback explicitly. Keep Undo labelled with the deletion it restores.
 - Keep a centered single column on wide windows. In short windows or with a large IME, allow the hierarchy to scroll so all actions remain reachable. Do not force portrait or reduce text size to preserve a fixed composition.
 - Configure repeated launches to reuse one app task per OS profile. Verify this with launches and window changes, not just a singleton repository.
 
@@ -185,7 +210,7 @@ Use [IDEA section 14](IDEA.md#14-google-play-and-launch-preparation) for the ver
 - Prepare the title `Mecha Todo`, short/full descriptions, screenshot alt text and `1.0` release notes. Preserve `MECHA//TODO` in allowed display contexts. Avoid pixel/procedural badge wording, a separate progression-screen claim and medical benefit claims.
 - Prepare Data safety, privacy, content rating, target audience, ads, app access, Health and Financial features declarations from the audited release. Set the selected age groups to 13-15, 16-17 and 18-and-over; content rating remains a separate questionnaire. Use all countries the verified account permits.
 - Publish and verify the agreed English privacy page and support alias through the owner. Confirm that the page loads without login and matches the bundled text. No marketing website is required.
-- Support the publisher's required closed test, record feedback and resulting fixes, and rerun affected acceptance checks. Apply for production access after Console eligibility is met. Production access is not automatic after fourteen days.
+- Run an internal test of the release candidate on several real devices, record feedback and resulting fixes, and rerun affected acceptance checks. Organization accounts have no mandatory closed test or production-access application.
 - Assemble the submission handoff with artifact hashes, version/revision, required test results, declarations, store assets and remaining Console actions. Stop before actual publication unless separately instructed.
 
 Create final store files during this phase under `docs/release-assets/1.0/`, with `play-store/`, clean captures, annotated exports and a manifest of source build/configuration. Keep release evidence in `docs/release-checklist.md` and local detailed run notes. These are planned output locations, not claims that assets or passing evidence exist today.
@@ -196,15 +221,15 @@ The [store and press brief](MECHA_TODO_APP_STORE_PRESS_IDEA.md) supplies screens
 
 | Prerequisite | When it can start | Evidence needed to close it |
 | --- | --- | --- |
-| New personal Play account | Alongside implementation | Owner completes registration, current fee, identity/contact verification and eligible physical-device verification; Console permits the testing/upload flow |
+| D-U-N-S number | Now; it can take up to 30 days | Dun & Bradstreet confirms the number, with legal name and address exactly as they will appear in the Google payments profile |
+| Organization Play account | After the D-U-N-S number arrives | Owner completes registration, fee, payments profile, official phone, website, contact and developer details, and the trader status declaration; Console permits uploads |
 | Package ownership and signing | Before the first upload | Correct app entry and stable application ID; accepted signed bundle; private owner-controlled key/recovery arrangements |
 | Privacy page | Draft alongside implementation, finalize against release | `https://stefan-karger.de/mecha-todo/privacy` is public, English and consistent with the bundled policy |
 | Support alias | Alongside implementation | Test mail to `mecha-todo@stefan-karger.de` reaches the owner's inbox |
-| Closed test | After an eligible candidate and testers are ready | At least 12 participants remain continuously opted in for 14 days under the current requirement; real use/feedback/fixes are recorded |
-| Production access | After the required test | Console grants the requested production access; elapsed time alone does not close this gate |
+| Internal test | After an eligible candidate is ready | A few real users install through the internal track; feedback and fixes are recorded. Not a Console requirement for organization accounts |
 | Distribution declarations | Before submission | Account/country obligations and all required app declarations are complete for the final release |
 
-The old account's inactivity closure does not make it available for this release or exempt the new account from testing. Owner-controlled account work is recorded as an external prerequisite; the implementer must not register accounts, pay fees or transmit identity documents merely because this plan lists them.
+The old account's inactivity closure does not make it available for this release. Owner-controlled account work is recorded as an external prerequisite; the implementer must not register accounts, pay fees or transmit identity documents merely because this plan lists them. The owner's step-by-step list is [PLAY_RELEASE_CHECKLIST.md](PLAY_RELEASE_CHECKLIST.md).
 
 ## 13. Verification commands and evidence
 
@@ -232,9 +257,9 @@ An unsigned bundle build does not establish signing readiness. Test installation
 | --- | --- | --- |
 | Text, rewards, progression, ranks, capacity and calendar | Golden fixtures and pure Kotlin boundary tests | 02 |
 | Raw types, core/draft validation, preservation and schema | Real SQLite file/open/migration fixtures | 03 |
-| Exact-once award, atomic promotion, ordering and concurrency | File-backed transactional and competing-connection tests | 04 |
+| Exact-once award, atomic promotion, ordering and concurrency | File-backed transactional and concurrent-request tests | 04 |
 | Commit/read separation and accurate erasure | Injected post-commit read failure, rollback and reset failure tests | 04, 05 |
-| Draft ownership, protected slots, races and failed discard | Controlled scheduling plus actual Room integration | 05 |
+| Draft ownership, drafts treated as absent, races and failed discard | Controlled scheduling plus actual Room integration | 05 |
 | Undo deadline, commit order, expiry and process lifetime | Clock-controlled tests and device lifecycle cases | 05, 08 |
 | Input, editing guards, restoration, pagination and feedback | Compose interaction tests and physical IME checks | 06, 08 |
 | Theme, geometry, accessibility, insets and splash | Native visual/state tests and named device review | 07, 08 |
