@@ -6,8 +6,9 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 ## 1. Jetzt starten, wegen langer Vorlaufzeit
 
-- [ ] **D-U-N-S-Nummer beantragen.** Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
-- [ ] **Name und Adresse im D&B-Eintrag prüfen.** Rechtlicher Name: `Stefan Eideloth-Karger`, genau so wie auf der Gewerbeanmeldung. Name und Adresse müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Bindestrich und Straße. Abweichungen blockieren die Verifizierung. "Stefan Karger" ist nur der Anzeigename im Store.
+- [x] **D-U-N-S-Nummer beantragt am 2026-11-30.** D&B bestätigt eine Bearbeitungszeit von bis zu 5–6 Werktagen; Antwort kommt an `kontakt@`. Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
+- [x] **Name und Adresse im Antrag:** Rechtlicher Name `Stefan Eideloth-Karger`, genau so wie auf der Gewerbeanmeldung. Name und Adresse müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Bindestrich und Straße. Abweichungen blockieren die Verifizierung. "Stefan Karger" ist nur der Anzeigename im Store.
+- [ ] **D-U-N-S-Nummer erhalten** und den Eintrag geprüft: Name `Stefan Eideloth-Karger`, Adresse und Telefon genau wie später im Google-Zahlungsprofil. Abweichungen über das Digital Service Center von D&B korrigieren lassen.
 - [x] **Kontotyp:** Organisationskonto für dein angemeldetes Kleinstgewerbe (Einzelunternehmen). Googles Beschreibung "commercial, industrial, professional, or governmental activities" passt auf ein angemeldetes Gewerbe; ausdrücklich genannt werden Einzelunternehmen aber nicht. Achte bei der Registrierung darauf, ob die Console etwas anderes verlangt, bevor du die Gebühr zahlst.
 - [x] Firmen-Telefonnummer und Firmen-E-Mail vorhanden.
 - [x] **E-Mail-Rollen festgelegt.** Bei Organisationskonten zeigt Google im Store den rechtlichen Namen, die D-U-N-S-Nummer, die Geschäftsadresse sowie Entwickler-E-Mail und -Telefon.
