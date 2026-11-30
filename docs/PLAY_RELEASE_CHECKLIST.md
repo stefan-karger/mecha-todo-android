@@ -15,7 +15,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
   | Adresse | Verwendung | Öffentlich |
   | --- | --- | --- |
   | `play@stefan-karger.de` (Alias von kontakt@) | Login des Google-Kontos für die Play Console | nein |
-  | `kontakt@stefan-karger.de` | Kontakt-E-Mail des Kontos, über die Google dich erreicht | nein |
+  | `kontakt@stefan-karger.de` | Kontakt-E-Mail des Kontos, über die Google dich erreicht; auch für den D-U-N-S-Antrag bei Dun & Bradstreet | nein |
   | `support@stefan-karger.de` | Entwickler-E-Mail im Store, Support-Adresse in der App und in der Datenschutzerklärung | ja |
 
 ## 2. Website stefan-karger.de
