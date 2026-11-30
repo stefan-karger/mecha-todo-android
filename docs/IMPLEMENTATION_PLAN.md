@@ -43,7 +43,7 @@ Each phase leaves a buildable app and tests for its actual behavior. Do not post
 
 ### From phases to tickets
 
-The phases above are acceptance gates grouped by layer. The repository's to-tickets skill requires vertical slices, each one demoable from the user's perspective. The following breakdown is a proposal. Confirm or adjust it through the to-tickets skill before any ticket file is written.
+The phases above are acceptance gates grouped by layer. The repository's to-tickets skill requires vertical slices, each one demoable from the user's perspective. The owner approved this breakdown on 2026-11-30. The ticket files are in `.scratch/native-v1-design/issues/`, numbered as below.
 
 | Ticket | Slice | Blocked by | Phase gates touched |
 | --- | --- | --- | --- |
@@ -233,7 +233,7 @@ The [store and press brief](MECHA_TODO_APP_STORE_PRESS_IDEA.md) supplies screens
 | Package ownership and signing | Before the first upload | Correct app entry and stable application ID; accepted signed bundle; private owner-controlled key/recovery arrangements |
 | Privacy pages | Draft alongside implementation, finalize against release | `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/` and `https://stefan-karger.de/apps/mecha-todo/datenschutz/` are public and match the bundled English and German texts |
 | Support email | Alongside implementation | Test mail to `support@stefan-karger.de` reaches the owner's inbox |
-| Signing and API secrets | Before ticket 15 and ticket 17 | Upload keystore, passwords and alias stored as GitHub Actions secrets; Play Developer API service account invited in Play Console without production release rights |
+| Signing and API secrets | Before ticket 15 and ticket 17 | Owner-created app signing keystore, passwords and alias stored as GitHub Actions secrets and backed up offline; Play Developer API service account invited in Play Console without production release rights |
 | Internal test | After an eligible candidate is ready | A few real users install through the internal track; feedback and fixes are recorded. Not a Console requirement for organization accounts |
 | Distribution declarations | Before submission | Account/country obligations and all required app declarations are complete for the final release |
 

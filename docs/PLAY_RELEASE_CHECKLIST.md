@@ -7,8 +7,8 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 ## 1. Jetzt starten, wegen langer Vorlaufzeit
 
 - [ ] **D-U-N-S-Nummer beantragen.** Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
-- [ ] **Name und Adresse im D&B-Eintrag prüfen.** Sie müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Rechtsform und Straße. Abweichungen blockieren die Verifizierung.
-- [ ] **Kontotyp klären.** Google beschreibt Organisationskonten für Unternehmen mit "commercial, industrial, professional, or governmental activities". Ob ein Einzelunternehmen dazu zählt, sagen die Hilfeseiten nicht ausdrücklich. Kläre das vor Zahlung der Gebühr, denn der Kontotyp muss zum tatsächlichen Herausgeber passen.
+- [ ] **Name und Adresse im D&B-Eintrag prüfen.** Rechtlicher Name: `Stefan Eideloth-Karger`, genau so wie auf der Gewerbeanmeldung. Name und Adresse müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Bindestrich und Straße. Abweichungen blockieren die Verifizierung. "Stefan Karger" ist nur der Anzeigename im Store.
+- [x] **Kontotyp:** Organisationskonto für dein angemeldetes Kleinstgewerbe (Einzelunternehmen). Googles Beschreibung "commercial, industrial, professional, or governmental activities" passt auf ein angemeldetes Gewerbe; ausdrücklich genannt werden Einzelunternehmen aber nicht. Achte bei der Registrierung darauf, ob die Console etwas anderes verlangt, bevor du die Gebühr zahlst.
 - [x] Firmen-Telefonnummer und Firmen-E-Mail vorhanden.
 - [x] **E-Mail-Rollen festgelegt.** Bei Organisationskonten zeigt Google im Store den rechtlichen Namen, die D-U-N-S-Nummer, die Geschäftsadresse sowie Entwickler-E-Mail und -Telefon.
 
@@ -36,7 +36,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [ ] Ein Google-Konto mit `play@stefan-karger.de` anlegen und die 2-Schritt-Bestätigung aktivieren.
 - [ ] Konto vom Typ "Organisation" anlegen und die einmalige Gebühr zahlen (am 2026-09-23 waren es 25 USD; den Betrag zeigt die Console).
 - [ ] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B anlegen.
-- [ ] Eintragen: offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon.
+- [ ] Eintragen: Entwicklername (Anzeige im Store) `Stefan Karger`, offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon. Den rechtlichen Namen `Stefan Eideloth-Karger` zeigt Google zusätzlich in den Entwicklerangaben.
 - [ ] **Händlerstatus (Trader) nach dem EU Digital Services Act** direkt bei der Kontoerstellung erklären. Bei einem Unternehmen ist das in der Regel "Händler"; im Zweifel rechtlich prüfen.
 - [ ] Verifizierung durch Google abwarten.
 - Entfällt beim Organisationskonto: der geschlossene Test mit 12 Testern über 14 Tage und die Verifizierung eines physischen Android-Geräts. Beides gilt nur für neue persönliche Konten.
@@ -47,8 +47,9 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
   - Achtung: Eine einmal kostenlos veröffentlichte App lässt sich nicht mehr auf kostenpflichtig umstellen. Das passt zur Entscheidung "kostenlos, ohne Käufe".
 - [ ] Übersetzung Deutsch (de-DE) für den Store-Eintrag hinzufügen.
 - [ ] Paketname `stefankarger.mechatodo` bestätigen. Er wird mit dem ersten Upload dauerhaft festgelegt.
-- [ ] **Signaturstrategie entscheiden** (siehe IDEA Abschnitt 14, "Build and release pipeline"). Entweder du lässt Google den App-Signaturschlüssel erzeugen: Dann sind die GitHub-APK und die Play-Installation nicht gegeneinander austauschbar. Oder du erzeugst ihn selbst und lädst ihn bei Play App Signing hoch: Dann sind beide austauschbar, aber der Schlüssel liegt in den GitHub-Secrets.
-- [ ] **Upload-Schlüssel (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup, niemals ins Repository.
+- [x] **Signaturstrategie:** eigener App-Signaturschlüssel. Damit sind die GitHub-APK und die Play-Installation gegenseitig aktualisierbar (IDEA Abschnitt 14).
+- [ ] **App-Signaturschlüssel erzeugen (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup und sonst nur in die GitHub-Secrets, niemals ins Repository.
+- [ ] Beim Einrichten von Play App Signing die Option wählen, einen eigenen Schlüssel zu verwenden, und ihn mit dem Werkzeug hochladen, das die Console anbietet. Nicht den von Google erzeugten Schlüssel nehmen; ein späterer Wechsel ist nur aufwendig möglich.
 
 ## 5. GitHub-Automatisierung
 

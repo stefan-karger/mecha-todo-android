@@ -4,7 +4,7 @@ Issues and specs for this repository live as Markdown files in `.scratch/`.
 
 This is the repository's only issue tracker. Never create, update, close, label, or comment on issues in GitHub, GitLab, Linear, Jira, or another external tracker, even if the repository later gains a remote.
 
-`.scratch/` is listed in `.gitignore`. Tickets and their status history exist only in this working copy and are not version-controlled. Keep anything that must survive a fresh clone, such as approved decisions, in `docs/`.
+`.scratch/` is version-controlled. Commit ticket files and their status changes together with the work they describe. Never put secrets, credentials or personal identity documents there.
 
 ## Conventions
 

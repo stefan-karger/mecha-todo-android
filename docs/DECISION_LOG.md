@@ -167,3 +167,14 @@ The user added these goals to V1 and supplied the contact details. Q10 (English-
 | Q36 | Store listing, screenshots and release notes in English (default) and German | Play supports translated listings with localized graphics (de-DE). German screenshots come from the app running in German. |
 
 Open sub-decisions: whether base rank names are translated into German, and which key signs the GitHub APK (see IDEA section 14). German copy needs owner approval like English copy.
+
+## Answers on 2026-11-30, part 3
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| Q37 | German uses translated base rank names | Kadett, Spezialist, Feldwebel, Leutnant, Hauptmann, Major, Oberst, General, Marschall. Designations Alfa through Zulu, LINK, COMBO, XP and LV stay the same in both languages. |
+| Q38 | The owner creates the app signing key and hands it to Play App Signing; CI signs the App Bundle and the GitHub APK with it | GitHub and Play installs share one signature and can update each other. The key lives only in the owner's password manager, an offline backup and GitHub Actions secrets. |
+| Q39 | Publisher is the owner's registered small trade (Kleinstgewerbe, sole proprietorship) | Legal name Stefan Eideloth-Karger in Dun & Bradstreet, the payments profile, the Impressum and the privacy policy; Stefan Karger as the store display name. |
+| — | The English copy proposals in IDEA section 9 are approved | German translations follow with each ticket. |
+| — | The 18-ticket breakdown in the implementation plan is approved | Tickets are written to `.scratch/native-v1-design/issues/`. |
+| — | `.scratch/` is version-controlled | Removed from `.gitignore`; tickets and their status history are committed. |

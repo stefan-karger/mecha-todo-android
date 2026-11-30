@@ -1135,7 +1135,7 @@ Launcher label: MECHA//TODO
 Platform: Android
 Framework: Kotlin + Jetpack Compose
 Category: Productivity
-Developer: legal organization name from the Dun & Bradstreet profile (organization Play account, Q31)
+Developer: Stefan Karger (display name); legal name Stefan Eideloth-Karger (organization Play account, Q31, Q39)
 Application ID: stefankarger.mechatodo
 Launch version: 1.0.0 (from the changesets version)
 Initial versionCode: 1000000 (derived from the version)

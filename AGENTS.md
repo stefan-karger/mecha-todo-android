@@ -17,7 +17,7 @@ see `docs/KISS_GUIDELINES.md`
 Read these before changing product code:
 
 - `docs/IDEA.md`: the approved native Android specification. Section 13 lists every deliberate difference from Web V1.
-- `docs/IMPLEMENTATION_PLAN.md`: delivery phases, acceptance gates, and the proposed ticket slices.
+- `docs/IMPLEMENTATION_PLAN.md`: delivery phases, acceptance gates, and the approved ticket breakdown (tickets in `.scratch/native-v1-design/issues/`).
 - `docs/DECISION_LOG.md`: the interview decisions behind the specification and later changes to them.
 - `docs/PLAY_RELEASE_CHECKLIST.md`: the owner's Google Play release checklist.
 
