@@ -39,7 +39,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [x] Google-Konto mit `play@stefan-karger.de` angelegt (2026-12-01), noch ohne Play Console und ohne Zahlungsprofil.
 - [x] Authenticator-App für dieses Konto hinzugefügt (2026-12-01).
 - [x] 2-Schritt-Bestätigung aktiviert (2026-12-01), mit Authenticator-App und Telefonnummer.
-- [ ] Backup-Codes erzeugen und im Passwortmanager sichern.
+- [x] Backup-Codes erzeugt und im Passwortmanager gesichert (2026-12-01).
 - [ ] Konto vom Typ "Organisation" anlegen und die einmalige Gebühr zahlen (am 2026-09-23 waren es 25 USD; den Betrag zeigt die Console).
 - [ ] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B anlegen.
 - [ ] Eintragen: Entwicklername (Anzeige im Store) `Stefan Karger`, offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon. Den rechtlichen Namen `Stefan Eideloth-Karger` zeigt Google zusätzlich in den Entwicklerangaben.
