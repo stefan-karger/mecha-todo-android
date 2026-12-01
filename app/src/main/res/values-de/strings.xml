@@ -93,4 +93,34 @@
     <string name="erase_body">Damit werden alle Aufgaben, Belohnungen und Fortschrittswerte auf diesem Gerät dauerhaft gelöscht, einschließlich des unfertigen Aufgabenentwurfs und einer unfertigen Bearbeitung.</string>
     <string name="erasing">Wird gelöscht&#8230;</string>
     <string name="feedback_erased">LOKALE DATEN GELÖSCHT</string>
+
+    <string name="settings">Einstellungen</string>
+    <string name="close_settings">Einstellungen schließen</string>
+    <string name="progression">Fortschritt</string>
+    <string name="designation">Kennung</string>
+    <string name="designation_none">Keine</string>
+    <string name="next_rank">Nächster Rang</string>
+    <string name="next_designation">Nächste Kennung</string>
+    <string name="milestone_value">%1$s · LV %2$s</string>
+    <string name="named_progression">Benannter Fortschritt</string>
+    <string name="named_progression_final">Abgeschlossen</string>
+    <string name="level">Level</string>
+    <string name="lifetime_xp">Gesamt-XP</string>
+    <string name="current_level">Aktuelles Level</string>
+    <string name="rules_version">Regelversion</string>
+    <string name="device_local_data">Daten auf diesem Gerät</string>
+    <string name="device_local_data_1">Deine Aufgaben und dein Fortschritt werden in dieser App auf diesem Gerät gespeichert. Es gibt kein Konto und keine Cloud-Synchronisation. MECHA//TODO sendet deine Aufgaben nicht an mich.</string>
+    <string name="device_local_data_2">App-Sicherung und Geräteübertragung sind deaktiviert. Wenn du die App deinstallierst, ihren Speicher löschst, das Gerät verlierst oder ein nicht behebbarer Datenfehler auftritt, können deine Daten dauerhaft verloren gehen.</string>
+    <string name="device_local_data_3">Wenn du eine Aufgabe löschst, bleibt ihr XP-Verlauf ohne Text erhalten. Lokale Daten löschen entfernt alle Aufgaben, Belohnungen, den unfertigen Aufgabenentwurf und eine unfertige Bearbeitung.</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="privacy_url">https://stefan-karger.de/apps/mecha-todo/datenschutz/</string>
+    <string name="open_policy_online">Datenschutzerklärung online öffnen</string>
+    <string name="support">Support</string>
+    <string name="support_text">Fragen und Feedback: %1$s</string>
+    <string name="email_support">E-Mail an den Support</string>
+    <string name="versions">Versionen</string>
+    <string name="version_application">App</string>
+    <string name="version_schema">Datenbankschema</string>
+    <string name="version_rules">Belohnungsregeln</string>
+    <string name="erase_settings_text">Alle Aufgaben und Belohnungen dauerhaft von diesem Gerät entfernen.</string>
 </resources>

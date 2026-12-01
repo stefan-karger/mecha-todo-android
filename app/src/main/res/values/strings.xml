@@ -93,4 +93,34 @@
     <string name="erase_body">This permanently removes every task, completion award and progression value on this device, including the unfinished task draft and any unfinished edit.</string>
     <string name="erasing">Erasing&#8230;</string>
     <string name="feedback_erased">LOCAL DATA ERASED</string>
+
+    <string name="settings">Settings</string>
+    <string name="close_settings">Close settings</string>
+    <string name="progression">Progression</string>
+    <string name="designation">Designation</string>
+    <string name="designation_none">None</string>
+    <string name="next_rank">Next rank</string>
+    <string name="next_designation">Next designation</string>
+    <string name="milestone_value">%1$s · LV %2$s</string>
+    <string name="named_progression">Named progression</string>
+    <string name="named_progression_final">Final</string>
+    <string name="level">Level</string>
+    <string name="lifetime_xp">Lifetime XP</string>
+    <string name="current_level">Current level</string>
+    <string name="rules_version">Rules version</string>
+    <string name="device_local_data">Device-local data</string>
+    <string name="device_local_data_1">Your tasks and progress are stored in this app on this device. No account or cloud sync is used. MECHA//TODO does not send your tasks to me.</string>
+    <string name="device_local_data_2">App backup and transfer are disabled. Uninstalling the app, clearing its storage, losing the device, or an unrecoverable data problem can permanently remove your data.</string>
+    <string name="device_local_data_3">Deleting a task keeps its XP history without its text. Erase local data removes all tasks, completion awards, the unfinished task draft, and any unfinished edit.</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_url" translatable="true">https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/</string>
+    <string name="open_policy_online">Open privacy policy online</string>
+    <string name="support">Support</string>
+    <string name="support_text">Questions and feedback: %1$s</string>
+    <string name="email_support">Email support</string>
+    <string name="versions">Versions</string>
+    <string name="version_application">Application</string>
+    <string name="version_schema">Database schema</string>
+    <string name="version_rules">Reward rules</string>
+    <string name="erase_settings_text">Permanently remove every task and completion award from this device.</string>
 </resources>

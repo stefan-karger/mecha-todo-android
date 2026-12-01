@@ -1,0 +1,67 @@
+# Datenschutzerklärung für MECHA//TODO
+
+Stand: 30. November 2026
+
+Diese Datenschutzerklärung gilt für die Android-App MECHA//TODO. Sie beschreibt, welche Daten die App verarbeitet, wo sie gespeichert werden und wie du sie löschst.
+
+## Verantwortliche Stelle
+
+Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist Stefan Eideloth-Karger. Die vollständigen Kontaktdaten und die Adresse findest du im Impressum. Fragen zur App und zum Datenschutz erreichen mich unter support@stefan-karger.de.
+
+## Das Wichtigste in Kürze
+
+MECHA//TODO speichert deine Aufgaben und deinen Fortschritt nur auf deinem Gerät. Die App braucht kein Konto, synchronisiert nichts mit einer Cloud und sendet deine Aufgaben weder an mich noch an Dritte. Sie enthält keine Werbung und keine Analyse- oder Tracking-Werkzeuge.
+
+## Welche Daten die App speichert
+
+Für jede Aufgabe speichert die App den Text, ob die Aufgabe aktiv, im Standby oder erledigt ist, ihre Position in der Liste sowie die Zeitpunkte, zu denen du sie angelegt, geändert und erledigt hast.
+
+Wenn du eine Aufgabe zum ersten Mal erledigst, speichert die App eine Belohnung: Zeitpunkt, Kalendertag, die wievielte Belohnung des Tages es war, die XP-Bestandteile, die Version der Belohnungsregeln und eine zufällige Kennung der Aufgabe. Die Belohnung enthält keinen Aufgabentext. Level, Rang und Fortschritt berechnet die App bei Bedarf daraus und speichert sie nicht.
+
+Damit unfertige Eingaben einen Neustart überstehen, speichert die App außerdem den Text im Eingabefeld für neue Aufgaben und eine angefangene Bearbeitung. Dazu kommen technische Verwaltungsdaten, etwa der Zeitpunkt, zu dem dein Datenbestand angelegt wurde, und Zähler für die Reihenfolge.
+
+Diese Daten liegen im privaten Speicherbereich der App, auf den andere Apps keinen Zugriff haben. Die Verarbeitung findet ausschließlich auf deinem Gerät statt. Ich erhalte keinen Zugriff auf diese Daten.
+
+## Internetverbindung und Berechtigungen
+
+Für ihre Funktionen braucht die App keine Internetverbindung und keine Berechtigungen für Standort, Kontakte, Kamera, Mikrofon, Benachrichtigungen oder Dateien außerhalb ihres eigenen Speicherbereichs. Den Link zu dieser Datenschutzerklärung und die Support-Adresse öffnet die App nur, wenn du sie antippst, in deinem Browser oder deiner E-Mail-App. Dabei hängt sie keine Aufgabeninhalte an.
+
+## Sicherung und Gerätewechsel
+
+Die App schließt ihre Daten von der Android-Datensicherung und von der Übertragung auf ein neues Gerät aus. Es gibt keinen Import und keinen Export. Wenn du die App deinstallierst, ihre Daten in den Android-Einstellungen löschst, dein Gerät verlierst oder die gespeicherten Daten nicht mehr lesbar sind, gehen deine Aufgaben und dein Fortschritt dauerhaft verloren.
+
+## Löschen
+
+Wenn du eine Aufgabe löschst, entfernt die App sie samt Text. Eine bereits erhaltene Belohnung bleibt ohne Aufgabentext erhalten, damit deine XP bestehen bleiben.
+
+In den Einstellungen der App kannst du alle lokalen Daten auf einmal löschen: alle Aufgaben, Belohnungen und unfertigen Eingaben. Danach beginnt dein Fortschritt wieder bei null. Auch eine Deinstallation entfernt alle Daten der App. Gelöscht wird dabei der nutzbare Speicher der App. Eine forensisch sichere Löschung des Speichermediums kann ich nicht zusagen.
+
+## Tastatur und Betriebssystem
+
+Was du eintippst, verarbeitet zunächst die Tastatur-App deines Geräts. Tastatur, Betriebssystem und Dienste des Geräteherstellers liegen außerhalb meines Einflusses. Für sie gelten die Datenschutzhinweise ihrer Anbieter.
+
+## Google Play
+
+Du erhältst MECHA//TODO über Google Play. Dabei verarbeitet Google Daten in eigener Verantwortung, etwa zu deinem Google-Konto, zum Download und zu Updates. Je nach deinen Geräteeinstellungen übermittelt Android außerdem Absturz- und Diagnoseberichte an Google. Weitere Informationen findest du in der Datenschutzerklärung von Google.
+
+In der Google Play Console sehe ich zusammengefasste Statistiken, zum Beispiel Installationszahlen, sowie technische Fehlerberichte. Aufgabeninhalte sind darin nicht enthalten. Ich nutze diese Informationen nur, um Fehler zu beheben und die App zu verbessern. Soweit dabei personenbezogene Daten verarbeitet werden, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist eine fehlerfreie App.
+
+## Kontakt per E-Mail
+
+Wenn du mir an support@stefan-karger.de schreibst, verarbeite ich deine E-Mail-Adresse und den Inhalt deiner Nachricht, um dir zu antworten. Schick mir keine Aufgabeninhalte, die du nicht teilen möchtest. Wie ich E-Mails verarbeite und wie lange ich sie aufbewahre, beschreibt die Datenschutzerklärung dieser Website im Abschnitt Kontakt per E-Mail.
+
+## Deine Rechte
+
+Die Daten in der App liegen nur auf deinem Gerät. Du kannst sie dort jederzeit selbst ansehen, ändern und löschen. Ich habe keinen Zugriff darauf und kann sie deshalb weder herausgeben noch löschen.
+
+Für Daten, die ich verarbeite, etwa aus E-Mails an mich, kannst du Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung verlangen. Unter den gesetzlichen Voraussetzungen hast du außerdem ein Recht auf Datenübertragbarkeit. Soweit die Verarbeitung auf berechtigten Interessen beruht, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, widersprechen. Wende dich dafür an support@stefan-karger.de oder über die Kontaktmöglichkeiten im Impressum an mich.
+
+Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere beim Bayerischen Landesamt für Datenschutzaufsicht (BayLDA). Das Recht, dich an eine andere nach der DSGVO zuständige Aufsichtsbehörde zu wenden, bleibt bestehen.
+
+## Aufruf dieser Informationsseiten
+
+Informationen zum Hosting und zu technischen Zugriffsdaten findest du in der Datenschutzerklärung dieser Website.
+
+## Änderungen
+
+Wenn sich die App oder diese Erklärung ändert, aktualisiere ich diese Seite. Das Datum oben zeigt den aktuellen Stand. Dieselbe Erklärung kannst du auch in den Einstellungen der App lesen.

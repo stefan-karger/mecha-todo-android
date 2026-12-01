@@ -1,0 +1,67 @@
+# MECHA//TODO privacy policy
+
+Last updated: 30 November 2026
+
+This privacy policy applies to the Android app MECHA//TODO. It describes which data the app processes, where it is stored, and how you delete it.
+
+## Controller
+
+The controller under the General Data Protection Regulation (GDPR) is Stefan Eideloth-Karger. You can find the full contact details and postal address in the Legal Notice. Questions about the app and about privacy reach me at support@stefan-karger.de.
+
+## Summary
+
+MECHA//TODO stores your tasks and progress only on your device. The app needs no account, syncs nothing to a cloud, and sends your tasks neither to me nor to anyone else. It contains no ads and no analytics or tracking tools.
+
+## What the app stores
+
+For each task, the app stores its text, whether it is active, in Standby or completed, its position in the list, and the times you created, changed and completed it.
+
+When you complete a task for the first time, the app stores a completion award: the time, the calendar day, which award of the day it was, the XP components, the version of the reward rules, and a random identifier of the task. The award contains no task text. The app calculates level, rank and progress from the awards when needed and does not store them.
+
+So that unfinished input survives a restart, the app also stores the text in the new-task field and an edit in progress. It also keeps technical records, such as the time your data set was created and counters for the task order.
+
+This data lives in the app's private storage, which other apps cannot access. All processing takes place only on your device. I have no access to this data.
+
+## Internet connection and permissions
+
+The app needs no internet connection for its features and no permission for location, contacts, camera, microphone, notifications, or files outside its own storage. The app opens the link to this privacy policy and the support address in your browser or email app only when you tap them. It adds no task content to them.
+
+## Backup and moving to a new device
+
+The app excludes its data from Android backup and from transfer to a new device. There is no import and no export. If you uninstall the app, clear its data in the Android settings, lose your device, or the stored data can no longer be read, your tasks and progress are lost permanently.
+
+## Deleting data
+
+When you delete a task, the app removes it together with its text. A completion award the task already earned remains without the task text, so that your XP is kept.
+
+In the app's settings you can erase all local data at once: every task, every completion award and any unfinished input. Your progress then starts again from zero. Uninstalling the app also removes all of its data. This removes the data from the app's usable storage. I cannot promise forensically secure deletion from the storage medium.
+
+## Keyboard and operating system
+
+What you type is first processed by your device's keyboard app. The keyboard, the operating system and services from your device manufacturer are outside my control. Their providers' privacy notices apply to them.
+
+## Google Play
+
+You get MECHA//TODO through Google Play. Google processes data under its own responsibility, for example about your Google account, the download and updates. Depending on your device settings, Android also sends crash and diagnostic reports to Google. For more information, see Google's privacy policy.
+
+In the Google Play Console I see aggregated statistics, such as install numbers, and technical error reports. They contain no task content. I use this information only to fix errors and improve the app. Where personal data is involved, the legal basis is Article 6(1)(f) of the GDPR. My legitimate interest is an app that works without errors.
+
+## Contact by email
+
+If you write to me at support@stefan-karger.de, I process your email address and the content of your message to reply to you. Do not send me task content you do not want to share. How I process email and how long I keep it is described in the section Contact by email of this website's privacy policy.
+
+## Your rights
+
+The data in the app exists only on your device. You can view, change and delete it there at any time. I have no access to it and therefore can neither provide nor delete it.
+
+For data that I process, such as emails you send me, you can request access, rectification, erasure and restriction of processing. Where the legal requirements are met, you also have the right to data portability. Where processing is based on legitimate interests, you can object on grounds relating to your particular situation. To exercise these rights, contact me at support@stefan-karger.de or through the contact details in the Legal Notice.
+
+You may lodge a complaint with a data protection supervisory authority, particularly the Bavarian State Office for Data Protection Supervision (BayLDA). You retain the right to contact another supervisory authority competent under the GDPR.
+
+## Visiting these information pages
+
+Information about hosting and technical access data is in the website's privacy policy.
+
+## Changes
+
+When the app or this policy changes, I update this page. The date above shows the current version. You can also read the same policy in the app's settings.
