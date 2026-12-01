@@ -27,6 +27,7 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Inline editing | device EditTodoTest and InlineEditTest, 2026-12-01 | Passed |
 | Delete and Undo | device DeleteTodoTest, UndoTest and InlineEditTest delete flows, 2026-12-01 | Passed |
 | History paging | device HistoryPagingTest and HistoryUiTest, 2026-12-01 | Passed |
+| Durable drafts | device DraftStorageTest and DraftViewModelTest; real process kill on Pixel_8 AVD with restored composer and edit (verification/10-drafts-*.png), 2026-12-01 | Passed |
 | Add a task | `connectedDebugAndroidTest` on Pixel_8 AVD, Android 16 (API 36), 2026-12-01: AddTodoTest, ReadyScreenTest (18 device tests in total) | Passed |
 | Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |

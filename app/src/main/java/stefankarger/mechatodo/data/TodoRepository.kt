@@ -103,6 +103,12 @@ sealed interface DeleteResult {
 
 enum class RestoreResult { Restored, Conflict, WriteFailed }
 
+/** Drafts restored at startup. A malformed or orphaned row is treated as absent (R1). */
+data class Drafts(val composer: String?, val edit: RestoredEdit?)
+
+/** An unfinished edit whose task still exists, with the task's current state. */
+data class RestoredEdit(val todo: Todo, val rawText: String, val position: Int)
+
 sealed interface CompletionResult {
     /**
      * The task is Completed. [award] is the new award of a first completion, or null when the task
@@ -254,6 +260,7 @@ class TodoRepository(
                     ),
                 )
                 dao.setNextCreationOrder(order + 1)
+                dao.clearComposerDraft()
                 AddResult.Added(status)
             }
         } catch (e: CancellationException) {
@@ -279,6 +286,7 @@ class TodoRepository(
                 val now = clock.millis()
                 if (!isSupportedClock(now, zone())) return@withTransaction EditResult.UnsupportedClock
                 dao.update(todo.copy(text = text.value, updatedAt = clampedUpdate(todo, now)))
+                dao.clearEditDraftFor(id)
                 EditResult.Saved
             }
         } catch (e: CancellationException) {
@@ -391,6 +399,7 @@ class TodoRepository(
                 }
                 val hadAward = dao.award(id) != null
                 dao.delete(todo)
+                dao.clearEditDraftFor(id)
                 val promoted = if (todo.status == TodoStatus.Active) {
                     promoteOldestStandby(dao, activeCapacity(levelForTotalXp(lifetimeXp(dao))), now)
                 } else {
@@ -430,6 +439,76 @@ class TodoRepository(
         } catch (e: Exception) {
             Log.w(TAG, "Restore failed: ${e::class.java.simpleName}")
             RestoreResult.WriteFailed
+        }
+    }
+
+    /**
+     * Stores the composer text, replacing whatever the slot held. Empty text clears the slot.
+     * Throws when the write fails, so the caller can warn that the text may not survive a restart.
+     */
+    suspend fun writeComposerDraft(rawText: String) {
+        val db = requireDatabase()
+        db.withTransaction {
+            val dao = db.todoDao()
+            dao.clearComposerDraft()
+            if (rawText.isNotEmpty()) dao.insertComposerDraft(ComposerDraft(0, rawText))
+        }
+    }
+
+    /** Stores the one unfinished edit, replacing whatever the slot held. Throws on failure. */
+    suspend fun writeEditDraft(todoId: String, rawText: String) {
+        val db = requireDatabase()
+        db.withTransaction {
+            val dao = db.todoDao()
+            dao.clearEditDraft()
+            dao.insertEditDraft(EditDraft(0, todoId, rawText))
+        }
+    }
+
+    /** Removes the unfinished edit after Cancel or Discard. Throws on failure. */
+    suspend fun clearEditDraft() {
+        requireDatabase().todoDao().clearEditDraft()
+    }
+
+    /**
+     * Reads both drafts after the authoritative data is trusted. Each row is checked by its raw
+     * SQLite types first; a malformed row, extra rows, or an edit whose task no longer exists are
+     * treated as absent, without a warning (IDEA section 6, R1).
+     */
+    suspend fun loadDrafts(): Drafts = withContext(Dispatchers.IO) {
+        val db = requireDatabase()
+        db.withTransaction {
+            val sqlite = db.openHelper.writableDatabase
+            val composer = sqlite.query("SELECT typeof(id), typeof(rawText), id, rawText FROM composer_draft").use { c ->
+                if (c.count == 1 && c.moveToFirst() && c.getString(0) == "integer" && c.getString(1) == "text" && c.getLong(2) == 0L) {
+                    c.getString(3)
+                } else {
+                    null
+                }
+            }
+            val edit = sqlite.query(
+                "SELECT typeof(id), typeof(todoId), typeof(rawText), id, todoId, rawText FROM edit_draft",
+            ).use { c ->
+                if (c.count == 1 && c.moveToFirst() && c.getString(0) == "integer" && c.getString(1) == "text" &&
+                    c.getString(2) == "text" && c.getLong(3) == 0L && c.getString(4).isNotEmpty()
+                ) {
+                    c.getString(4) to c.getString(5)
+                } else {
+                    null
+                }
+            }
+            val dao = db.todoDao()
+            val restored = edit?.let { (todoId, rawText) ->
+                dao.todo(todoId)?.let { todo ->
+                    val position = when (todo.status) {
+                        TodoStatus.Active -> 0
+                        TodoStatus.Standby -> dao.standbyBefore(todo.creationOrder, todo.id)
+                        TodoStatus.Completed -> dao.completedBefore(todo.completionOrder ?: 0, todo.id)
+                    }
+                    RestoredEdit(todo, rawText, position)
+                }
+            }
+            Drafts(composer, restored)
         }
     }
 
