@@ -22,6 +22,7 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Todo text and capacity parity | `testDebugUnitTest` (TodoTextTest, CapacityTest), 2026-12-01 | Passed |
 | Progression parity | `testDebugUnitTest` ProgressionTest and device ProgressionOnDeviceTest against the Web fixture (1,086 thresholds, 2,005 level lookups), 2026-12-01 | Passed |
 | Completion and rewards | `testDebugUnitTest` RewardsTest; device CompletionTest (first award, already credited, reopen above capacity, re-complete order, promotion including a Standby completion that raises capacity, LINK, COMBO, clamped update time, four concurrent completions, unsupported clock), 2026-12-01 | Passed |
+| Rank identity and badges | `testDebugUnitTest` RanksTest; device RankIdentityTest with the rendered badge sheet `.scratch/native-v1-design/verification/05-badges-light.png`, 2026-12-01 | Passed (light theme) |
 | Add a task | `connectedDebugAndroidTest` on Pixel_8 AVD, Android 16 (API 36), 2026-12-01: AddTodoTest, ReadyScreenTest (18 device tests in total) | Passed |
 | Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |

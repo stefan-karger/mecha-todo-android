@@ -25,7 +25,7 @@
 
     <string name="hud_level">LV %1$s</string>
     <string name="hud_xp">%1$s / %2$s XP</string>
-    <string name="hud_description">Level %1$s: %2$s of %3$s XP</string>
+    <string name="hud_description">Level %1$s, %2$s: %3$s of %4$s XP</string>
     <string name="complete_task">Complete %1$s</string>
     <string name="reopen_task">Reopen %1$s</string>
     <string name="list_changed">The list changed. Reload to continue.</string>
@@ -41,4 +41,17 @@
     </plurals>
     <string name="feedback_already_credited">TASK COMPLETE · ALREADY CREDITED</string>
     <string name="feedback_reopened">TASK REOPENED · XP RETAINED</string>
+
+    <string name="rank_cadet">Cadet</string>
+    <string name="rank_specialist">Specialist</string>
+    <string name="rank_sergeant">Sergeant</string>
+    <string name="rank_lieutenant">Lieutenant</string>
+    <string name="rank_captain">Captain</string>
+    <string name="rank_major">Major</string>
+    <string name="rank_colonel">Colonel</string>
+    <string name="rank_general">General</string>
+    <string name="rank_marshal">Marshal</string>
+    <string name="identity_with_designation">%1$s, designation %2$s</string>
+    <string name="feedback_rank">RANK %1$s</string>
+    <string name="feedback_designation">DESIGNATION %1$s</string>
 </resources>

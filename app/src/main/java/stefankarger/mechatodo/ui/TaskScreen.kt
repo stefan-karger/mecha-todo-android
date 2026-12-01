@@ -38,10 +38,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -60,6 +62,7 @@ import stefankarger.mechatodo.data.Todo
 import stefankarger.mechatodo.data.TodoStatus
 import stefankarger.mechatodo.domain.Progression
 import stefankarger.mechatodo.domain.activeCapacity
+import stefankarger.mechatodo.domain.identityForLevel
 import java.text.NumberFormat
 
 @Composable
@@ -141,7 +144,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
 
 /** Level, progress inside the current level, and that level's XP span (IDEA section 3.4). */
 @Composable
-private fun Hud(progression: Progression) {
+internal fun Hud(progression: Progression) {
     val numbers = NumberFormat.getIntegerInstance()
     val level = NumberFormat.getIntegerInstance().apply {
         minimumIntegerDigits = 3
@@ -149,16 +152,27 @@ private fun Hud(progression: Progression) {
     }.format(progression.level)
     val current = numbers.format(progression.xpForCurrentLevel)
     val span = numbers.format(progression.xpForNextLevel)
-    val description = stringResource(R.string.hud_description, level, current, span)
+    val identity = identityForLevel(progression.level)
+    val rank = stringResource(rankName(identity.rank))
+    val spoken = identity.designation?.let { stringResource(R.string.identity_with_designation, rank, it) } ?: rank
+    val description = stringResource(R.string.hud_description, numbers.format(progression.level), spoken, current, span)
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .semantics(mergeDescendants = true) { contentDescription = description },
+            .clearAndSetSemantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.hud_level, level), style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RankBadge(progression.level, size = 40.dp)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.hud_level, level), style = MaterialTheme.typography.titleMedium)
+                // Rank and designation wrap instead of being cut; "//" is visual only.
+                Text(
+                    if (identity.designation == null) rank else "$rank // ${identity.designation}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             Text(stringResource(R.string.hud_xp, current, span), style = MaterialTheme.typography.labelLarge)
         }
         LinearProgressIndicator(progress = { progression.progress }, modifier = Modifier.fillMaxWidth())
@@ -306,8 +320,17 @@ private fun completionFeedback(result: CompletionResult.Completed): String {
     )
     if (award.linkBonus > 0) parts += stringResource(R.string.feedback_link, numbers.format(award.linkBonus))
     if (award.comboBonus > 0) parts += stringResource(R.string.feedback_combo, numbers.format(award.comboBonus))
-    if (result.after.level > result.before.level) {
-        parts += stringResource(R.string.feedback_level, numbers.format(result.after.level))
+    // Priority: a new rank, else a new designation, else a level increase (IDEA section 3.5).
+    val locale = LocalConfiguration.current.locales[0]
+    val before = identityForLevel(result.before.level)
+    val after = identityForLevel(result.after.level)
+    when {
+        after.rank != before.rank ->
+            parts += stringResource(R.string.feedback_rank, stringResource(rankName(after.rank)).uppercase(locale))
+        after.designation != null && after.designation != before.designation ->
+            parts += stringResource(R.string.feedback_designation, after.designation.uppercase(locale))
+        result.after.level > result.before.level ->
+            parts += stringResource(R.string.feedback_level, numbers.format(result.after.level))
     }
     val capacity = activeCapacity(result.after.level)
     if (capacity > activeCapacity(result.before.level)) {
