@@ -56,6 +56,14 @@ sealed interface AddResult {
     data object WriteFailed : AddResult
 }
 
+sealed interface EditResult {
+    data object Saved : EditResult
+    data class Invalid(val reason: TodoText.Reason) : EditResult
+    data object Conflict : EditResult
+    data object UnsupportedClock : EditResult
+    data object WriteFailed : EditResult
+}
+
 sealed interface CompletionResult {
     /**
      * The task is Completed. [award] is the new award of a first completion, or null when the task
@@ -198,6 +206,31 @@ class TodoRepository(
         } catch (e: Exception) {
             Log.w(TAG, "Add failed: ${e::class.java.simpleName}")
             AddResult.WriteFailed
+        }
+    }
+
+    /**
+     * Saves new text for an existing task. Only the text and the clamped update time change; the
+     * last successful write wins. A missing task is a conflict and is never recreated (IDEA section 6).
+     */
+    suspend fun editTodo(id: String, rawText: String): EditResult {
+        val text = normalizeTodoText(rawText)
+        if (text is TodoText.Invalid) return EditResult.Invalid(text.reason)
+        val db = requireDatabase()
+        return try {
+            db.withTransaction {
+                val dao = db.todoDao()
+                val todo = dao.todo(id) ?: return@withTransaction EditResult.Conflict
+                val now = clock.millis()
+                if (!isSupportedClock(now, zone())) return@withTransaction EditResult.UnsupportedClock
+                dao.update(todo.copy(text = text.value, updatedAt = clampedUpdate(todo, now)))
+                EditResult.Saved
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Edit failed: ${e::class.java.simpleName}")
+            EditResult.WriteFailed
         }
     }
 

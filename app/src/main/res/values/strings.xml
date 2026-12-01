@@ -58,4 +58,12 @@
     <string name="link_ready">LINK READY</string>
     <string name="link_active">LINK ACTIVE</string>
     <string name="combo_hint">COMBO %1$s/%2$s</string>
+
+    <string name="edit_task">Edit %1$s</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="unsaved_title">Unsaved changes</string>
+    <string name="unsaved_text">Save your changes to this task?</string>
 </resources>

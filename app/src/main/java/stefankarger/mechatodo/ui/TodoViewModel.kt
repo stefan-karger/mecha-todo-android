@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -23,6 +24,7 @@ import stefankarger.mechatodo.MechaTodoApplication
 import stefankarger.mechatodo.R
 import stefankarger.mechatodo.data.AddResult
 import stefankarger.mechatodo.data.CompletionResult
+import stefankarger.mechatodo.data.EditResult
 import stefankarger.mechatodo.data.StartupResult
 import stefankarger.mechatodo.data.TaskSnapshot
 import stefankarger.mechatodo.data.TodoRepository
@@ -35,6 +37,26 @@ sealed interface ScreenState {
     data object LocalDataProblem : ScreenState
     data object UnsupportedClock : ScreenState
 }
+
+/** The one open inline editor. [original] is the saved text when editing started. */
+data class EditState(
+    val id: String,
+    val original: String,
+    val value: TextFieldValue,
+    @param:StringRes val error: Int? = null,
+    val saving: Boolean = false,
+) {
+    val changed: Boolean get() = value.text != original
+}
+
+/** An action that would leave a changed editor; the user chooses Save, Discard or Keep editing. */
+sealed interface Interruption {
+    data class OpenEditor(val id: String, val text: String) : Interruption
+    data class SetCompleted(val id: String, val completed: Boolean) : Interruption
+    data object Leave : Interruption
+}
+
+enum class InterruptionChoice { Save, Discard, KeepEditing }
 
 /** The latest ordinary status message. A new one replaces the previous one; there is no queue. */
 sealed interface Feedback {
@@ -73,6 +95,12 @@ class TodoViewModel(
 
     /** Rows with a completion write in flight, mapped to the checked state the user asked for. */
     var pendingChecks by mutableStateOf<Map<String, Boolean>>(emptyMap())
+        private set
+
+    var editing by mutableStateOf<EditState?>(null)
+        private set
+
+    var interruption by mutableStateOf<Interruption?>(null)
         private set
 
     private var snapshotJob: Job? = null
@@ -125,12 +153,108 @@ class TodoViewModel(
         }
     }
 
+    /** Opens the inline editor for a task. A changed editor elsewhere asks first (IDEA section 9). */
+    fun startEdit(id: String, text: String) {
+        val current = editing
+        if (current?.id == id) return
+        if (current != null && current.changed) {
+            interruption = Interruption.OpenEditor(id, text)
+            return
+        }
+        editing = EditState(id, text, TextFieldValue(text, TextRange(text.length)))
+    }
+
+    fun onEditChange(value: TextFieldValue) {
+        editing = editing?.copy(value = value, error = if (value.text != editing?.value?.text) null else editing?.error)
+    }
+
+    /** Explicit Cancel or Escape discards without asking. */
+    fun cancelEdit() {
+        editing = null
+    }
+
+    /** Back: a changed editor asks first; an unchanged one simply closes. */
+    fun back() {
+        val current = editing ?: return
+        if (current.changed) interruption = Interruption.Leave else editing = null
+    }
+
+    /**
+     * Saves the open editor. [then] runs only after a successful save; a failed validation or
+     * write keeps the editor with its input and error and drops [then].
+     */
+    fun saveEdit(then: () -> Unit = {}) {
+        val current = editing ?: return
+        if (current.saving) return
+        if (!current.changed) {
+            editing = null
+            then()
+            return
+        }
+        editing = current.copy(saving = true)
+        viewModelScope.launch {
+            val result = repository.editTodo(current.id, current.value.text)
+            val latest = editing
+            when (result) {
+                EditResult.Saved -> {
+                    if (latest?.id == current.id) editing = null
+                    then()
+                }
+                is EditResult.Invalid -> if (latest?.id == current.id) {
+                    editing = latest.copy(saving = false, error = when (result.reason) {
+                        TodoText.Reason.Empty -> R.string.error_empty
+                        TodoText.Reason.TooLong -> R.string.error_too_long
+                    })
+                }
+                EditResult.Conflict -> {
+                    if (latest?.id == current.id) editing = null
+                    feedback = Feedback.Message(R.string.list_changed)
+                }
+                EditResult.UnsupportedClock -> if (latest?.id == current.id) {
+                    editing = latest.copy(saving = false, error = R.string.unsupported_clock)
+                }
+                EditResult.WriteFailed -> if (latest?.id == current.id) {
+                    editing = latest.copy(saving = false, error = R.string.write_failed)
+                }
+            }
+        }
+    }
+
+    fun resolveInterruption(choice: InterruptionChoice) {
+        val action = interruption ?: return
+        interruption = null
+        when (choice) {
+            InterruptionChoice.KeepEditing -> Unit
+            InterruptionChoice.Discard -> {
+                editing = null
+                continueWith(action)
+            }
+            InterruptionChoice.Save -> saveEdit { continueWith(action) }
+        }
+    }
+
+    private fun continueWith(action: Interruption) {
+        when (action) {
+            is Interruption.OpenEditor -> startEdit(action.id, action.text)
+            is Interruption.SetCompleted -> setCompleted(action.id, action.completed)
+            Interruption.Leave -> Unit
+        }
+    }
+
     /**
      * Requests the desired completion state. The row shows the requested check at once; XP, counts
      * and promotions appear only after the commit (IDEA section 9).
      */
     fun setCompleted(id: String, completed: Boolean) {
         if (id in pendingChecks) return
+        val current = editing
+        if (current?.id == id) {
+            if (current.changed) {
+                interruption = Interruption.SetCompleted(id, completed)
+                return
+            }
+            editing = null
+        }
         pendingChecks = pendingChecks + (id to completed)
         holds++
         viewModelScope.launch {
