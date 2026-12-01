@@ -184,3 +184,4 @@ Open sub-decisions: whether base rank names are translated into German, and whic
 | ID | Decision | Consequence |
 | --- | --- | --- |
 | Q40 | Every Settings section after Progression (Device-local data, Privacy policy, Support, Versions, Erase local data) is collapsible, closed by default, with a rotating chevron marker | Requested by the owner after reviewing the ticket 12 screenshots, so all Settings sections are visible at a glance. Progression stays open. The open state is saveable presentation state. Web V1 shows the sections open; this is a native difference. |
+| Q41 | Square corners (radius 0) everywhere instead of Material’s rounded defaults and Web V1’s 2 px | Requested by the owner after reviewing the API 26 screenshots: the terminal/mecha look has no rounded buttons or fields. The theme maps every Material shape size to zero radius; buttons set a rectangle shape. Only the checkbox keeps Material’s fixed 2 dp corner. |

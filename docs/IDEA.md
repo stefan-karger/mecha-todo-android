@@ -635,6 +635,8 @@ The selected light text/status/accent roles have calculated contrast of at least
 
 Bundle a licensed native JetBrains Mono font asset and its license, with system fallback for unsupported scripts and emoji. The Web WOFF2 font is not an Android font resource. No runtime font download.
 
+Corners are square (radius 0) on every surface, field, button and dialog, matching the terminal look; Web V1 used 2 px. Material buttons default to a pill shape, so each button sets a rectangle shape, and the theme maps every Material shape size to zero radius. The checkbox keeps Material’s fixed 2 dp outline corner (Q41).
+
 Reuse the nine approved badge geometries in native vector resources or ImageVectors, with one small renderer for the pips. Keep their 32-unit geometry and transparent negative space. Do not parse SVG strings at runtime or generate random procedural variants.
 
 Preserve the solid Lieutenant and Major diamonds, General's filled star, Colonel's wider hexagonal frame and internal bars, and Marshal's tall diamond, shoulders, continuous V, and separate lower wings. Render smooth diagonals and fractional geometry with one contrasting tint per theme and transparent negative space. Do not change badge geometry or introduce pixel-art substitutes.
