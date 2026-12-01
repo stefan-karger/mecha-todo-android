@@ -95,6 +95,7 @@ import stefankarger.mechatodo.domain.LinkState
 import stefankarger.mechatodo.domain.Progression
 import stefankarger.mechatodo.domain.activeCapacity
 import stefankarger.mechatodo.domain.identityForLevel
+import stefankarger.mechatodo.ui.theme.palette
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.ZoneId
@@ -173,8 +174,10 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     viewModel.interruption?.let { UnsavedEditDialog(viewModel::resolveInterruption) }
 
     DayRefreshEffects(viewModel::refreshDay)
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    if (settingsOpen) SettingsOverlay(snapshot, viewModel) { settingsOpen = false }
     Column(modifier) {
-        Hud(snapshot.progression)
+        Hud(snapshot.progression, onOpenSettings = { settingsOpen = true })
         snapshot.daily?.let { DailyIndicatorRow(it) }
         HorizontalDivider()
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
@@ -220,7 +223,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
 
 /** Level, progress inside the current level, and that level's XP span (IDEA section 3.4). */
 @Composable
-internal fun Hud(progression: Progression) {
+internal fun Hud(progression: Progression, onOpenSettings: (() -> Unit)? = null) {
     val numbers = NumberFormat.getIntegerInstance()
     val level = NumberFormat.getIntegerInstance().apply {
         minimumIntegerDigits = 3
@@ -232,10 +235,10 @@ internal fun Hud(progression: Progression) {
     val rank = stringResource(rankName(identity.rank))
     val spoken = identity.designation?.let { stringResource(R.string.identity_with_designation, rank, it) } ?: rank
     val description = stringResource(R.string.hud_description, numbers.format(progression.level), spoken, current, span)
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(
         Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .weight(1f)
             .clearAndSetSemantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -251,7 +254,18 @@ internal fun Hud(progression: Progression) {
             }
             Text(stringResource(R.string.hud_xp, current, span), style = MaterialTheme.typography.labelLarge)
         }
-        LinearProgressIndicator(progress = { progression.progress }, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(
+            progress = { progression.progress },
+            color = palette.progress,
+            trackColor = palette.raisedSurface,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (onOpenSettings != null) {
+        IconButton(onClick = onOpenSettings) {
+            Icon(SettingsIcon, contentDescription = stringResource(R.string.settings))
+        }
+    }
     }
 }
 
@@ -456,13 +470,13 @@ private fun TaskRow(
 @Composable
 private fun DeleteButton(task: String, enabled: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick, enabled = enabled) {
-        Icon(DeleteIcon, contentDescription = stringResource(R.string.delete_task, task))
+        Icon(CrossIcon, contentDescription = stringResource(R.string.delete_task, task))
     }
 }
 
-/** A plain cross, drawn here instead of adding an icon library for one symbol. */
-private val DeleteIcon: ImageVector = ImageVector.Builder(
-    name = "delete",
+/** A plain cross for Delete and Close, drawn here instead of adding an icon library. */
+internal val CrossIcon: ImageVector = ImageVector.Builder(
+    name = "cross",
     defaultWidth = 24.dp,
     defaultHeight = 24.dp,
     viewportWidth = 24f,
@@ -472,6 +486,22 @@ private val DeleteIcon: ImageVector = ImageVector.Builder(
         moveTo(6.4f, 5f); lineTo(12f, 10.6f); lineTo(17.6f, 5f); lineTo(19f, 6.4f); lineTo(13.4f, 12f)
         lineTo(19f, 17.6f); lineTo(17.6f, 19f); lineTo(12f, 13.4f); lineTo(6.4f, 19f); lineTo(5f, 17.6f)
         lineTo(10.6f, 12f); lineTo(5f, 6.4f); close()
+    }
+}.build()
+
+/** Three sliders for Settings. */
+private val SettingsIcon: ImageVector = ImageVector.Builder(
+    name = "settings",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    for ((y, knob) in listOf(6f to 15f, 12f to 8f, 18f to 13f)) {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(3f, y - 1f); lineTo(21f, y - 1f); lineTo(21f, y + 1f); lineTo(3f, y + 1f); close()
+            moveTo(knob - 2f, y - 3f); lineTo(knob + 2f, y - 3f); lineTo(knob + 2f, y + 3f); lineTo(knob - 2f, y + 3f); close()
+        }
     }
 }.build()
 

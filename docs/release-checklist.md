@@ -22,7 +22,7 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Todo text and capacity parity | `testDebugUnitTest` (TodoTextTest, CapacityTest), 2026-12-01 | Passed |
 | Progression parity | `testDebugUnitTest` ProgressionTest and device ProgressionOnDeviceTest against the Web fixture (1,086 thresholds, 2,005 level lookups), 2026-12-01 | Passed |
 | Completion and rewards | `testDebugUnitTest` RewardsTest; device CompletionTest (first award, already credited, reopen above capacity, re-complete order, promotion including a Standby completion that raises capacity, LINK, COMBO, clamped update time, four concurrent completions, unsupported clock), 2026-12-01 | Passed |
-| Rank identity and badges | `testDebugUnitTest` RanksTest; device RankIdentityTest with the rendered badge sheet `.scratch/native-v1-design/verification/05-badges-light.png`, 2026-12-01 | Passed (light theme) |
+| Rank identity and badges | `testDebugUnitTest` RanksTest; device RankIdentityTest with the rendered badge sheet `.scratch/native-v1-design/verification/05-badges-light.png`, 2026-12-01 | Passed (light; dark in ticket 12) |
 | Daily indicators | `testDebugUnitTest` RewardsTest; device DailyIndicatorsTest (day change, timezone change, LINK plus COMBO) and DailyIndicatorRowTest, 2026-12-01 | Passed |
 | Inline editing | device EditTodoTest and InlineEditTest, 2026-12-01 | Passed |
 | Delete and Undo | device DeleteTodoTest, UndoTest and InlineEditTest delete flows, 2026-12-01 | Passed |
@@ -30,6 +30,8 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Durable drafts | device DraftStorageTest and DraftViewModelTest; real process kill on Pixel_8 AVD with restored composer and edit (verification/10-drafts-*.png), 2026-12-01 | Passed |
 | Startup trust and erase | device StartupValidationTest, EraseTest (including a rolled-back test migration) and LocalDataProblemUiTest, 2026-12-01 | Passed |
 | Add a task | `connectedDebugAndroidTest` on Pixel_8 AVD, Android 16 (API 36), 2026-12-01: AddTodoTest, ReadyScreenTest (18 device tests in total) | Passed |
+| Settings, appearance and privacy text | device SettingsUiTest; light, dark and German screenshots (verification/12-*.png) on Pixel_8 AVD, Android 16 (API 36), 2026-12-01; 101 device tests in total | Passed |
+| Rank badges in dark theme | Settings badge in verification/12-settings-dark.png, 2026-12-01 | Passed |
 | Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |
 
