@@ -10,6 +10,7 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.Update
 
 /** The single core metadata row. Its id is always 0. */
 @Entity(tableName = "app_meta")
@@ -56,6 +57,23 @@ data class Todo(
     val completedAt: Long?,
 )
 
+/** The single immutable award of a todo first completion. No foreign key: XP outlives deleted todos. */
+@Entity(
+    tableName = "completion_awards",
+    indices = [Index(value = ["dayKey", "dailyOrdinal"], unique = true)],
+)
+data class CompletionAward(
+    @PrimaryKey val todoId: String,
+    val awardedAt: Long,
+    val dayKey: String,
+    val dailyOrdinal: Long,
+    val baseXp: Int,
+    val linkBonus: Int,
+    val comboBonus: Int,
+    val totalXp: Int,
+    val rulesVersion: Int,
+)
+
 @Dao
 interface TodoDao {
     @Query("SELECT * FROM app_meta WHERE id = 0")
@@ -64,8 +82,36 @@ interface TodoDao {
     @Query("UPDATE app_meta SET nextCreationOrder = :value WHERE id = 0")
     suspend fun setNextCreationOrder(value: Long)
 
+    @Query("UPDATE app_meta SET nextCompletionOrder = :value WHERE id = 0")
+    suspend fun setNextCompletionOrder(value: Long)
+
     @Insert
     suspend fun insert(todo: Todo)
+
+    @Update
+    suspend fun update(todo: Todo)
+
+    @Query("SELECT * FROM todos WHERE id = :id")
+    suspend fun todo(id: String): Todo?
+
+    /** Abort-on-conflict: an award is never replaced or upserted. */
+    @Insert
+    suspend fun insertAward(award: CompletionAward)
+
+    @Query("SELECT * FROM completion_awards WHERE todoId = :todoId")
+    suspend fun award(todoId: String): CompletionAward?
+
+    @Query("SELECT MAX(dailyOrdinal) FROM completion_awards WHERE dayKey = :dayKey")
+    suspend fun maxOrdinal(dayKey: String): Long?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM completion_awards WHERE dayKey = :dayKey)")
+    suspend fun hasAwardOn(dayKey: String): Boolean
+
+    @Query("SELECT COALESCE(SUM(totalXp), 0) FROM completion_awards")
+    suspend fun lifetimeXp(): Long
+
+    @Query("SELECT * FROM todos WHERE status = 'standby' ORDER BY creationOrder, id LIMIT :limit")
+    suspend fun oldestStandby(limit: Int): List<Todo>
 
     @Query("SELECT COUNT(*) FROM todos WHERE status = :status")
     suspend fun count(status: TodoStatus): Int
@@ -77,7 +123,7 @@ interface TodoDao {
     suspend fun completedTodos(): List<Todo>
 }
 
-@Database(entities = [AppMeta::class, Todo::class], version = 1, exportSchema = true)
+@Database(entities = [AppMeta::class, Todo::class, CompletionAward::class], version = 1, exportSchema = true)
 @TypeConverters(StatusConverter::class)
 abstract class MechaTodoDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao

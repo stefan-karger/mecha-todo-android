@@ -38,6 +38,10 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    sourceSets {
+        // The Web progression fixture also runs on the device, to check ART's floating point.
+        getByName("androidTest").resources.directories.add("src/test/resources")
+    }
     lint {
         error += "MissingTranslation"
     }

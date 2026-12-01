@@ -18,8 +18,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -37,6 +39,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -46,12 +49,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import stefankarger.mechatodo.R
+import stefankarger.mechatodo.data.CompletionResult
 import stefankarger.mechatodo.data.TaskSnapshot
 import stefankarger.mechatodo.data.Todo
+import stefankarger.mechatodo.data.TodoStatus
+import stefankarger.mechatodo.domain.Progression
+import stefankarger.mechatodo.domain.activeCapacity
+import java.text.NumberFormat
 
 @Composable
 fun MechaTodoApp(viewModel: TodoViewModel = viewModel(factory = TodoViewModel.Factory)) {
@@ -86,8 +95,13 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     var activeOpen by rememberSaveable { mutableStateOf(true) }
     var standbyOpen by rememberSaveable { mutableStateOf(false) }
     var completedOpen by rememberSaveable { mutableStateOf(false) }
+    val row: @Composable (Todo) -> Unit = { todo ->
+        TaskRow(todo, viewModel.pendingChecks[todo.id], viewModel::setCompleted)
+    }
 
     Column(modifier) {
+        Hud(snapshot.progression)
+        HorizontalDivider()
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             section(
                 key = "active",
@@ -97,6 +111,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
                 empty = R.string.empty_active,
                 open = activeOpen,
                 onToggle = { activeOpen = !activeOpen },
+                row = row,
             )
             section(
                 key = "standby",
@@ -106,6 +121,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
                 empty = R.string.empty_standby,
                 open = standbyOpen,
                 onToggle = { standbyOpen = !standbyOpen },
+                row = row,
             )
             section(
                 key = "completed",
@@ -115,10 +131,37 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
                 empty = R.string.empty_completed,
                 open = completedOpen,
                 onToggle = { completedOpen = !completedOpen },
+                row = row,
             )
         }
         HorizontalDivider()
         Composer(viewModel)
+    }
+}
+
+/** Level, progress inside the current level, and that level's XP span (IDEA section 3.4). */
+@Composable
+private fun Hud(progression: Progression) {
+    val numbers = NumberFormat.getIntegerInstance()
+    val level = NumberFormat.getIntegerInstance().apply {
+        minimumIntegerDigits = 3
+        isGroupingUsed = false
+    }.format(progression.level)
+    val current = numbers.format(progression.xpForCurrentLevel)
+    val span = numbers.format(progression.xpForNextLevel)
+    val description = stringResource(R.string.hud_description, level, current, span)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.hud_level, level), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.hud_xp, current, span), style = MaterialTheme.typography.labelLarge)
+        }
+        LinearProgressIndicator(progress = { progression.progress }, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -130,6 +173,7 @@ private fun LazyListScope.section(
     @StringRes empty: Int,
     open: Boolean,
     onToggle: () -> Unit,
+    row: @Composable (Todo) -> Unit,
 ) {
     item(key = "header-$key") { SectionHeader(title, countLabel, open, onToggle) }
     if (!open) return
@@ -142,7 +186,7 @@ private fun LazyListScope.section(
             )
         }
     } else {
-        items(todos, key = { it.id }) { todo -> TaskRow(todo) }
+        items(todos, key = { it.id }) { todo -> row(todo) }
     }
 }
 
@@ -167,22 +211,40 @@ private fun SectionHeader(@StringRes title: Int, countLabel: String, open: Boole
     }
 }
 
+/** A task with its completion control. [pendingCheck] is the requested state while a write runs. */
 @Composable
-private fun TaskRow(todo: Todo) {
-    Text(
-        todo.text,
-        modifier = Modifier
+private fun TaskRow(todo: Todo, pendingCheck: Boolean?, onSetCompleted: (String, Boolean) -> Unit) {
+    val completed = todo.status == TodoStatus.Completed
+    val checked = pendingCheck ?: completed
+    val action = stringResource(if (completed) R.string.reopen_task else R.string.complete_task, todo.text)
+    Row(
+        Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    )
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = { onSetCompleted(todo.id, it) },
+            enabled = pendingCheck == null,
+            modifier = Modifier.semantics { contentDescription = action },
+        )
+        Text(
+            todo.text,
+            textDecoration = if (checked) TextDecoration.LineThrough else null,
+            color = if (completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp, top = 12.dp, bottom = 12.dp),
+        )
+    }
 }
 
 @Composable
 private fun Composer(viewModel: TodoViewModel) {
     val keyboard = LocalSoftwareKeyboardController.current
     val error = viewModel.composerError
-    val feedback = viewModel.feedback
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
@@ -215,15 +277,46 @@ private fun Composer(viewModel: TodoViewModel) {
                 Text(stringResource(R.string.add))
             }
         }
-        val message = error ?: feedback
+        val message = when {
+            error != null -> stringResource(error)
+            else -> when (val feedback = viewModel.feedback) {
+                null -> null
+                is Feedback.Message -> stringResource(feedback.text)
+                is Feedback.Completed -> completionFeedback(feedback.result)
+            }
+        }
         if (message != null) {
             Text(
-                stringResource(message),
+                message,
                 color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
     }
+}
+
+/** "TASK COMPLETE · +15 XP · LINK +5 · LEVEL 5 · CAPACITY 9 · 1 STANDBY TASK PROMOTED" (Web V1 completionFeedback). */
+@Composable
+private fun completionFeedback(result: CompletionResult.Completed): String {
+    val award = result.award ?: return stringResource(R.string.feedback_already_credited)
+    val numbers = NumberFormat.getIntegerInstance()
+    val parts = mutableListOf(
+        stringResource(R.string.feedback_complete),
+        stringResource(R.string.feedback_xp, numbers.format(award.totalXp)),
+    )
+    if (award.linkBonus > 0) parts += stringResource(R.string.feedback_link, numbers.format(award.linkBonus))
+    if (award.comboBonus > 0) parts += stringResource(R.string.feedback_combo, numbers.format(award.comboBonus))
+    if (result.after.level > result.before.level) {
+        parts += stringResource(R.string.feedback_level, numbers.format(result.after.level))
+    }
+    val capacity = activeCapacity(result.after.level)
+    if (capacity > activeCapacity(result.before.level)) {
+        parts += stringResource(R.string.feedback_capacity, numbers.format(capacity))
+    }
+    if (result.promoted > 0) {
+        parts += pluralStringResource(R.plurals.feedback_promoted, result.promoted, numbers.format(result.promoted))
+    }
+    return parts.joinToString(" · ")
 }
 
 @Composable

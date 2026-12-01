@@ -134,7 +134,7 @@ An editorial review of all specification, plan, brief and agent documents change
 - Moved this log from the ignored `.scratch/` directory to `docs/` so committed links resolve in a fresh clone. `.scratch/native-v1-design/spec.md` is now a pointer to IDEA instead of a second copy.
 - Pointed `AGENTS.md` and `docs/agents/domain.md` at IDEA as the Android authority, with the Web context as the fallback. They previously sent agents only to the Web context, which still says "browser-local" and suppresses COMBO behind LINK.
 - Added a consolidated register of Web V1 differences and a user-facing copy inventory to IDEA section 13 and section 9. The inventory marks Android-only messages that still need approved wording.
-- Made the progression arithmetic concrete: `roundToLong()` and `StrictMath`, with computed bounds showing that every needed threshold fits in `Long`.
+- Made the progression arithmetic concrete: `roundToLong()` and computed bounds showing that every needed threshold fits in `Long`. The review first recommended `StrictMath`; ticket 04 measured that `Math.pow` matches the Web fixture and `StrictMath.pow` does not, so IDEA now says `Math`.
 - Added on-fill color pairs computed from the approved palette, the missing Web test files in the parity table, and the Android 12+ target condition on the device-transfer backup note.
 - Added a release-variant R8 decision and a proposed vertical ticket breakdown to the implementation plan.
 - Fixed contradictions in the store brief: a full Active section at a high rank holds 14 to 16 tasks rather than 8, a seed task conflicted with the brief's own "no medical subjects" rule, and asset paths differed between sections.

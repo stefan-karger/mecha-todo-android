@@ -1,5 +1,6 @@
 package stefankarger.mechatodo.ui
 
+import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +21,7 @@ import kotlinx.coroutines.launch
 import stefankarger.mechatodo.MechaTodoApplication
 import stefankarger.mechatodo.R
 import stefankarger.mechatodo.data.AddResult
+import stefankarger.mechatodo.data.CompletionResult
 import stefankarger.mechatodo.data.StartupResult
 import stefankarger.mechatodo.data.TaskSnapshot
 import stefankarger.mechatodo.data.TodoRepository
@@ -32,7 +35,22 @@ sealed interface ScreenState {
     data object UnsupportedClock : ScreenState
 }
 
-class TodoViewModel(private val repository: TodoRepository) : ViewModel() {
+/** The latest ordinary status message. A new one replaces the previous one; there is no queue. */
+sealed interface Feedback {
+    data class Message(@param:StringRes val text: Int) : Feedback
+    data class Completed(val result: CompletionResult.Completed) : Feedback
+}
+
+/**
+ * Screen state for the single task destination.
+ *
+ * [completionHoldMillis] is how long a changed row keeps its pending check before the committed
+ * lists appear, 240 ms like Web V1, or 0 when system animations are off.
+ */
+class TodoViewModel(
+    private val repository: TodoRepository,
+    private val completionHoldMillis: () -> Long = { 0 },
+) : ViewModel() {
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Opening)
     val state: StateFlow<ScreenState> = _state.asStateFlow()
 
@@ -45,16 +63,20 @@ class TodoViewModel(private val repository: TodoRepository) : ViewModel() {
     var composerError by mutableStateOf<Int?>(null)
         private set
 
-    /** The latest ordinary status message. A new one replaces the previous one. */
-    @get:StringRes
-    var feedback by mutableStateOf<Int?>(null)
+    var feedback by mutableStateOf<Feedback?>(null)
         private set
 
     /** True while an Add is being written; the composer is read-only meanwhile. */
     var adding by mutableStateOf(false)
         private set
 
+    /** Rows with a completion write in flight, mapped to the checked state the user asked for. */
+    var pendingChecks by mutableStateOf<Map<String, Boolean>>(emptyMap())
+        private set
+
     private var snapshotJob: Job? = null
+    private var holds = 0
+    private var heldSnapshot: TaskSnapshot? = null
 
     init {
         open()
@@ -80,11 +102,9 @@ class TodoViewModel(private val repository: TodoRepository) : ViewModel() {
             when (result) {
                 is AddResult.Added -> {
                     composer = TextFieldValue("")
-                    feedback = if (result.status == TodoStatus.Standby) {
-                        R.string.feedback_added_standby
-                    } else {
-                        R.string.feedback_added
-                    }
+                    feedback = Feedback.Message(
+                        if (result.status == TodoStatus.Standby) R.string.feedback_added_standby else R.string.feedback_added,
+                    )
                     onAdded()
                 }
                 is AddResult.Invalid -> composerError = when (result.reason) {
@@ -98,6 +118,40 @@ class TodoViewModel(private val repository: TodoRepository) : ViewModel() {
         }
     }
 
+    /**
+     * Requests the desired completion state. The row shows the requested check at once; XP, counts
+     * and promotions appear only after the commit (IDEA section 9).
+     */
+    fun setCompleted(id: String, completed: Boolean) {
+        if (id in pendingChecks) return
+        pendingChecks = pendingChecks + (id to completed)
+        holds++
+        viewModelScope.launch {
+            val result = repository.setTodoCompleted(id, completed)
+            val changed = (result is CompletionResult.Completed && result.changed) ||
+                (result is CompletionResult.Reopened && result.changed)
+            if (changed) delay(completionHoldMillis())
+            pendingChecks = pendingChecks - id
+            releaseHold()
+            feedback = when (result) {
+                is CompletionResult.Completed -> Feedback.Completed(result)
+                is CompletionResult.Reopened -> Feedback.Message(R.string.feedback_reopened)
+                CompletionResult.Conflict -> Feedback.Message(R.string.list_changed)
+                CompletionResult.UnsupportedClock -> Feedback.Message(R.string.unsupported_clock)
+                CompletionResult.LimitReached -> Feedback.Message(R.string.limit_reached)
+                CompletionResult.WriteFailed -> Feedback.Message(R.string.write_failed)
+            }
+        }
+    }
+
+    private fun releaseHold() {
+        holds--
+        if (holds == 0) {
+            heldSnapshot?.let { _state.value = ScreenState.Ready(it) }
+            heldSnapshot = null
+        }
+    }
+
     private fun open() {
         snapshotJob?.cancel()
         _state.value = ScreenState.Opening
@@ -105,7 +159,9 @@ class TodoViewModel(private val repository: TodoRepository) : ViewModel() {
             when (repository.open()) {
                 StartupResult.Ready -> repository.snapshots()
                     .catch { _state.value = ScreenState.LocalDataProblem }
-                    .collect { _state.value = ScreenState.Ready(it) }
+                    .collect { snapshot ->
+                        if (holds > 0) heldSnapshot = snapshot else _state.value = ScreenState.Ready(snapshot)
+                    }
                 StartupResult.LocalDataProblem -> _state.value = ScreenState.LocalDataProblem
                 StartupResult.UnsupportedClock -> _state.value = ScreenState.UnsupportedClock
             }
@@ -113,9 +169,19 @@ class TodoViewModel(private val repository: TodoRepository) : ViewModel() {
     }
 
     companion object {
+        private const val COMPLETION_HOLD_MILLIS = 240L
+
         val Factory = viewModelFactory {
             initializer {
-                TodoViewModel((this[APPLICATION_KEY] as MechaTodoApplication).repository)
+                val app = this[APPLICATION_KEY] as MechaTodoApplication
+                TodoViewModel(app.repository) {
+                    val scale = Settings.Global.getFloat(
+                        app.contentResolver,
+                        Settings.Global.ANIMATOR_DURATION_SCALE,
+                        1f,
+                    )
+                    if (scale == 0f) 0 else COMPLETION_HOLD_MILLIS
+                }
             }
         }
     }
