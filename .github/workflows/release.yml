@@ -82,7 +82,8 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           MECHA_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           MECHA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          MECHA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          # The alias is not secret; as a secret it would mask every "mecha-todo" in the logs.
+          MECHA_KEY_ALIAS: mecha-todo
           MECHA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$MECHA_KEYSTORE_FILE"
