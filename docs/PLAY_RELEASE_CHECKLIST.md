@@ -6,7 +6,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 ## 1. Jetzt starten, wegen langer Vorlaufzeit
 
-- [x] **D-U-N-S-Nummer beantragt am 2026-11-30.** D&B bestätigt eine Bearbeitungszeit von bis zu 5–6 Werktagen; Antwort kommt an `kontakt@`. Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
+- [x] **D-U-N-S-Nummer beantragt am 2026-11-30.** D&B hat den Eingang bestätigt, Bearbeitungszeit bis zu 5–6 Werktage, also etwa bis 2026-12-08. Antwort kommt an `kontakt@`. Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
 - [x] **Name und Adresse im Antrag:** Rechtlicher Name `Stefan Eideloth-Karger`, genau so wie auf der Gewerbeanmeldung. Name und Adresse müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Bindestrich und Straße. Abweichungen blockieren die Verifizierung. "Stefan Karger" ist nur der Anzeigename im Store.
 - [ ] **D-U-N-S-Nummer erhalten** und den Eintrag geprüft: Name `Stefan Eideloth-Karger`, Adresse und Telefon genau wie später im Google-Zahlungsprofil. Abweichungen über das Digital Service Center von D&B korrigieren lassen.
 - [x] **Kontotyp:** Organisationskonto für dein angemeldetes Kleinstgewerbe (Einzelunternehmen). Googles Beschreibung "commercial, industrial, professional, or governmental activities" passt auf ein angemeldetes Gewerbe; ausdrücklich genannt werden Einzelunternehmen aber nicht. Achte bei der Registrierung darauf, ob die Console etwas anderes verlangt, bevor du die Gebühr zahlst.
@@ -23,7 +23,9 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [x] Website ist online, mit Deutsch unter `/` und Englisch unter `/en/`.
 - [x] Impressum ist verlinkt (`/impressum/`, englisch `/en/legal-notice/`). Lass rechtlich prüfen, ob es für den App-Vertrieb ausreicht.
-- [ ] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache. Vorbereitet im Website-PR https://github.com/stefan-karger/astro-portfolio/pull/8 (App-Seiten und Datenschutzerklärungen, Entwurfsstand 2026-11-30):
+- [ ] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache. Vorbereitet im Website-PR https://github.com/stefan-karger/astro-portfolio/pull/8 (App-Seiten und Datenschutzerklärungen, Entwurfsstand 2026-11-30).
+  - **Erinnerung:** Der PR bleibt offen, bis die finalen Daten feststehen: geprüfte Datenschutztexte, aktuelles Datum und der Google-Play-Link statt des Hinweises "in Entwicklung". Danach wird er per Squash-Merge zusammengeführt; Auto-Merge mit Squash ist dann erlaubt. Verfolgt in Ticket 18.
+  - Ausnahme: Verlangt die Play Console die Datenschutz-URL schon früher, etwa beim ersten internen Upload, wird der Entwurf vorher gemergt und in einem Folge-PR finalisiert.
   - Englisch: `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/`, Überschrift "MECHA//TODO privacy policy". Diese URL kommt in die Play Console.
   - Deutsch: `https://stefan-karger.de/apps/mecha-todo/datenschutz/`, Überschrift "Datenschutzerklärung für MECHA//TODO".
   - Optional eine kurze App-Seite unter `/en/apps/mecha-todo/` und `/apps/mecha-todo/`, wie bei n8n.
@@ -34,7 +36,8 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
 
-- [ ] Ein Google-Konto mit `play@stefan-karger.de` anlegen und die 2-Schritt-Bestätigung aktivieren.
+- [x] Google-Konto mit `play@stefan-karger.de` angelegt (2026-12-01), noch ohne Play Console und ohne Zahlungsprofil.
+- [ ] 2-Schritt-Bestätigung für dieses Konto aktivieren.
 - [ ] Konto vom Typ "Organisation" anlegen und die einmalige Gebühr zahlen (am 2026-09-23 waren es 25 USD; den Betrag zeigt die Console).
 - [ ] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B anlegen.
 - [ ] Eintragen: Entwicklername (Anzeige im Store) `Stefan Karger`, offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon. Den rechtlichen Namen `Stefan Eideloth-Karger` zeigt Google zusätzlich in den Entwicklerangaben.

@@ -11,5 +11,6 @@
 - [ ] Title, short and full description, screenshot alt texts and 1.0.0 release notes exist in English and German, are approved by the owner and stay within Play's limits.
 - [ ] Drafts for Data safety, content rating, target audience, ads, app access, Health and Financial features come from the audited release.
 - [ ] The English and German privacy policy texts match the app's bundled texts word for word.
+- [ ] Website pull request https://github.com/stefan-karger/astro-portfolio/pull/8 is finalized: privacy texts checked against the release (permissions, backup exclusion, error reports, German UI labels), date updated, and the "in development" note on both app pages replaced by the Google Play link. Then squash-merge it; auto-merge with squash is allowed once the final texts are in. Until then the pull request stays open. If Play Console demands a live privacy policy URL earlier, for example for the first internal-track upload, merge the current draft first and finalize it in a follow-up pull request.
 - [ ] Internal test feedback and resulting fixes are recorded.
 - [ ] The handoff lists artifact hashes, version and revision, test results, declarations, assets and the remaining Console steps; nothing is published.
