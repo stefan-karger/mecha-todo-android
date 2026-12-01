@@ -132,6 +132,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     var activeOpen by rememberSaveable { mutableStateOf(true) }
     var standbyOpen by rememberSaveable { mutableStateOf(false) }
     var completedOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(standbyOpen, completedOpen) { viewModel.setHistoryOpen(standbyOpen, completedOpen) }
     val row: @Composable (Todo) -> Unit = { todo ->
         val editing = viewModel.editing?.takeIf { it.id == todo.id }
         if (editing != null) {
@@ -173,22 +174,26 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
             section(
                 key = "standby",
                 title = R.string.section_standby,
-                countLabel = snapshot.standby.size.toString(),
+                countLabel = snapshot.standbyCount.toString(),
                 todos = snapshot.standby,
                 empty = R.string.empty_standby,
                 open = standbyOpen,
                 onToggle = { standbyOpen = !standbyOpen },
                 row = row,
+                more = if (snapshot.hasMoreStandby) R.string.show_more_standby else null,
+                onMore = viewModel::showMoreStandby,
             )
             section(
                 key = "completed",
                 title = R.string.section_completed,
-                countLabel = snapshot.completed.size.toString(),
+                countLabel = snapshot.completedCount.toString(),
                 todos = snapshot.completed,
                 empty = R.string.empty_completed,
                 open = completedOpen,
                 onToggle = { completedOpen = !completedOpen },
                 row = row,
+                more = if (snapshot.hasMoreCompleted) R.string.show_more_completed else null,
+                onMore = viewModel::showMoreCompleted,
             )
         }
         HorizontalDivider()
@@ -315,9 +320,20 @@ private fun LazyListScope.section(
     open: Boolean,
     onToggle: () -> Unit,
     row: @Composable (Todo) -> Unit,
+    @StringRes more: Int? = null,
+    onMore: () -> Unit = {},
 ) {
     item(key = "header-$key") { SectionHeader(title, countLabel, open, onToggle) }
     if (!open) return
+    if (more != null) {
+        items(todos, key = { it.id }) { todo -> row(todo) }
+        item(key = "more-$key") {
+            TextButton(onClick = onMore, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
+                Text(stringResource(more))
+            }
+        }
+        return
+    }
     if (todos.isEmpty()) {
         item(key = "empty-$key") {
             Text(

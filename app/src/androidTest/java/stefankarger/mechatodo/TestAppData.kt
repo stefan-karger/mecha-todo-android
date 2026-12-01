@@ -10,3 +10,12 @@ fun resetAppData() {
     val file = app.repository.databaseFile
     listOf("", "-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }
 }
+
+/** Adds tasks through the app's own repository before the activity starts. */
+fun seedTasks(texts: List<String>) {
+    val app = ApplicationProvider.getApplicationContext<MechaTodoApplication>()
+    kotlinx.coroutines.runBlocking {
+        app.repository.open()
+        texts.forEach { app.repository.addTodo(it) }
+    }
+}

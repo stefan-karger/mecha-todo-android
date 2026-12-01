@@ -8,8 +8,10 @@ import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
@@ -38,15 +40,31 @@ import kotlin.coroutines.cancellation.CancellationException
 
 enum class StartupResult { Ready, LocalDataProblem, UnsupportedClock }
 
+/**
+ * How many history rows each section shows. 0 means the section is collapsed and not queried
+ * (IDEA section 6, Committed reads and pagination).
+ */
+data class HistoryLimits(val standby: Int, val completed: Int) {
+    companion object {
+        const val PAGE = 20
+        val Default = HistoryLimits(PAGE, PAGE)
+    }
+}
+
+/** One consistent read of everything the task screen shows. History lists are visible prefixes. */
 data class TaskSnapshot(
     val active: List<Todo>,
     val standby: List<Todo>,
+    val standbyCount: Int,
     val completed: List<Todo>,
+    val completedCount: Int,
     val progression: Progression,
     /** Today's LINK and COMBO display, or null when the device clock is unsupported. */
     val daily: DailyIndicators?,
 ) {
     val activeCapacity: Int get() = activeCapacity(progression.level)
+    val hasMoreStandby: Boolean get() = standbyCount > standby.size
+    val hasMoreCompleted: Boolean get() = completedCount > completed.size
 }
 
 sealed interface AddResult {
@@ -169,16 +187,21 @@ class TodoRepository(
      * Emits a consistent snapshot of the task lists now, after every change to them, and whenever
      * [dayChanges] emits, so the daily indicators follow the current calendar day.
      */
-    fun snapshots(dayChanges: Flow<Unit> = emptyFlow()): Flow<TaskSnapshot> {
+    fun snapshots(
+        dayChanges: Flow<Unit> = emptyFlow(),
+        limits: Flow<HistoryLimits> = flowOf(HistoryLimits.Default),
+    ): Flow<TaskSnapshot> {
         val db = requireDatabase()
         val tableChanges = db.invalidationTracker.createFlow("todos", "app_meta", "completion_awards").map { }
-        return merge(tableChanges, dayChanges).conflate().map {
+        return combine(merge(tableChanges, dayChanges), limits) { _, limits -> limits }.conflate().map { limits ->
             db.withTransaction {
                 val dao = db.todoDao()
                 TaskSnapshot(
                     active = dao.openTodos(TodoStatus.Active),
-                    standby = dao.openTodos(TodoStatus.Standby),
-                    completed = dao.completedTodos(),
+                    standby = if (limits.standby > 0) dao.openTodos(TodoStatus.Standby, limits.standby) else emptyList(),
+                    standbyCount = dao.count(TodoStatus.Standby),
+                    completed = if (limits.completed > 0) dao.completedTodos(limits.completed) else emptyList(),
+                    completedCount = dao.count(TodoStatus.Completed),
                     progression = progressionForTotalXp(lifetimeXp(dao)),
                     daily = readDailyIndicators(dao),
                 )

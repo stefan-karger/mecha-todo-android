@@ -74,4 +74,7 @@
     <string name="feedback_deleted">AUFGABE GELÖSCHT</string>
     <string name="feedback_deleted_retained">AUFGABE GELÖSCHT · XP BEHALTEN</string>
     <string name="feedback_restored">AUFGABE WIEDERHERGESTELLT</string>
+
+    <string name="show_more_standby">20 weitere anzeigen</string>
+    <string name="show_more_completed">20 ältere anzeigen</string>
 </resources>
