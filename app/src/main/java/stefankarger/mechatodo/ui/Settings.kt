@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,10 +32,17 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -40,6 +50,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -119,12 +130,16 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             ProgressionSection(snapshot)
-            Section(R.string.device_local_data) {
+            // The collapsible sections form one compact accordion, separated by thin rules.
+            Column {
+            HorizontalDivider()
+            CollapsibleSection(R.string.device_local_data) {
                 Text(stringResource(R.string.device_local_data_1))
                 Text(stringResource(R.string.device_local_data_2))
                 Text(stringResource(R.string.device_local_data_3))
             }
-            Section(R.string.privacy_policy) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.privacy_policy) {
                 val privacyUrl = stringResource(R.string.privacy_url)
                 PolicyText(context)
                 OutlinedButton(
@@ -132,19 +147,22 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.open_policy_online)) }
             }
-            Section(R.string.support) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.support) {
                 Text(stringResource(R.string.support_text, SUPPORT_EMAIL))
                 OutlinedButton(
                     onClick = { context.openExternally(Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL".toUri())) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.email_support)) }
             }
-            Section(R.string.versions) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.versions) {
                 Stat(R.string.version_application, appVersion(context))
                 Stat(R.string.version_schema, MECHA_TODO_SCHEMA_VERSION.toString())
                 Stat(R.string.version_rules, RewardRulesV1.VERSION.toString())
             }
-            Section(R.string.erase_local_data) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.erase_local_data) {
                 Text(stringResource(R.string.erase_settings_text))
                 Button(
                     onClick = { confirmingErase = true },
@@ -154,6 +172,8 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
                     ),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.erase_local_data)) }
+            }
+            HorizontalDivider()
             }
         }
     }
@@ -225,6 +245,48 @@ private fun Section(title: Int, content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * A Settings section below Progression, closed by default so every section fits in view. The
+ * header toggles it; its chevron points right when closed and down when open (Q40).
+ */
+@Composable
+private fun CollapsibleSection(title: Int, content: @Composable () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val rotation by animateFloatAsState(if (open) 90f else 0f, label = "chevron")
+    val state = stringResource(if (open) R.string.state_expanded else R.string.state_collapsed)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = if (open) 16.dp else 0.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clickable { open = !open }
+                .semantics(mergeDescendants = true) {
+                    heading()
+                    stateDescription = state
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(ChevronIcon, contentDescription = null, modifier = Modifier.size(20.dp).rotate(rotation))
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        }
+        if (open) content()
+    }
+}
+
+/** A right-pointing chevron, the classic disclosure marker. */
+private val ChevronIcon: ImageVector = ImageVector.Builder(
+    name = "chevron",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Square) {
+        moveTo(9f, 5f); lineTo(16f, 12f); lineTo(9f, 19f)
+    }
+}.build()
+
 /** A label and its value. They wrap instead of being cut at large text sizes. */
 @Composable
 private fun Stat(label: Int, value: String) {
@@ -242,6 +304,7 @@ private fun Stat(label: Int, value: String) {
 private fun PolicyText(context: Context) {
     val blocks = remember(context) {
         context.resources.openRawResource(R.raw.privacy_policy).bufferedReader().use { it.readText() }
+            .replace("\r\n", "\n") // A Windows checkout may store the file with CRLF line endings.
             .split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

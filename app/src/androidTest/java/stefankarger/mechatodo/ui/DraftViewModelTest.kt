@@ -2,9 +2,11 @@ package stefankarger.mechatodo.ui
 
 import android.content.Context
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,6 +29,7 @@ class DraftViewModelTest {
     private lateinit var directory: File
     private lateinit var repository: TodoRepository
     private var nextId = 0
+    private val viewModels = mutableListOf<TodoViewModel>()
 
     @Before
     fun setUp() {
@@ -42,6 +45,8 @@ class DraftViewModelTest {
 
     @After
     fun tearDown() {
+        // Stop the ViewModel first, so none of its coroutines reads the closed repository in a later test.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModels.forEach { it.viewModelScope.cancel() } }
         repository.close()
         directory.deleteRecursively()
     }
@@ -59,6 +64,7 @@ class DraftViewModelTest {
     private fun newViewModel(): TodoViewModel {
         lateinit var viewModel: TodoViewModel
         onMain { viewModel = TodoViewModel(repository) }
+        viewModels += viewModel
         waitUntil { viewModel.state.value is ScreenState.Ready }
         return viewModel
     }

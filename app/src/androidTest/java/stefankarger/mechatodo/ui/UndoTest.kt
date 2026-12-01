@@ -1,9 +1,11 @@
 package stefankarger.mechatodo.ui
 
 import android.content.Context
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,6 +54,8 @@ class UndoTest {
 
     @After
     fun tearDown() {
+        // Stop the ViewModel first, so none of its coroutines reads the closed repository in a later test.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModel.viewModelScope.cancel() }
         repository.close()
         directory.deleteRecursively()
     }

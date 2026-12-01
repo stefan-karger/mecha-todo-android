@@ -178,3 +178,9 @@ Open sub-decisions: whether base rank names are translated into German, and whic
 | — | The English copy proposals in IDEA section 9 are approved | German translations follow with each ticket. |
 | — | The 18-ticket breakdown in the implementation plan is approved | Tickets are written to `.scratch/native-v1-design/issues/`. |
 | — | `.scratch/` is version-controlled | Removed from `.gitignore`; tickets and their status history are committed. |
+
+## Change on 2026-12-01
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| Q40 | Every Settings section after Progression (Device-local data, Privacy policy, Support, Versions, Erase local data) is collapsible, closed by default, with a rotating chevron marker | Requested by the owner after reviewing the ticket 12 screenshots, so all Settings sections are visible at a glance. Progression stays open. The open state is saveable presentation state. Web V1 shows the sections open; this is a native difference. |

@@ -537,7 +537,7 @@ Nothing on standby right now. Extra tasks will wait here.
 Nothing completed yet. Finished tasks will collect here.
 ~~~
 
-Settings contains progression, device-local data information, application/database/rules versions, offline privacy policy text with its public link, the support address, and local-data erasure. Use a full-window view on compact windows and an opaque constrained dialog on larger windows. Preserve focus within dialogs and return it to the opener on dismissal. Native Back and predictive Back follow overlay order, with erasure confirmation above Settings. Dismissing Settings reveals any retained inline edit; it does not discard it.
+Settings contains progression, device-local data information, application/database/rules versions, offline privacy policy text with its public link, the support address, and local-data erasure. Every section after Progression (device-local data, privacy policy, support, versions and erasure) is collapsible and starts closed, so every section is visible at a glance; a chevron before the heading points right when closed and turns down when open, and the header exposes heading and expanded state (Q40). Use a full-window view on compact windows and an opaque constrained dialog on larger windows. Preserve focus within dialogs and return it to the opener on dismissal. Native Back and predictive Back follow overlay order, with erasure confirmation above Settings. Dismissing Settings reveals any retained inline edit; it does not discard it.
 
 ### Copy inventory
 
