@@ -37,7 +37,8 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
 
 - [x] Google-Konto mit `play@stefan-karger.de` angelegt (2026-12-01), noch ohne Play Console und ohne Zahlungsprofil.
-- [ ] 2-Schritt-Bestätigung für dieses Konto aktivieren.
+- [x] Authenticator-App für dieses Konto hinzugefügt (2026-12-01).
+- [ ] Prüfen, dass die 2-Schritt-Bestätigung auf "An" steht, und die Backup-Codes im Passwortmanager sichern.
 - [ ] Konto vom Typ "Organisation" anlegen und die einmalige Gebühr zahlen (am 2026-09-23 waren es 25 USD; den Betrag zeigt die Console).
 - [ ] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B anlegen.
 - [ ] Eintragen: Entwicklername (Anzeige im Store) `Stefan Karger`, offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon. Den rechtlichen Namen `Stefan Eideloth-Karger` zeigt Google zusätzlich in den Entwicklerangaben.
