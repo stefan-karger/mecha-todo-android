@@ -112,8 +112,7 @@ fun MechaTodoApp(viewModel: TodoViewModel = viewModel(factory = TodoViewModel.Fa
         when (val current = state) {
             ScreenState.Opening -> OpeningScreen(modifier)
             is ScreenState.Ready -> TaskScreen(current.snapshot, viewModel, modifier)
-            ScreenState.LocalDataProblem ->
-                ProblemScreen(R.string.local_data_problem, viewModel::retry, modifier)
+            is ScreenState.LocalDataProblem -> LocalDataProblemScreen(current.reason, viewModel, modifier)
             ScreenState.UnsupportedClock ->
                 ProblemScreen(R.string.unsupported_clock, viewModel::retry, modifier)
         }
@@ -130,9 +129,10 @@ private fun OpeningScreen(modifier: Modifier) {
 
 @Composable
 private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifier: Modifier) {
-    var activeOpen by rememberSaveable { mutableStateOf(true) }
-    var standbyOpen by rememberSaveable { mutableStateOf(false) }
-    var completedOpen by rememberSaveable { mutableStateOf(false) }
+    // Keyed by the erase count: a committed erasure brings back the default disclosures.
+    var activeOpen by rememberSaveable(viewModel.eraseCount) { mutableStateOf(true) }
+    var standbyOpen by rememberSaveable(viewModel.eraseCount) { mutableStateOf(false) }
+    var completedOpen by rememberSaveable(viewModel.eraseCount) { mutableStateOf(false) }
     LaunchedEffect(standbyOpen, completedOpen) { viewModel.setHistoryOpen(standbyOpen, completedOpen) }
     val listState = rememberLazyListState()
     // A restored editor overrides the saved disclosure and scroll position (IDEA section 8, Q28).
@@ -663,6 +663,65 @@ private fun completionFeedback(result: CompletionResult.Completed): String {
         parts += pluralStringResource(R.plurals.feedback_promoted, result.promoted, numbers.format(result.promoted))
     }
     return parts.joinToString(" · ")
+}
+
+/**
+ * The blocking screen for data that could not be opened, trusted or read. It never shows an
+ * out-of-date list. Retry and confirmed erasure stay available, except that data from a newer
+ * app version is never offered for erasure here.
+ */
+@Composable
+private fun LocalDataProblemScreen(reason: ProblemReason, viewModel: TodoViewModel, modifier: Modifier) {
+    var confirming by remember { mutableStateOf(false) }
+    val message = when (reason) {
+        ProblemReason.OpenFailed -> R.string.local_data_problem
+        ProblemReason.LoadFailed -> R.string.load_failed
+        ProblemReason.LoadFailedAfterSave -> R.string.saved_reload
+        ProblemReason.NewerVersion -> R.string.newer_version
+        ProblemReason.ErasedReloadFailed -> R.string.erased_reload_failed
+        ProblemReason.ResetIncomplete -> R.string.reset_incomplete
+    }
+    Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(message), style = MaterialTheme.typography.titleMedium)
+        if (reason == ProblemReason.OpenFailed) Text(stringResource(R.string.local_data_problem_hint))
+        (viewModel.feedback as? Feedback.Message)?.takeIf { it.text == R.string.unsupported_clock }?.let {
+            Text(stringResource(it.text), color = MaterialTheme.colorScheme.error)
+        }
+        Button(onClick = viewModel::retry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
+        if (reason != ProblemReason.NewerVersion) {
+            OutlinedButton(onClick = { confirming = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.erase_local_data))
+            }
+        }
+    }
+    if (confirming) {
+        EraseDialog(
+            erasing = viewModel.erasing,
+            onConfirm = {
+                confirming = false
+                viewModel.eraseLocalData()
+            },
+            onDismiss = { confirming = false },
+        )
+    }
+}
+
+/** Confirms full erasure. Cancel and Back change nothing (IDEA section 7, Confirmed erasure). */
+@Composable
+fun EraseDialog(erasing: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.erase_title)) },
+        text = { Text(stringResource(R.string.erase_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !erasing) {
+                Text(stringResource(if (erasing) R.string.erasing else R.string.erase_local_data), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !erasing) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 @Composable

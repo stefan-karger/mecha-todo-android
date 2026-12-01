@@ -148,6 +148,19 @@ interface TodoDao {
     @Query("SELECT COUNT(*) FROM todos WHERE status = 'completed' AND (completionOrder > :order OR (completionOrder = :order AND id < :id))")
     suspend fun completedBefore(order: Long, id: String): Int
 
+    @Query("DELETE FROM todos")
+    suspend fun deleteAllTodos()
+
+    /** Only confirmed full erasure removes awards. */
+    @Query("DELETE FROM completion_awards")
+    suspend fun deleteAllAwards()
+
+    @Query("DELETE FROM app_meta")
+    suspend fun deleteMeta()
+
+    @Insert
+    suspend fun insertMeta(meta: AppMeta)
+
     @Query("DELETE FROM composer_draft")
     suspend fun clearComposerDraft()
 
@@ -172,11 +185,12 @@ interface TodoDao {
     suspend fun completedTodos(limit: Int): List<Todo>
 }
 
-@Database(entities = [AppMeta::class, Todo::class, CompletionAward::class, ComposerDraft::class, EditDraft::class], version = 1, exportSchema = true)
+@Database(entities = [AppMeta::class, Todo::class, CompletionAward::class, ComposerDraft::class, EditDraft::class], version = MECHA_TODO_SCHEMA_VERSION, exportSchema = true)
 @TypeConverters(StatusConverter::class)
 abstract class MechaTodoDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
 }
 
 const val DATABASE_FILE_NAME = "mecha-todo.db"
+const val MECHA_TODO_SCHEMA_VERSION = 1
 const val REWARD_RULES_VERSION = 1
