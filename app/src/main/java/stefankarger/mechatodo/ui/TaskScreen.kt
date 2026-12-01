@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -133,6 +134,22 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     var standbyOpen by rememberSaveable { mutableStateOf(false) }
     var completedOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(standbyOpen, completedOpen) { viewModel.setHistoryOpen(standbyOpen, completedOpen) }
+    val listState = rememberLazyListState()
+    // A restored editor overrides the saved disclosure and scroll position (IDEA section 8, Q28).
+    val reveal = viewModel.reveal
+    LaunchedEffect(reveal, snapshot) {
+        if (reveal == null) return@LaunchedEffect
+        when (reveal.status) {
+            TodoStatus.Active -> activeOpen = true
+            TodoStatus.Standby -> standbyOpen = true
+            TodoStatus.Completed -> completedOpen = true
+        }
+        val index = lazyIndexOf(reveal.todoId, snapshot, activeOpen, standbyOpen, completedOpen)
+        if (index >= 0) {
+            listState.scrollToItem(index)
+            viewModel.consumeReveal()
+        }
+    }
     val row: @Composable (Todo) -> Unit = { todo ->
         val editing = viewModel.editing?.takeIf { it.id == todo.id }
         if (editing != null) {
@@ -151,7 +168,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     BackHandler(enabled = viewModel.editing != null) { viewModel.back() }
     LifecycleStartEffect(Unit) {
         viewModel.checkUndoExpiry()
-        onStopOrDispose { }
+        onStopOrDispose { viewModel.flushDrafts() }
     }
     viewModel.interruption?.let { UnsavedEditDialog(viewModel::resolveInterruption) }
 
@@ -160,7 +177,7 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
         Hud(snapshot.progression)
         snapshot.daily?.let { DailyIndicatorRow(it) }
         HorizontalDivider()
-        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
             section(
                 key = "active",
                 title = R.string.section_active,
@@ -311,6 +328,30 @@ private fun DayRefreshEffects(onRefresh: () -> Unit) {
     }
 }
 
+/** The LazyColumn index of a task row, following the same order as the sections below. */
+private fun lazyIndexOf(
+    id: String,
+    snapshot: TaskSnapshot,
+    activeOpen: Boolean,
+    standbyOpen: Boolean,
+    completedOpen: Boolean,
+): Int {
+    var index = 0
+    val sections = listOf(
+        Triple(activeOpen, snapshot.active, false),
+        Triple(standbyOpen, snapshot.standby, snapshot.hasMoreStandby),
+        Triple(completedOpen, snapshot.completed, snapshot.hasMoreCompleted),
+    )
+    for ((open, todos, more) in sections) {
+        index++
+        if (!open) continue
+        val position = todos.indexOfFirst { it.id == id }
+        if (position >= 0) return index + position
+        index += if (todos.isEmpty() && !more) 1 else todos.size + if (more) 1 else 0
+    }
+    return -1
+}
+
 private fun LazyListScope.section(
     key: String,
     @StringRes title: Int,
@@ -441,7 +482,7 @@ private val DeleteIcon: ImageVector = ImageVector.Builder(
 @Composable
 private fun TaskEditor(todo: Todo, state: EditState, pendingCheck: Boolean?, viewModel: TodoViewModel) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(todo.id) { focus.requestFocus() }
+    LaunchedEffect(todo.id) { if (state.focus) focus.requestFocus() }
     val completed = todo.status == TodoStatus.Completed
     val action = stringResource(if (completed) R.string.reopen_task else R.string.complete_task, todo.text)
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
@@ -548,6 +589,9 @@ private fun Composer(viewModel: TodoViewModel) {
             Button(onClick = { viewModel.add { keyboard?.hide() } }, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.add))
             }
+        }
+        viewModel.draftWarning?.let { warning ->
+            Text(stringResource(warning), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         viewModel.undoOffer?.let { UndoRow(it.snapshot.text, viewModel::undo) }
         val message = when {

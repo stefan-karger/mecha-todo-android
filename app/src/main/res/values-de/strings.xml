@@ -77,4 +77,7 @@
 
     <string name="show_more_standby">20 weitere anzeigen</string>
     <string name="show_more_completed">20 ältere anzeigen</string>
+
+    <string name="draft_save_failed">Entwurf nicht gespeichert. Dein neuester Text kann bei einem Neustart verloren gehen.</string>
+    <string name="draft_clear_failed">Der gespeicherte Entwurf konnte nicht gelöscht werden. Er kann nach einem Neustart wieder erscheinen.</string>
 </resources>

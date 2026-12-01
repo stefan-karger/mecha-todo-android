@@ -22,7 +22,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.coroutines.cancellation.CancellationException
 import stefankarger.mechatodo.MechaTodoApplication
 import stefankarger.mechatodo.R
 import stefankarger.mechatodo.data.AddResult
@@ -52,6 +57,8 @@ data class EditState(
     val value: TextFieldValue,
     @param:StringRes val error: Int? = null,
     val saving: Boolean = false,
+    /** False for an editor restored after a restart: it must not open the keyboard by itself. */
+    val focus: Boolean = true,
 ) {
     val changed: Boolean get() = value.text != original
 }
@@ -71,6 +78,12 @@ enum class InterruptionChoice { Save, Discard, KeepEditing }
  * deadline on the monotonic elapsedRealtime clock. It lives in memory only (IDEA section 8).
  */
 data class UndoOffer(val snapshot: Todo, val session: Long, val sequence: Long, val deadline: Long)
+
+/** Asks the screen once to open a section and bring a restored editor into view. */
+data class RevealRequest(val todoId: String, val status: TodoStatus)
+
+/** One queued draft write. Writes from an older generation or dataset session are dropped. */
+private data class DraftWrite(val todoId: String?, val text: String, val generation: Long, val session: Long)
 
 /** The latest ordinary status message. A new one replaces the previous one; there is no queue. */
 sealed interface Feedback {
@@ -127,6 +140,26 @@ class TodoViewModel(
         private set
 
     private var undoExpiry: Job? = null
+
+    /** A persistent, nonmodal warning that unfinished text may not survive a restart. */
+    @get:StringRes
+    var draftWarning by mutableStateOf<Int?>(null)
+        private set
+
+    var reveal by mutableStateOf<RevealRequest?>(null)
+        private set
+
+    // Draft writes are serialized with Add, Save, Cancel and Delete through one lock. Each slot
+    // keeps only its latest pending value; a generation bump after a clearing operation makes
+    // every older queued value obsolete, so cleared text can never come back (IDEA section 6).
+    private val draftLock = Mutex()
+    private val composerDraft = MutableStateFlow<DraftWrite?>(null)
+    private val editDraft = MutableStateFlow<DraftWrite?>(null)
+    private var composerGeneration = 0L
+    private var editGeneration = 0L
+    private var composerDraftFailed = false
+    private var editDraftFailed = false
+    private var draftClearFailed = false
 
     private var standbyOpen = false
     private var completedOpen = false
@@ -193,7 +226,7 @@ class TodoViewModel(
                 interruption = Interruption.Delete(id)
                 return
             }
-            editing = null
+            discardEditor()
         }
         deleting = deleting + id
         viewModelScope.launch {
@@ -252,8 +285,104 @@ class TodoViewModel(
     }
 
     fun onComposerChange(value: TextFieldValue) {
-        if (value.text != composer.text) composerError = null
+        if (value.text != composer.text) {
+            composerError = null
+            composerDraft.value = DraftWrite(null, value.text, composerGeneration, repository.session)
+        }
         composer = value
+    }
+
+    /** Tries to store the latest unfinished text when the app leaves the foreground. */
+    fun flushDrafts() {
+        viewModelScope.launch {
+            composerDraft.value?.let { writeComposerDraft(it) }
+            editDraft.value?.let { writeEditDraft(it) }
+        }
+    }
+
+    fun consumeReveal() {
+        reveal = null
+    }
+
+    private suspend fun writeComposerDraft(write: DraftWrite) = draftLock.withLock {
+        if (write.generation != composerGeneration || write.session != repository.session) return@withLock
+        composerDraftFailed = !attempt { repository.writeComposerDraft(write.text) }
+        updateDraftWarning()
+    }
+
+    private suspend fun writeEditDraft(write: DraftWrite) = draftLock.withLock {
+        if (write.generation != editGeneration || write.session != repository.session) return@withLock
+        editDraftFailed = !attempt { repository.writeEditDraft(write.todoId!!, write.text) }
+        updateDraftWarning()
+    }
+
+    /** Closes the editor without saving and clears its stored draft; a failed clear only warns (Q29). */
+    private fun discardEditor() {
+        editing = null
+        editGeneration++
+        editDraftFailed = false
+        viewModelScope.launch {
+            draftLock.withLock { draftClearFailed = !attempt { repository.clearEditDraft() } }
+            updateDraftWarning()
+        }
+    }
+
+    private fun updateDraftWarning() {
+        draftWarning = when {
+            draftClearFailed -> R.string.draft_clear_failed
+            composerDraftFailed || editDraftFailed -> R.string.draft_save_failed
+            else -> null
+        }
+    }
+
+    private suspend fun attempt(write: suspend () -> Unit): Boolean = try {
+        write()
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun startDraftWriters(): Job = viewModelScope.launch {
+        launch {
+            composerDraft.filterNotNull().conflate().collect {
+                writeComposerDraft(it)
+                delay(DRAFT_WRITE_INTERVAL_MILLIS)
+            }
+        }
+        launch {
+            editDraft.filterNotNull().conflate().collect {
+                writeEditDraft(it)
+                delay(DRAFT_WRITE_INTERVAL_MILLIS)
+            }
+        }
+    }
+
+    /**
+     * Restores the last stored drafts after the data is trusted. A restored edit uses the task's
+     * current state, opens its section with enough history and does not open the keyboard.
+     */
+    private suspend fun restoreDrafts() {
+        val drafts = try {
+            repository.loadDrafts()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
+        }
+        drafts.composer?.let { if (composer.text.isEmpty()) composer = TextFieldValue(it, TextRange(it.length)) }
+        val restored = drafts.edit ?: return
+        if (editing != null) return
+        val todo = restored.todo
+        editing = EditState(todo.id, todo.text, TextFieldValue(restored.rawText, TextRange(restored.rawText.length)), focus = false)
+        val needed = (restored.position / HistoryLimits.PAGE + 1) * HistoryLimits.PAGE
+        when (todo.status) {
+            TodoStatus.Standby -> standbyVisible = maxOf(standbyVisible, needed)
+            TodoStatus.Completed -> completedVisible = maxOf(completedVisible, needed)
+            TodoStatus.Active -> Unit
+        }
+        reveal = RevealRequest(todo.id, todo.status)
     }
 
     /** Adds the composer text. [onAdded] runs after a committed Add, for example to hide the keyboard. */
@@ -261,7 +390,15 @@ class TodoViewModel(
         if (adding) return
         adding = true
         viewModelScope.launch {
-            val result = repository.addTodo(composer.text)
+            val result = draftLock.withLock {
+                repository.addTodo(composer.text).also {
+                    if (it is AddResult.Added) {
+                        composerGeneration++
+                        composerDraftFailed = false
+                    }
+                }
+            }
+            updateDraftWarning()
             adding = false
             when (result) {
                 is AddResult.Added -> {
@@ -290,22 +427,27 @@ class TodoViewModel(
             interruption = Interruption.OpenEditor(id, text)
             return
         }
+        if (current != null) discardEditor()
         editing = EditState(id, text, TextFieldValue(text, TextRange(text.length)))
     }
 
     fun onEditChange(value: TextFieldValue) {
-        editing = editing?.copy(value = value, error = if (value.text != editing?.value?.text) null else editing?.error)
+        val current = editing ?: return
+        if (value.text != current.value.text) {
+            editDraft.value = DraftWrite(current.id, value.text, editGeneration, repository.session)
+        }
+        editing = current.copy(value = value, error = if (value.text != current.value.text) null else current.error)
     }
 
     /** Explicit Cancel or Escape discards without asking. */
     fun cancelEdit() {
-        editing = null
+        if (editing != null) discardEditor()
     }
 
     /** Back: a changed editor asks first; an unchanged one simply closes. */
     fun back() {
         val current = editing ?: return
-        if (current.changed) interruption = Interruption.Leave else editing = null
+        if (current.changed) interruption = Interruption.Leave else discardEditor()
     }
 
     /**
@@ -316,13 +458,21 @@ class TodoViewModel(
         val current = editing ?: return
         if (current.saving) return
         if (!current.changed) {
-            editing = null
+            discardEditor()
             then()
             return
         }
         editing = current.copy(saving = true)
         viewModelScope.launch {
-            val result = repository.editTodo(current.id, current.value.text)
+            val result = draftLock.withLock {
+                repository.editTodo(current.id, current.value.text).also {
+                    if (it == EditResult.Saved) {
+                        editGeneration++
+                        editDraftFailed = false
+                    }
+                }
+            }
+            updateDraftWarning()
             val latest = editing
             when (result) {
                 EditResult.Saved -> {
@@ -355,7 +505,7 @@ class TodoViewModel(
         when (choice) {
             InterruptionChoice.KeepEditing -> Unit
             InterruptionChoice.Discard -> {
-                editing = null
+                discardEditor()
                 continueWith(action)
             }
             InterruptionChoice.Save -> saveEdit { continueWith(action) }
@@ -383,7 +533,7 @@ class TodoViewModel(
                 interruption = Interruption.SetCompleted(id, completed)
                 return
             }
-            editing = null
+            discardEditor()
         }
         pendingChecks = pendingChecks + (id to completed)
         holds++
@@ -418,11 +568,16 @@ class TodoViewModel(
         _state.value = ScreenState.Opening
         snapshotJob = viewModelScope.launch {
             when (repository.open()) {
-                StartupResult.Ready -> repository.snapshots(dayChanges, historyLimits)
+                StartupResult.Ready -> {
+                    restoreDrafts()
+                    updateHistoryLimits()
+                    startDraftWriters()
+                    repository.snapshots(dayChanges, historyLimits)
                     .catch { _state.value = ScreenState.LocalDataProblem }
                     .collect { snapshot ->
                         if (holds > 0) heldSnapshot = snapshot else _state.value = ScreenState.Ready(snapshot)
                     }
+                }
                 StartupResult.LocalDataProblem -> _state.value = ScreenState.LocalDataProblem
                 StartupResult.UnsupportedClock -> _state.value = ScreenState.UnsupportedClock
             }
@@ -431,6 +586,7 @@ class TodoViewModel(
 
     companion object {
         private const val COMPLETION_HOLD_MILLIS = 240L
+        private const val DRAFT_WRITE_INTERVAL_MILLIS = 300L
         const val UNDO_BASE_MILLIS = 5_000L
 
         val Factory = viewModelFactory {

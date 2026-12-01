@@ -77,4 +77,7 @@
 
     <string name="show_more_standby">Show 20 more</string>
     <string name="show_more_completed">Show 20 older</string>
+
+    <string name="draft_save_failed">Draft not saved. Your latest text may be lost if the app restarts.</string>
+    <string name="draft_clear_failed">The saved draft could not be cleared. It may return after restarting.</string>
 </resources>

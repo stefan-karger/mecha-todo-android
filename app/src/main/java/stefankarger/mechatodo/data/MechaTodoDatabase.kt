@@ -75,6 +75,14 @@ data class CompletionAward(
     val rulesVersion: Int,
 )
 
+/** Optional, nonauthoritative unfinished composer text. Absent means no draft. */
+@Entity(tableName = "composer_draft")
+data class ComposerDraft(@PrimaryKey val id: Int, val rawText: String)
+
+/** Optional, nonauthoritative unfinished inline edit. Absent means no draft. */
+@Entity(tableName = "edit_draft")
+data class EditDraft(@PrimaryKey val id: Int, val todoId: String, val rawText: String)
+
 @Dao
 interface TodoDao {
     @Query("SELECT * FROM app_meta WHERE id = 0")
@@ -132,6 +140,29 @@ interface TodoDao {
     @Query("SELECT * FROM todos WHERE status = :status ORDER BY creationOrder, id")
     suspend fun openTodos(status: TodoStatus): List<Todo>
 
+    /** How many Standby tasks come before this one in display order. */
+    @Query("SELECT COUNT(*) FROM todos WHERE status = 'standby' AND (creationOrder < :order OR (creationOrder = :order AND id < :id))")
+    suspend fun standbyBefore(order: Long, id: String): Int
+
+    /** How many Completed tasks come before this one in display order (newest first). */
+    @Query("SELECT COUNT(*) FROM todos WHERE status = 'completed' AND (completionOrder > :order OR (completionOrder = :order AND id < :id))")
+    suspend fun completedBefore(order: Long, id: String): Int
+
+    @Query("DELETE FROM composer_draft")
+    suspend fun clearComposerDraft()
+
+    @Insert
+    suspend fun insertComposerDraft(draft: ComposerDraft)
+
+    @Query("DELETE FROM edit_draft")
+    suspend fun clearEditDraft()
+
+    @Query("DELETE FROM edit_draft WHERE todoId = :todoId")
+    suspend fun clearEditDraftFor(todoId: String)
+
+    @Insert
+    suspend fun insertEditDraft(draft: EditDraft)
+
     /** The oldest [limit] tasks with an open [status]. */
     @Query("SELECT * FROM todos WHERE status = :status ORDER BY creationOrder, id LIMIT :limit")
     suspend fun openTodos(status: TodoStatus, limit: Int): List<Todo>
@@ -141,7 +172,7 @@ interface TodoDao {
     suspend fun completedTodos(limit: Int): List<Todo>
 }
 
-@Database(entities = [AppMeta::class, Todo::class, CompletionAward::class], version = 1, exportSchema = true)
+@Database(entities = [AppMeta::class, Todo::class, CompletionAward::class, ComposerDraft::class, EditDraft::class], version = 1, exportSchema = true)
 @TypeConverters(StatusConverter::class)
 abstract class MechaTodoDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
