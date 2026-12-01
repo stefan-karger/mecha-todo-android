@@ -132,8 +132,13 @@ interface TodoDao {
     @Query("SELECT * FROM todos WHERE status = :status ORDER BY creationOrder, id")
     suspend fun openTodos(status: TodoStatus): List<Todo>
 
-    @Query("SELECT * FROM todos WHERE status = 'completed' ORDER BY completionOrder DESC, id")
-    suspend fun completedTodos(): List<Todo>
+    /** The oldest [limit] tasks with an open [status]. */
+    @Query("SELECT * FROM todos WHERE status = :status ORDER BY creationOrder, id LIMIT :limit")
+    suspend fun openTodos(status: TodoStatus, limit: Int): List<Todo>
+
+    /** The newest [limit] completed tasks. */
+    @Query("SELECT * FROM todos WHERE status = 'completed' ORDER BY completionOrder DESC, id LIMIT :limit")
+    suspend fun completedTodos(limit: Int): List<Todo>
 }
 
 @Database(entities = [AppMeta::class, Todo::class, CompletionAward::class], version = 1, exportSchema = true)

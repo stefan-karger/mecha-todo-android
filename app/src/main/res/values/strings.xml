@@ -74,4 +74,7 @@
     <string name="feedback_deleted">TASK DELETED</string>
     <string name="feedback_deleted_retained">TASK DELETED · XP RETAINED</string>
     <string name="feedback_restored">TASK RESTORED</string>
+
+    <string name="show_more_standby">Show 20 more</string>
+    <string name="show_more_completed">Show 20 older</string>
 </resources>

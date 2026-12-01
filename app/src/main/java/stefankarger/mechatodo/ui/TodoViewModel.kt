@@ -31,6 +31,7 @@ import stefankarger.mechatodo.data.DeleteResult
 import stefankarger.mechatodo.data.RestoreResult
 import stefankarger.mechatodo.data.Todo
 import stefankarger.mechatodo.data.EditResult
+import stefankarger.mechatodo.data.HistoryLimits
 import stefankarger.mechatodo.data.StartupResult
 import stefankarger.mechatodo.data.TaskSnapshot
 import stefankarger.mechatodo.data.TodoRepository
@@ -127,6 +128,12 @@ class TodoViewModel(
 
     private var undoExpiry: Job? = null
 
+    private var standbyOpen = false
+    private var completedOpen = false
+    private var standbyVisible = HistoryLimits.PAGE
+    private var completedVisible = HistoryLimits.PAGE
+    private val historyLimits = MutableStateFlow(HistoryLimits(0, 0))
+
     private var snapshotJob: Job? = null
     private val dayChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var holds = 0
@@ -134,6 +141,32 @@ class TodoViewModel(
 
     init {
         open()
+    }
+
+    /** Collapsed history is not queried; an opened section shows its visible prefix. */
+    fun setHistoryOpen(standby: Boolean, completed: Boolean) {
+        standbyOpen = standby
+        completedOpen = completed
+        updateHistoryLimits()
+    }
+
+    /** "Show 20 more": the next 20 oldest Standby tasks. */
+    fun showMoreStandby() {
+        standbyVisible += HistoryLimits.PAGE
+        updateHistoryLimits()
+    }
+
+    /** "Show 20 older": the next 20 older Completed tasks. */
+    fun showMoreCompleted() {
+        completedVisible += HistoryLimits.PAGE
+        updateHistoryLimits()
+    }
+
+    private fun updateHistoryLimits() {
+        historyLimits.value = HistoryLimits(
+            standby = if (standbyOpen) standbyVisible else 0,
+            completed = if (completedOpen) completedVisible else 0,
+        )
     }
 
     /** Recomputes the daily indicators, for example on foreground entry, a clock change or midnight. */
@@ -385,7 +418,7 @@ class TodoViewModel(
         _state.value = ScreenState.Opening
         snapshotJob = viewModelScope.launch {
             when (repository.open()) {
-                StartupResult.Ready -> repository.snapshots(dayChanges)
+                StartupResult.Ready -> repository.snapshots(dayChanges, historyLimits)
                     .catch { _state.value = ScreenState.LocalDataProblem }
                     .collect { snapshot ->
                         if (holds > 0) heldSnapshot = snapshot else _state.value = ScreenState.Ready(snapshot)
