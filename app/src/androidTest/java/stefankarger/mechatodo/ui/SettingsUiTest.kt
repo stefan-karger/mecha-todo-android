@@ -88,8 +88,11 @@ class SettingsUiTest {
         scrollTo(string(R.string.privacy_policy)).performClick()
         scrollTo("Stefan Eideloth-Karger").assertExists()
         scrollTo(string(R.string.open_policy_online)).assertExists()
+        scrollTo(string(R.string.support)).performClick()
         scrollTo(string(R.string.support_text, "support@stefan-karger.de")).assertExists()
+        scrollTo(string(R.string.versions)).performClick()
         scrollTo(string(R.string.version_schema)).assertExists()
+        eraseButtons().onFirst().performScrollTo().performClick()
         scrollTo(string(R.string.erase_settings_text)).assertExists()
     }
 
@@ -114,7 +117,8 @@ class SettingsUiTest {
     @Test
     fun erasingFromSettingsStartsFresh() {
         openSettings()
-        eraseButtons().onFirst().performScrollTo().performClick()
+        eraseButtons().onFirst().performScrollTo().performClick() // Opens the section.
+        eraseButtons().onLast().performScrollTo().performClick()
         waitForText(string(R.string.erase_title))
         // The confirming button belongs to the dialog above Settings, so it comes last.
         eraseButtons().onLast().performClick()

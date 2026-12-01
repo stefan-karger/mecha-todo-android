@@ -183,4 +183,4 @@ Open sub-decisions: whether base rank names are translated into German, and whic
 
 | ID | Decision | Consequence |
 | --- | --- | --- |
-| Q40 | Settings shows "Device-local data" and "Privacy policy" as collapsible sections, closed by default, with a rotating chevron marker | Requested by the owner after reviewing the ticket 12 screenshots, so all Settings sections are visible at a glance. Progression, Support, Versions and Erase stay open. The open state is saveable presentation state. Web V1 shows the sections open; this is a native difference. |
+| Q40 | Every Settings section after Progression (Device-local data, Privacy policy, Support, Versions, Erase local data) is collapsible, closed by default, with a rotating chevron marker | Requested by the owner after reviewing the ticket 12 screenshots, so all Settings sections are visible at a glance. Progression stays open. The open state is saveable presentation state. Web V1 shows the sections open; this is a native difference. |

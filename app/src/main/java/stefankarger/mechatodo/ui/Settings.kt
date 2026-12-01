@@ -130,11 +130,15 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             ProgressionSection(snapshot)
+            // The collapsible sections form one compact accordion, separated by thin rules.
+            Column {
+            HorizontalDivider()
             CollapsibleSection(R.string.device_local_data) {
                 Text(stringResource(R.string.device_local_data_1))
                 Text(stringResource(R.string.device_local_data_2))
                 Text(stringResource(R.string.device_local_data_3))
             }
+            HorizontalDivider()
             CollapsibleSection(R.string.privacy_policy) {
                 val privacyUrl = stringResource(R.string.privacy_url)
                 PolicyText(context)
@@ -143,19 +147,22 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.open_policy_online)) }
             }
-            Section(R.string.support) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.support) {
                 Text(stringResource(R.string.support_text, SUPPORT_EMAIL))
                 OutlinedButton(
                     onClick = { context.openExternally(Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL".toUri())) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.email_support)) }
             }
-            Section(R.string.versions) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.versions) {
                 Stat(R.string.version_application, appVersion(context))
                 Stat(R.string.version_schema, MECHA_TODO_SCHEMA_VERSION.toString())
                 Stat(R.string.version_rules, RewardRulesV1.VERSION.toString())
             }
-            Section(R.string.erase_local_data) {
+            HorizontalDivider()
+            CollapsibleSection(R.string.erase_local_data) {
                 Text(stringResource(R.string.erase_settings_text))
                 Button(
                     onClick = { confirmingErase = true },
@@ -165,6 +172,8 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
                     ),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.erase_local_data)) }
+            }
+            HorizontalDivider()
             }
         }
     }
@@ -237,7 +246,7 @@ private fun Section(title: Int, content: @Composable () -> Unit) {
 }
 
 /**
- * A long informational section, closed by default so every Settings section fits in view. The
+ * A Settings section below Progression, closed by default so every section fits in view. The
  * header toggles it; its chevron points right when closed and down when open (Q40).
  */
 @Composable
@@ -245,11 +254,11 @@ private fun CollapsibleSection(title: Int, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (open) 90f else 0f, label = "chevron")
     val state = stringResource(if (open) R.string.state_expanded else R.string.state_collapsed)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = if (open) 16.dp else 0.dp)) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 56.dp)
                 .clickable { open = !open }
                 .semantics(mergeDescendants = true) {
                     heading()
