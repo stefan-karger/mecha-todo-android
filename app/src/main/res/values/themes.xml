@@ -4,4 +4,11 @@
     <style name="Theme.MechaTodo" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/app_background</item>
     </style>
+
+    <!-- System splash (AndroidX SplashScreen): the approved helmet on the same background as the app window. -->
+    <style name="Theme.MechaTodo.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/app_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.MechaTodo</item>
+    </style>
 </resources>
