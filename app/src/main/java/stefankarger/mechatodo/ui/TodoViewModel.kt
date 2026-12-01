@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -75,11 +76,17 @@ class TodoViewModel(
         private set
 
     private var snapshotJob: Job? = null
+    private val dayChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var holds = 0
     private var heldSnapshot: TaskSnapshot? = null
 
     init {
         open()
+    }
+
+    /** Recomputes the daily indicators, for example on foreground entry, a clock change or midnight. */
+    fun refreshDay() {
+        dayChanges.tryEmit(Unit)
     }
 
     fun retry() {
@@ -157,7 +164,7 @@ class TodoViewModel(
         _state.value = ScreenState.Opening
         snapshotJob = viewModelScope.launch {
             when (repository.open()) {
-                StartupResult.Ready -> repository.snapshots()
+                StartupResult.Ready -> repository.snapshots(dayChanges)
                     .catch { _state.value = ScreenState.LocalDataProblem }
                     .collect { snapshot ->
                         if (holds > 0) heldSnapshot = snapshot else _state.value = ScreenState.Ready(snapshot)

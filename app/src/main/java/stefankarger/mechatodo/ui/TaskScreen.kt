@@ -1,7 +1,14 @@
 package stefankarger.mechatodo.ui
 
 import androidx.annotation.StringRes
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +34,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +51,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +66,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import stefankarger.mechatodo.R
@@ -60,10 +75,16 @@ import stefankarger.mechatodo.data.CompletionResult
 import stefankarger.mechatodo.data.TaskSnapshot
 import stefankarger.mechatodo.data.Todo
 import stefankarger.mechatodo.data.TodoStatus
+import kotlinx.coroutines.delay
+import stefankarger.mechatodo.domain.DailyIndicators
+import stefankarger.mechatodo.domain.LinkState
 import stefankarger.mechatodo.domain.Progression
 import stefankarger.mechatodo.domain.activeCapacity
 import stefankarger.mechatodo.domain.identityForLevel
 import java.text.NumberFormat
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 @Composable
 fun MechaTodoApp(viewModel: TodoViewModel = viewModel(factory = TodoViewModel.Factory)) {
@@ -102,8 +123,10 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
         TaskRow(todo, viewModel.pendingChecks[todo.id], viewModel::setCompleted)
     }
 
+    DayRefreshEffects(viewModel::refreshDay)
     Column(modifier) {
         Hud(snapshot.progression)
+        snapshot.daily?.let { DailyIndicatorRow(it) }
         HorizontalDivider()
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             section(
@@ -176,6 +199,79 @@ internal fun Hud(progression: Progression) {
             Text(stringResource(R.string.hud_xp, current, span), style = MaterialTheme.typography.labelLarge)
         }
         LinearProgressIndicator(progress = { progression.progress }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** LINK and the one-away COMBO hint, side by side; they wrap instead of overlapping. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DailyIndicatorRow(daily: DailyIndicators) {
+    if (daily.link == null && daily.comboTarget == null) return
+    val numbers = NumberFormat.getIntegerInstance()
+    FlowRow(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        when (daily.link) {
+            LinkState.Ready -> IndicatorChip(stringResource(R.string.link_ready))
+            LinkState.Active -> IndicatorChip(stringResource(R.string.link_active))
+            null -> Unit
+        }
+        daily.comboTarget?.let { target ->
+            IndicatorChip(stringResource(R.string.combo_hint, numbers.format(target - 1), numbers.format(target)))
+        }
+    }
+}
+
+@Composable
+private fun IndicatorChip(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
+}
+
+/**
+ * Keeps the daily indicators on the current calendar day: on every start, on time, date and
+ * timezone changes, and at the next local midnight while the screen is shown. No alarm or
+ * background work is needed (IDEA section 4).
+ */
+@Composable
+private fun DayRefreshEffects(onRefresh: () -> Unit) {
+    val context = LocalContext.current
+    val currentRefresh by rememberUpdatedState(onRefresh)
+    var schedule by remember { mutableIntStateOf(0) }
+    LifecycleStartEffect(Unit) {
+        currentRefresh()
+        onStopOrDispose { }
+    }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                currentRefresh()
+                schedule++
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    LaunchedEffect(schedule) {
+        val zone = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        val midnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
+        delay(Duration.between(now, midnight).toMillis() + 1)
+        currentRefresh()
+        schedule++
     }
 }
 

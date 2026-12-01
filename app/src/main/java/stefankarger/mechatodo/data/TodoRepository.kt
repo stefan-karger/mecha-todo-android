@@ -8,9 +8,14 @@ import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
+import stefankarger.mechatodo.domain.DailyIndicators
 import stefankarger.mechatodo.domain.MAX_SUPPORTED_INTEGER
+import stefankarger.mechatodo.domain.dailyIndicators
 import stefankarger.mechatodo.domain.Progression
 import stefankarger.mechatodo.domain.RewardRulesV1
 import stefankarger.mechatodo.domain.calculateAward
@@ -37,6 +42,8 @@ data class TaskSnapshot(
     val standby: List<Todo>,
     val completed: List<Todo>,
     val progression: Progression,
+    /** Today's LINK and COMBO display, or null when the device clock is unsupported. */
+    val daily: DailyIndicators?,
 ) {
     val activeCapacity: Int get() = activeCapacity(progression.level)
 }
@@ -118,10 +125,14 @@ class TodoRepository(
         database = null
     }
 
-    /** Emits a consistent snapshot of the task lists now and after every change to them. */
-    fun snapshots(): Flow<TaskSnapshot> {
+    /**
+     * Emits a consistent snapshot of the task lists now, after every change to them, and whenever
+     * [dayChanges] emits, so the daily indicators follow the current calendar day.
+     */
+    fun snapshots(dayChanges: Flow<Unit> = emptyFlow()): Flow<TaskSnapshot> {
         val db = requireDatabase()
-        return db.invalidationTracker.createFlow("todos", "app_meta", "completion_awards").map {
+        val tableChanges = db.invalidationTracker.createFlow("todos", "app_meta", "completion_awards").map { }
+        return merge(tableChanges, dayChanges).conflate().map {
             db.withTransaction {
                 val dao = db.todoDao()
                 TaskSnapshot(
@@ -129,9 +140,24 @@ class TodoRepository(
                     standby = dao.openTodos(TodoStatus.Standby),
                     completed = dao.completedTodos(),
                     progression = progressionForTotalXp(lifetimeXp(dao)),
+                    daily = readDailyIndicators(dao),
                 )
             }
         }
+    }
+
+    /** Uses the current calendar, not a date captured at startup (IDEA section 4). */
+    private suspend fun readDailyIndicators(dao: TodoDao): DailyIndicators? {
+        val now = clock.millis()
+        val zoneId = zone()
+        if (!isSupportedClock(now, zoneId)) return null
+        val today = Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
+        val key = dayKey(today)
+        return dailyIndicators(
+            todayMaxOrdinal = dao.maxOrdinal(key) ?: 0,
+            todayHasLinkAward = dao.hasLinkAwardOn(key),
+            yesterdayHasAward = dao.hasAwardOn(yesterdayKey(today)),
+        )
     }
 
     /** Adds a task to Active while Active is below capacity, otherwise to Standby (IDEA section 6, Add). */

@@ -55,4 +55,30 @@ class RewardsTest {
         assertEquals("2026-03-29", yesterdayKey(LocalDate.of(2026, 3, 30)))
         assertEquals("2026-10-24", yesterdayKey(LocalDate.of(2026, 10, 25)))
     }
+
+    @Test
+    fun `link is ready before the first award of a day that follows a day with awards`() {
+        assertEquals(DailyIndicators(LinkState.Ready, null), dailyIndicators(0, false, yesterdayHasAward = true))
+        assertEquals(DailyIndicators(null, null), dailyIndicators(0, false, yesterdayHasAward = false))
+    }
+
+    @Test
+    fun `link stays active all day and the combo hint shows alongside it`() {
+        assertEquals(DailyIndicators(LinkState.Active, null), dailyIndicators(1, true, true))
+        assertEquals(DailyIndicators(LinkState.Active, 5), dailyIndicators(4, true, true))
+    }
+
+    @Test
+    fun `the combo hint shows only one short of a milestone and never after 20`() {
+        val hints = (0L..25L).associateWith { dailyIndicators(it, false, false).comboTarget }
+        assertEquals(mapOf(4L to 5L, 9L to 10L, 14L to 15L, 19L to 20L), hints.filterValues { it != null })
+    }
+
+    @Test
+    fun `the combo hint follows the highest ordinal, so a gap cannot promise a bonus`() {
+        // Awards with ordinals 1, 2 and 4 exist: the next ordinal is 5, so COMBO 4/5 is true.
+        assertEquals(5L, dailyIndicators(4, false, false).comboTarget)
+        // Awards with ordinals 1 to 3 and 5 exist: the next ordinal is 6, which earns nothing.
+        assertEquals(null, dailyIndicators(5, false, false).comboTarget)
+    }
 }
