@@ -54,12 +54,12 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [ ] Übersetzung Deutsch (de-DE) für den Store-Eintrag hinzufügen.
 - [ ] Paketname `stefankarger.mechatodo` bestätigen. Er wird mit dem ersten Upload dauerhaft festgelegt.
 - [x] **Signaturstrategie:** eigener App-Signaturschlüssel. Damit sind die GitHub-APK und die Play-Installation gegenseitig aktualisierbar (IDEA Abschnitt 14).
-- [ ] **App-Signaturschlüssel erzeugen (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup und sonst nur in die GitHub-Secrets, niemals ins Repository.
+- [x] **App-Signaturschlüssel erzeugen (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup und sonst nur in die GitHub-Secrets, niemals ins Repository. Erledigt am 2026-12-01: `mecha-todo-release.jks`, Alias `mecha-todo`, SHA-256 des Zertifikats `16387d9fcb47ba29a44ea18838d6ccd6899ea3eef5e58ad2a3c49757bc21f764`.
 - [ ] Beim Einrichten von Play App Signing die Option wählen, einen eigenen Schlüssel zu verwenden, und ihn mit dem Werkzeug hochladen, das die Console anbietet. Nicht den von Google erzeugten Schlüssel nehmen; ein späterer Wechsel ist nur aufwendig möglich.
 
 ## 5. GitHub-Automatisierung
 
-- [ ] **Signatur-Secrets** im GitHub-Repository unter Settings > Secrets and variables > Actions anlegen (ich sage dir die Namen): Keystore als Base64, Keystore-Passwort, Key-Alias, Key-Passwort.
+- [x] **Signatur-Secrets** im GitHub-Repository unter Settings > Secrets and variables > Actions anlegen (ich sage dir die Namen): Keystore als Base64, Keystore-Passwort, Key-Alias, Key-Passwort. Erledigt am 2026-12-01: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Der Alias steht direkt im Workflow; das Secret `ANDROID_KEY_ALIAS` wird nicht mehr gebraucht und kann gelöscht werden.
 - [ ] **Erstes App Bundle manuell hochladen.** Die API kann eine neue App nicht registrieren. Lade das erste vom Workflow gebaute `.aab` in der Console in den internen Test-Track.
 - [ ] **Dienstkonto für die automatische Übertragung:**
   - In der Google Cloud ein Projekt anlegen und die "Google Play Android Developer API" aktivieren.

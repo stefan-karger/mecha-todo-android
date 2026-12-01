@@ -38,6 +38,8 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Device suite across platforms | `connectedDebugAndroidTest` 101/101 on API_26, Pixel_8 (API 36) and API_37 AVDs, 2026-12-01 | Passed |
 | Adaptive layout, insets and focus | Phone portrait and landscape with keyboard, 200% font in German, Tablet_36 and Fold_36 (verification/14-*.png); FocusTest; device suite 103/103 on Pixel_8, Tablet_36 and Fold_36, 2026-12-01 | Passed (TalkBack and Switch Access in ticket 16) |
 | Release build | `assembleRelease` and `bundleRelease` with R8, 2026-12-01; local smoke test of the shrunk APK on Pixel_8: fresh start, add a task, force-stop, restart shows the task (verification/15-release-smoke.png) | Passed |
+| App signing certificate | CN=Stefan Eideloth-Karger, C=DE; SHA-256 `16387d9fcb47ba29a44ea18838d6ccd6899ea3eef5e58ad2a3c49757bc21f764`; APK Signature Scheme v2 (minSdk 26), checked with apksigner on the released mecha-todo-0.1.0.apk; the AAB passes jarsigner -verify, 2026-12-01 | Recorded |
+| Release workflow | Changeset merged in PR #18 opened "Version Packages" PR #19 (0.0.1 → 0.1.0, CHANGELOG.md). Merging it built and signed the AAB and APK in CI and published pre-release v0.1.0 with both files and the changelog notes. The CI-built APK installs and starts on the Pixel_8 AVD (versionCode 1000), 2026-12-01 | Passed |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |
 
 Detailed run notes belong in `.scratch/native-v1-design/verification/` and must not contain task content, credentials or identity documents.
