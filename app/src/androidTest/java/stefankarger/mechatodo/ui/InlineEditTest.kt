@@ -2,9 +2,11 @@ package stefankarger.mechatodo.ui
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
@@ -46,6 +49,12 @@ class InlineEditTest {
 
     private fun AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>.waitForNoText(text: String) =
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty() }
+
+    /** Scrolls the task list to [text] first: on small screens the open keyboard can push a row out of the list. */
+    private fun task(text: String): SemanticsNodeInteraction {
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+        return composeRule.onNodeWithText(text)
+    }
 
     private fun editor(task: String) = composeRule.onNode(hasSetTextAction() and hasText(string(R.string.edit_task, task)))
 
@@ -85,7 +94,7 @@ class InlineEditTest {
     @Test
     fun anUnchangedEditorNeedsNoGuard() {
         composeRule.onNodeWithText("Water plants").performClick()
-        composeRule.onNodeWithText("Send update").performClick()
+        task("Send update").performClick()
 
         editor("Send update").assertExists()
         composeRule.onNodeWithText(string(R.string.unsaved_title)).assertDoesNotExist()
@@ -95,13 +104,13 @@ class InlineEditTest {
     fun aChangedEditorAsksBeforeAnotherEditorOpens() {
         composeRule.onNodeWithText("Water plants").performClick()
         editor("Water plants").performTextReplacement("Changed")
-        composeRule.onNodeWithText("Send update").performClick()
+        task("Send update").performClick()
 
         composeRule.onNodeWithText(string(R.string.unsaved_title)).assertExists()
         composeRule.onNodeWithText(string(R.string.keep_editing)).performClick()
         editor("Water plants").assertExists()
 
-        composeRule.onNodeWithText("Send update").performClick()
+        task("Send update").performClick()
         composeRule.onNodeWithText(string(R.string.discard)).performClick()
         editor("Send update").assertExists()
         composeRule.onNodeWithText("Water plants").assertExists()

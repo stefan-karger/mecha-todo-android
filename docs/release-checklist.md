@@ -32,6 +32,8 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Add a task | `connectedDebugAndroidTest` on Pixel_8 AVD, Android 16 (API 36), 2026-12-01: AddTodoTest, ReadyScreenTest (18 device tests in total) | Passed |
 | Settings, appearance and privacy text | device SettingsUiTest; light, dark and German screenshots (verification/12-*.png) on Pixel_8 AVD, Android 16 (API 36), 2026-12-01; 101 device tests in total | Passed |
 | Rank badges in dark theme | Settings badge in verification/12-settings-dark.png, 2026-12-01 | Passed |
+| Launcher icon and system splash | Cold starts (API_26 by `am start`, API_31 and API_37 by launcher tap) and hot starts in light and dark on API_26 (Android 8.0), API_31 (Android 12) and API_37 (Android 17) AVDs; verify-assets.ps1; verification/13-*.png, 2026-12-01 | Passed (themed icons on the physical device) |
+| Device suite across platforms | `connectedDebugAndroidTest` 101/101 on API_26, Pixel_8 (API 36) and API_37 AVDs, 2026-12-01 | Passed |
 | Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |
 

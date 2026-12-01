@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Mecha Todo</string>
+    <string name="app_name" translatable="false">MECHA//TODO</string>
     <string name="opening_local_data">Opening local data</string>
     <string name="local_data_problem">Local data could not be opened.</string>
     <string name="unsupported_clock">Check the device date and time, then try again.</string>
