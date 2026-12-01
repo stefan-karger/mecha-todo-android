@@ -40,3 +40,23 @@ fun dayKey(date: LocalDate): String = date.format(DateTimeFormatter.ISO_LOCAL_DA
 
 /** The previous calendar day, safe across daylight-saving changes. */
 fun yesterdayKey(date: LocalDate): String = dayKey(date.minusDays(1))
+
+enum class LinkState { Ready, Active }
+
+/** What the HUD shows for today: LINK state and the upcoming COMBO milestone, independently. */
+data class DailyIndicators(val link: LinkState?, val comboTarget: Long?)
+
+/**
+ * LINK READY when yesterday has an award and today has none; LINK ACTIVE when an award today has
+ * LINK. The COMBO hint uses today's highest stored ordinal, so a valid gap never promises a bonus
+ * the next completion would not earn (IDEA section 4, Q16). Both can show together (Q7).
+ */
+fun dailyIndicators(todayMaxOrdinal: Long, todayHasLinkAward: Boolean, yesterdayHasAward: Boolean): DailyIndicators {
+    val link = when {
+        todayHasLinkAward -> LinkState.Active
+        todayMaxOrdinal == 0L && yesterdayHasAward -> LinkState.Ready
+        else -> null
+    }
+    val next = todayMaxOrdinal + 1
+    return DailyIndicators(link, if (RewardRulesV1.COMBO_BONUS.containsKey(next)) next else null)
+}

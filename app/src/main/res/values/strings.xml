@@ -54,4 +54,8 @@
     <string name="identity_with_designation">%1$s, designation %2$s</string>
     <string name="feedback_rank">RANK %1$s</string>
     <string name="feedback_designation">DESIGNATION %1$s</string>
+
+    <string name="link_ready">LINK READY</string>
+    <string name="link_active">LINK ACTIVE</string>
+    <string name="combo_hint">COMBO %1$s/%2$s</string>
 </resources>

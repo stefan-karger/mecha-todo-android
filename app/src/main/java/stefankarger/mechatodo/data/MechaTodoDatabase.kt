@@ -107,6 +107,9 @@ interface TodoDao {
     @Query("SELECT EXISTS(SELECT 1 FROM completion_awards WHERE dayKey = :dayKey)")
     suspend fun hasAwardOn(dayKey: String): Boolean
 
+    @Query("SELECT EXISTS(SELECT 1 FROM completion_awards WHERE dayKey = :dayKey AND linkBonus > 0)")
+    suspend fun hasLinkAwardOn(dayKey: String): Boolean
+
     @Query("SELECT COALESCE(SUM(totalXp), 0) FROM completion_awards")
     suspend fun lifetimeXp(): Long
 
