@@ -1,5 +1,6 @@
 package stefankarger.mechatodo.ui
 
+import android.os.SystemClock
 import androidx.annotation.StringRes
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -55,6 +56,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -108,18 +119,21 @@ import java.time.ZonedDateTime
 @Composable
 fun MechaTodoApp(viewModel: TodoViewModel = viewModel(factory = TodoViewModel.Factory)) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    // The Scaffold owns system bars and display cutouts; each screen adds the keyboard inset once.
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
+    ) { innerPadding ->
         val modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
             .consumeWindowInsets(innerPadding)
-            .imePadding()
         when (val current = state) {
-            ScreenState.Opening -> OpeningScreen(modifier)
+            ScreenState.Opening -> OpeningScreen(modifier.imePadding())
             is ScreenState.Ready -> TaskScreen(current.snapshot, viewModel, modifier)
-            is ScreenState.LocalDataProblem -> LocalDataProblemScreen(current.reason, viewModel, modifier)
+            is ScreenState.LocalDataProblem -> LocalDataProblemScreen(current.reason, viewModel, modifier.imePadding())
             ScreenState.UnsupportedClock ->
-                ProblemScreen(R.string.unsupported_clock, viewModel::retry, modifier)
+                ProblemScreen(R.string.unsupported_clock, viewModel::retry, modifier.imePadding())
         }
     }
 }
@@ -140,34 +154,42 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     var completedOpen by rememberSaveable(viewModel.eraseCount) { mutableStateOf(false) }
     LaunchedEffect(standbyOpen, completedOpen) { viewModel.setHistoryOpen(standbyOpen, completedOpen) }
     val listState = rememberLazyListState()
-    // A restored editor overrides the saved disclosure and scroll position (IDEA section 8, Q28).
-    val reveal = viewModel.reveal
-    LaunchedEffect(reveal, snapshot) {
-        if (reveal == null) return@LaunchedEffect
-        when (reveal.status) {
-            TodoStatus.Active -> activeOpen = true
-            TodoStatus.Standby -> standbyOpen = true
-            TodoStatus.Completed -> completedOpen = true
-        }
-        val index = lazyIndexOf(reveal.todoId, snapshot, activeOpen, standbyOpen, completedOpen)
-        if (index >= 0) {
-            listState.scrollToItem(index)
-            viewModel.consumeReveal()
-        }
+    // When a focused row leaves its section (completed, reopened or deleted), focus moves to that
+    // section's header instead of being lost (IDEA section 10).
+    val headerFocus = remember { TodoStatus.entries.associateWith { FocusRequester() } }
+    var refocus by remember { mutableStateOf<FocusRequester?>(null) }
+    LaunchedEffect(refocus) {
+        val target = refocus ?: return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { target.requestFocus() }
+        refocus = null
     }
     val row: @Composable (Todo) -> Unit = { todo ->
         val editing = viewModel.editing?.takeIf { it.id == todo.id }
-        if (editing != null) {
-            TaskEditor(todo, editing, viewModel.pendingChecks[todo.id], viewModel)
-        } else {
-            TaskRow(
-                todo = todo,
-                pendingCheck = viewModel.pendingChecks[todo.id],
-                deleting = todo.id in viewModel.deleting,
-                onSetCompleted = viewModel::setCompleted,
-                onEdit = viewModel::startEdit,
-                onDelete = viewModel::deleteTask,
-            )
+        val focus = remember { RowFocus() }
+        val status by rememberUpdatedState(todo.status)
+        val editingId by rememberUpdatedState(viewModel.editing?.id)
+        DisposableEffect(todo.id) {
+            onDispose { if (focus.heldUntilRemoval() && editingId != todo.id) refocus = headerFocus.getValue(status) }
+        }
+        Box(
+            Modifier.onFocusChanged {
+                // A completing or deleting row disables its controls, which drops focus before the row leaves.
+                focus.update(it.hasFocus, leaving = todo.id in viewModel.pendingChecks || todo.id in viewModel.deleting)
+            },
+        ) {
+            if (editing != null) {
+                TaskEditor(todo, editing, viewModel.pendingChecks[todo.id], viewModel)
+            } else {
+                TaskRow(
+                    todo = todo,
+                    pendingCheck = viewModel.pendingChecks[todo.id],
+                    deleting = todo.id in viewModel.deleting,
+                    onSetCompleted = viewModel::setCompleted,
+                    onEdit = viewModel::startEdit,
+                    onDelete = viewModel::deleteTask,
+                )
+            }
         }
     }
     BackHandler(enabled = viewModel.editing != null) { viewModel.back() }
@@ -180,50 +202,118 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     DayRefreshEffects(viewModel::refreshDay)
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     if (settingsOpen) SettingsOverlay(snapshot, viewModel) { settingsOpen = false }
-    Column(modifier) {
+    val sections: LazyListScope.() -> Unit = {
+        section(
+            key = "active",
+            title = R.string.section_active,
+            countLabel = "${snapshot.active.size} / ${snapshot.activeCapacity}",
+            todos = snapshot.active,
+            empty = R.string.empty_active,
+            open = activeOpen,
+            onToggle = { activeOpen = !activeOpen },
+            focus = headerFocus.getValue(TodoStatus.Active),
+            row = row,
+        )
+        section(
+            key = "standby",
+            title = R.string.section_standby,
+            countLabel = snapshot.standbyCount.toString(),
+            todos = snapshot.standby,
+            empty = R.string.empty_standby,
+            open = standbyOpen,
+            onToggle = { standbyOpen = !standbyOpen },
+            focus = headerFocus.getValue(TodoStatus.Standby),
+            row = row,
+            more = if (snapshot.hasMoreStandby) R.string.show_more_standby else null,
+            onMore = viewModel::showMoreStandby,
+        )
+        section(
+            key = "completed",
+            title = R.string.section_completed,
+            countLabel = snapshot.completedCount.toString(),
+            todos = snapshot.completed,
+            empty = R.string.empty_completed,
+            open = completedOpen,
+            onToggle = { completedOpen = !completedOpen },
+            focus = headerFocus.getValue(TodoStatus.Completed),
+            row = row,
+            more = if (snapshot.hasMoreCompleted) R.string.show_more_completed else null,
+            onMore = viewModel::showMoreCompleted,
+        )
+    }
+    val top: @Composable () -> Unit = {
         Hud(snapshot.progression, onOpenSettings = { settingsOpen = true })
         snapshot.daily?.let { DailyIndicatorRow(it) }
         HorizontalDivider()
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
-            section(
-                key = "active",
-                title = R.string.section_active,
-                countLabel = "${snapshot.active.size} / ${snapshot.activeCapacity}",
-                todos = snapshot.active,
-                empty = R.string.empty_active,
-                open = activeOpen,
-                onToggle = { activeOpen = !activeOpen },
-                row = row,
-            )
-            section(
-                key = "standby",
-                title = R.string.section_standby,
-                countLabel = snapshot.standbyCount.toString(),
-                todos = snapshot.standby,
-                empty = R.string.empty_standby,
-                open = standbyOpen,
-                onToggle = { standbyOpen = !standbyOpen },
-                row = row,
-                more = if (snapshot.hasMoreStandby) R.string.show_more_standby else null,
-                onMore = viewModel::showMoreStandby,
-            )
-            section(
-                key = "completed",
-                title = R.string.section_completed,
-                countLabel = snapshot.completedCount.toString(),
-                todos = snapshot.completed,
-                empty = R.string.empty_completed,
-                open = completedOpen,
-                onToggle = { completedOpen = !completedOpen },
-                row = row,
-                more = if (snapshot.hasMoreCompleted) R.string.show_more_completed else null,
-                onMore = viewModel::showMoreCompleted,
-            )
+    }
+    // One left-aligned column, centered on wide windows (IDEA section 9). Its height is measured
+    // without the keyboard, so opening the keyboard never switches the layout under the user.
+    BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
+        val singleScroll = maxHeight < SingleScrollBelow * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        // A restored editor overrides the saved disclosure and scroll position (IDEA section 8, Q28).
+        val reveal = viewModel.reveal
+        LaunchedEffect(reveal, snapshot) {
+            if (reveal == null) return@LaunchedEffect
+            when (reveal.status) {
+                TodoStatus.Active -> activeOpen = true
+                TodoStatus.Standby -> standbyOpen = true
+                TodoStatus.Completed -> completedOpen = true
+            }
+            val index = lazyIndexOf(reveal.todoId, snapshot, activeOpen, standbyOpen, completedOpen)
+            if (index >= 0) {
+                listState.scrollToItem(index + if (singleScroll) 1 else 0)
+                viewModel.consumeReveal()
+            }
         }
-        HorizontalDivider()
-        Composer(viewModel)
+        Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize().imePadding()) {
+            if (singleScroll) {
+                // Short windows and large text: HUD and composer scroll with the tasks, so the
+                // task area stays usable and every control stays reachable.
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
+                    item(key = "top") { Column { top() } }
+                    sections()
+                    item(key = "composer") {
+                        Column {
+                            HorizontalDivider()
+                            Composer(viewModel)
+                        }
+                    }
+                }
+            } else {
+                top()
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) { sections() }
+                HorizontalDivider()
+                Composer(viewModel)
+            }
+        }
     }
 }
+
+/**
+ * Whether a row held focus when it left the list. Removing a focused row first reports the focus
+ * loss and then disposes the row, so a loss in the same moment, or while the row was already
+ * leaving, still counts as held.
+ */
+private class RowFocus {
+    private var focused = false
+    private var lostAt = Long.MIN_VALUE / 2
+
+    fun update(hasFocus: Boolean, leaving: Boolean) {
+        if (focused && !hasFocus) {
+            if (leaving) return
+            lostAt = SystemClock.uptimeMillis()
+        }
+        focused = hasFocus
+    }
+
+    fun heldUntilRemoval() = focused || SystemClock.uptimeMillis() - lostAt < 100
+}
+
+/** The content column's maximum width on wide windows (Web V1: 680 CSS px). */
+private val ContentMaxWidth = 680.dp
+
+/** Below this window height (scaled with the font size) the whole screen scrolls as one list. */
+private val SingleScrollBelow = 480.dp
 
 /** Level, progress inside the current level, and that level's XP span (IDEA section 3.4). */
 @Composable
@@ -378,11 +468,12 @@ private fun LazyListScope.section(
     @StringRes empty: Int,
     open: Boolean,
     onToggle: () -> Unit,
+    focus: FocusRequester,
     row: @Composable (Todo) -> Unit,
     @StringRes more: Int? = null,
     onMore: () -> Unit = {},
 ) {
-    item(key = "header-$key") { SectionHeader(title, countLabel, open, onToggle) }
+    item(key = "header-$key") { SectionHeader(title, countLabel, open, onToggle, focus) }
     if (!open) return
     if (more != null) {
         items(todos, key = { it.id }) { todo -> row(todo) }
@@ -407,12 +498,13 @@ private fun LazyListScope.section(
 }
 
 @Composable
-private fun SectionHeader(@StringRes title: Int, countLabel: String, open: Boolean, onToggle: () -> Unit) {
+private fun SectionHeader(@StringRes title: Int, countLabel: String, open: Boolean, onToggle: () -> Unit, focus: FocusRequester) {
     val state = stringResource(if (open) R.string.state_expanded else R.string.state_collapsed)
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
+            .focusRequester(focus)
             .clickable(onClick = onToggle)
             .semantics(mergeDescendants = true) {
                 heading()
@@ -588,6 +680,9 @@ private fun UnsavedEditDialog(onChoice: (InterruptionChoice) -> Unit) {
     )
 }
 
+/** Narrower than this (scaled with the font size), Add moves below the composer field. */
+private val ComposerRowMinWidth = 300.dp
+
 /** The space OutlinedTextField keeps above its border for the floating label. */
 private val OutlinedTextFieldLabelSpace = 8.dp
 
@@ -596,12 +691,11 @@ private fun Composer(viewModel: TodoViewModel) {
     val keyboard = LocalSoftwareKeyboardController.current
     val error = viewModel.composerError
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Add matches the field: same top edge (below the space kept for the floating label) and same height.
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val field: @Composable (Modifier) -> Unit = { fieldModifier ->
             OutlinedTextField(
                 value = viewModel.composer,
                 onValueChange = viewModel::onComposerChange,
-                label = { Text(stringResource(R.string.composer_label)) },
+                label = { Text(stringResource(R.string.composer_label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 readOnly = viewModel.adding,
                 isError = error != null,
                 maxLines = 4,
@@ -610,8 +704,7 @@ private fun Composer(viewModel: TodoViewModel) {
                     imeAction = ImeAction.Done,
                 ),
                 keyboardActions = KeyboardActions(onDone = { viewModel.add { keyboard?.hide() } }),
-                modifier = Modifier
-                    .weight(1f)
+                modifier = fieldModifier
                     .onPreviewKeyEvent { event ->
                         // Hardware Enter adds and keeps focus; Enter that commits composed text is left to the IME.
                         if (event.key != Key.Enter || viewModel.composer.composition != null) {
@@ -624,12 +717,29 @@ private fun Composer(viewModel: TodoViewModel) {
                         true
                     },
             )
+        }
+        val add: @Composable (Modifier) -> Unit = { buttonModifier ->
             Button(
                 shape = RectangleShape,
                 onClick = { viewModel.add { keyboard?.hide() } },
-                modifier = Modifier.padding(top = OutlinedTextFieldLabelSpace).fillMaxHeight().heightIn(min = 48.dp),
+                modifier = buttonModifier.heightIn(min = 48.dp),
             ) {
                 Text(stringResource(R.string.add))
+            }
+        }
+        BoxWithConstraints {
+            if (maxWidth < ComposerRowMinWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+                // Large text on a narrow window: a full-width field with Add below it.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    field(Modifier.fillMaxWidth())
+                    add(Modifier.fillMaxWidth())
+                }
+            } else {
+                // Add matches the field: same top edge (below the space kept for the floating label) and same height.
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    field(Modifier.weight(1f))
+                    add(Modifier.padding(top = OutlinedTextFieldLabelSpace).fillMaxHeight())
+                }
             }
         }
         viewModel.draftWarning?.let { warning ->

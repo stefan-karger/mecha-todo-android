@@ -6,6 +6,7 @@
 
 **Status:** ready-for-agent
 
+- [ ] TalkBack, Switch Access and Tab / Shift-Tab order walkthrough on the physical device, in English and German (carried over from ticket 14).
 - [ ] Every configuration in the IDEA verification matrix is covered with named devices, OS builds, window sizes and commands; missing coverage is listed as a blocker, not as a pass.
 - [ ] File-backed fixtures with 1,000 todos/10,000 awards and 10,000 todos/100,000 awards validate, open, mutate and page without ANR, crash or out-of-memory; timings and memory are recorded.
 - [ ] Real process death before commit, after commit before feedback, during draft persistence and after cancellation never replays an award, deletion, erase or Undo.

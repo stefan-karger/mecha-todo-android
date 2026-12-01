@@ -34,6 +34,7 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Rank badges in dark theme | Settings badge in verification/12-settings-dark.png, 2026-12-01 | Passed |
 | Launcher icon and system splash | Cold starts (API_26 by `am start`, API_31 and API_37 by launcher tap) and hot starts in light and dark on API_26 (Android 8.0), API_31 (Android 12) and API_37 (Android 17) AVDs; verify-assets.ps1; verification/13-*.png, 2026-12-01 | Passed (themed icons on the physical device) |
 | Device suite across platforms | `connectedDebugAndroidTest` 101/101 on API_26, Pixel_8 (API 36) and API_37 AVDs, 2026-12-01 | Passed |
+| Adaptive layout, insets and focus | Phone portrait and landscape with keyboard, 200% font in German, Tablet_36 and Fold_36 (verification/14-*.png); FocusTest; device suite 103/103 on Pixel_8, Tablet_36 and Fold_36, 2026-12-01 | Passed (TalkBack and Switch Access in ticket 16) |
 | Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |
 
