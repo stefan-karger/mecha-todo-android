@@ -1,0 +1,9 @@
+<resources>
+    <!-- German drafts. The owner approves them before release (ticket 18). -->
+    <string name="opening_local_data">Lokale Daten werden geöffnet</string>
+    <string name="section_active">Aktiv</string>
+    <string name="empty_active">Gerade ist nichts aktiv. Füge eine Aufgabe hinzu, wenn du so weit bist.</string>
+    <string name="local_data_problem">Lokale Daten konnten nicht geöffnet werden.</string>
+    <string name="unsupported_clock">Prüfe Datum und Uhrzeit des Geräts und versuche es dann erneut.</string>
+    <string name="retry">Erneut versuchen</string>
+</resources>

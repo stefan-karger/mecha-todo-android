@@ -8,6 +8,7 @@
 
 - [ ] Six phone screenshots per language follow the store brief, captured from the app running in that language with valid seeded data per scenario; the capture conditions are recorded in the manifest.
 - [ ] A 1024 by 500 feature graphic exists for each language; the 512 by 512 icon is the approved one.
+- [ ] The owner approved every German string in `values-de/strings.xml`.
 - [ ] Title, short and full description, screenshot alt texts and 1.0.0 release notes exist in English and German, are approved by the owner and stay within Play's limits.
 - [ ] Drafts for Data safety, content rating, target audience, ads, app access, Health and Financial features come from the audited release.
 - [ ] The English and German privacy policy texts match the app's bundled texts word for word.
