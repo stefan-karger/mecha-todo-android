@@ -1,5 +1,6 @@
 package stefankarger.mechatodo.ui
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -55,9 +56,11 @@ class SettingsUiTest {
         waitForText(string(R.string.progression))
     }
 
-    /** Scrolls the Settings column until [text] is composed and visible. */
-    private fun scrollTo(text: String) =
+    /** Scrolls the Settings column to the first node containing [text] and returns that node. */
+    private fun scrollTo(text: String): SemanticsNodeInteraction {
         composeRule.onNode(hasScrollAction() and hasAnyAncestor(isDialog())).performScrollToNode(hasText(text, substring = true))
+        return composeRule.onAllNodes(hasText(text, substring = true) and hasAnyAncestor(isDialog())).onFirst()
+    }
 
     private fun eraseButtons() =
         composeRule.onAllNodes(hasText(string(R.string.erase_local_data)) and hasClickAction() and hasAnyAncestor(isDialog()))
@@ -77,7 +80,12 @@ class SettingsUiTest {
         composeRule.onNodeWithText(string(R.string.rank_cadet)).assertExists()
         composeRule.onNodeWithText(string(R.string.lifetime_xp)).assertExists()
         composeRule.onNodeWithText(string(R.string.next_rank)).assertExists()
+        // The long sections start closed, so every section heading is reachable without their text.
+        composeRule.onNodeWithText(string(R.string.device_local_data_1)).assertDoesNotExist()
+        composeRule.onNodeWithText("Stefan Eideloth-Karger", substring = true).assertDoesNotExist()
+        scrollTo(string(R.string.device_local_data)).performClick()
         scrollTo(string(R.string.device_local_data_1)).assertExists()
+        scrollTo(string(R.string.privacy_policy)).performClick()
         scrollTo("Stefan Eideloth-Karger").assertExists()
         scrollTo(string(R.string.open_policy_online)).assertExists()
         scrollTo(string(R.string.support_text, "support@stefan-karger.de")).assertExists()
