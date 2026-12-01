@@ -33,6 +33,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
 
 enum class StartupResult { Ready, LocalDataProblem, UnsupportedClock }
@@ -63,6 +64,26 @@ sealed interface EditResult {
     data object UnsupportedClock : EditResult
     data object WriteFailed : EditResult
 }
+
+sealed interface DeleteResult {
+    /**
+     * The task was deleted. [snapshot] is the exact record for Undo; [commitSequence] orders
+     * deletions by commit so only the newest one offers Undo (IDEA section 8).
+     */
+    data class Deleted(
+        val snapshot: Todo,
+        val hadAward: Boolean,
+        val promoted: Int,
+        val session: Long,
+        val commitSequence: Long,
+    ) : DeleteResult
+
+    data object Conflict : DeleteResult
+    data object UnsupportedClock : DeleteResult
+    data object WriteFailed : DeleteResult
+}
+
+enum class RestoreResult { Restored, Conflict, WriteFailed }
 
 sealed interface CompletionResult {
     /**
@@ -98,6 +119,15 @@ class TodoRepository(
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) {
     private var database: MechaTodoDatabase? = null
+    private val commitSequence = AtomicLong()
+
+    /**
+     * Identity of the open dataset. It changes on every open and close, so an Undo snapshot from
+     * before a reopen or reset can never be restored into a different dataset session.
+     */
+    @Volatile
+    var session: Long = 0
+        private set
 
     /** Opens and validates the database. Returns at once when it is already open and trusted. */
     suspend fun open(): StartupResult = withContext(Dispatchers.IO) {
@@ -117,6 +147,7 @@ class TodoRepository(
         try {
             validate(db.openHelper.writableDatabase)
             database = db
+            session++
             StartupResult.Ready
         } catch (e: CancellationException) {
             db.close()
@@ -131,6 +162,7 @@ class TodoRepository(
     fun close() {
         database?.close()
         database = null
+        session++
     }
 
     /**
@@ -317,6 +349,64 @@ class TodoRepository(
         } catch (e: Exception) {
             Log.w(TAG, "Completion failed: ${e::class.java.simpleName}")
             CompletionResult.WriteFailed
+        }
+    }
+
+    /**
+     * Deletes a task at once. Its award and XP stay; only an Active deletion promotes the oldest
+     * Standby tasks into the freed slot (IDEA section 6, Delete).
+     */
+    suspend fun deleteTodo(id: String): DeleteResult {
+        val db = requireDatabase()
+        return try {
+            db.withTransaction {
+                val dao = db.todoDao()
+                val todo = dao.todo(id) ?: return@withTransaction DeleteResult.Conflict
+                val now = clock.millis()
+                if (todo.status == TodoStatus.Active && !isSupportedClock(now, zone())) {
+                    return@withTransaction DeleteResult.UnsupportedClock
+                }
+                val hadAward = dao.award(id) != null
+                dao.delete(todo)
+                val promoted = if (todo.status == TodoStatus.Active) {
+                    promoteOldestStandby(dao, activeCapacity(levelForTotalXp(lifetimeXp(dao))), now)
+                } else {
+                    0
+                }
+                DeleteResult.Deleted(todo, hadAward, promoted, session, commitSequence.incrementAndGet())
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Delete failed: ${e::class.java.simpleName}")
+            DeleteResult.WriteFailed
+        }
+    }
+
+    /**
+     * Puts back the exact deleted record: status, both orders and all timestamps. It never creates
+     * an award and never reverses later promotions. A snapshot from another dataset session, or one
+     * whose ID or order is taken, is a conflict and is never forced back in.
+     */
+    suspend fun restoreTodo(snapshot: Todo, snapshotSession: Long): RestoreResult {
+        val db = requireDatabase()
+        return try {
+            db.withTransaction {
+                val dao = db.todoDao()
+                val conflict = snapshotSession != session ||
+                    dao.todo(snapshot.id) != null ||
+                    dao.creationOrderUsed(snapshot.creationOrder) ||
+                    snapshot.completionOrder?.let { dao.completionOrderUsed(it) } == true ||
+                    (snapshot.status == TodoStatus.Completed && dao.award(snapshot.id) == null)
+                if (conflict) return@withTransaction RestoreResult.Conflict
+                dao.insert(snapshot)
+                RestoreResult.Restored
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Restore failed: ${e::class.java.simpleName}")
+            RestoreResult.WriteFailed
         }
     }
 

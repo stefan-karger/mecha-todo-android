@@ -32,6 +32,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -51,6 +53,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -131,10 +137,21 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
         if (editing != null) {
             TaskEditor(todo, editing, viewModel.pendingChecks[todo.id], viewModel)
         } else {
-            TaskRow(todo, viewModel.pendingChecks[todo.id], viewModel::setCompleted, viewModel::startEdit)
+            TaskRow(
+                todo = todo,
+                pendingCheck = viewModel.pendingChecks[todo.id],
+                deleting = todo.id in viewModel.deleting,
+                onSetCompleted = viewModel::setCompleted,
+                onEdit = viewModel::startEdit,
+                onDelete = viewModel::deleteTask,
+            )
         }
     }
     BackHandler(enabled = viewModel.editing != null) { viewModel.back() }
+    LifecycleStartEffect(Unit) {
+        viewModel.checkUndoExpiry()
+        onStopOrDispose { }
+    }
     viewModel.interruption?.let { UnsavedEditDialog(viewModel::resolveInterruption) }
 
     DayRefreshEffects(viewModel::refreshDay)
@@ -340,8 +357,10 @@ private fun SectionHeader(@StringRes title: Int, countLabel: String, open: Boole
 private fun TaskRow(
     todo: Todo,
     pendingCheck: Boolean?,
+    deleting: Boolean,
     onSetCompleted: (String, Boolean) -> Unit,
     onEdit: (String, String) -> Unit,
+    onDelete: (String) -> Unit,
 ) {
     val completed = todo.status == TodoStatus.Completed
     val checked = pendingCheck ?: completed
@@ -367,14 +386,37 @@ private fun TaskRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
                 .clickable(
-                    enabled = pendingCheck == null,
+                    enabled = pendingCheck == null && !deleting,
                     onClickLabel = stringResource(R.string.edit_task, todo.text),
                     role = Role.Button,
                 ) { onEdit(todo.id, todo.text) }
                 .padding(end = 12.dp, top = 12.dp, bottom = 12.dp),
         )
+        DeleteButton(todo.text, enabled = pendingCheck == null && !deleting) { onDelete(todo.id) }
     }
 }
+
+@Composable
+private fun DeleteButton(task: String, enabled: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled) {
+        Icon(DeleteIcon, contentDescription = stringResource(R.string.delete_task, task))
+    }
+}
+
+/** A plain cross, drawn here instead of adding an icon library for one symbol. */
+private val DeleteIcon: ImageVector = ImageVector.Builder(
+    name = "delete",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(fill = SolidColor(Color.Black)) {
+        moveTo(6.4f, 5f); lineTo(12f, 10.6f); lineTo(17.6f, 5f); lineTo(19f, 6.4f); lineTo(13.4f, 12f)
+        lineTo(19f, 17.6f); lineTo(17.6f, 19f); lineTo(12f, 13.4f); lineTo(6.4f, 19f); lineTo(5f, 17.6f)
+        lineTo(10.6f, 12f); lineTo(5f, 6.4f); close()
+    }
+}.build()
 
 /**
  * The single inline editor. Save, IME Done or hardware Enter outside composition saves; Cancel or
@@ -430,6 +472,7 @@ private fun TaskEditor(todo: Todo, state: EditState, pendingCheck: Boolean?, vie
                 }
             }
         }
+        DeleteButton(todo.text, enabled = pendingCheck == null && !state.saving) { viewModel.deleteTask(todo.id) }
     }
 }
 
@@ -490,6 +533,7 @@ private fun Composer(viewModel: TodoViewModel) {
                 Text(stringResource(R.string.add))
             }
         }
+        viewModel.undoOffer?.let { UndoRow(it.snapshot.text, viewModel::undo) }
         val message = when {
             error != null -> stringResource(error)
             else -> when (val feedback = viewModel.feedback) {
@@ -505,6 +549,26 @@ private fun Composer(viewModel: TodoViewModel) {
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
+    }
+}
+
+/**
+ * The deletion and its Undo, kept apart from ordinary feedback so a newer message can never hide
+ * or relabel the deletion it restores.
+ */
+@Composable
+private fun UndoRow(task: String, onUndo: () -> Unit) {
+    val undoLabel = stringResource(R.string.undo_delete_of, task)
+    Row(
+        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.deleted_label, task), modifier = Modifier.weight(1f))
+        TextButton(
+            onClick = onUndo,
+            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = undoLabel },
+        ) { Text(stringResource(R.string.undo)) }
     }
 }
 

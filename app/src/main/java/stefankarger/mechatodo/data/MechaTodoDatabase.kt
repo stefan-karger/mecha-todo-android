@@ -1,6 +1,7 @@
 package stefankarger.mechatodo.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Index
@@ -90,6 +91,15 @@ interface TodoDao {
 
     @Update
     suspend fun update(todo: Todo)
+
+    @Delete
+    suspend fun delete(todo: Todo)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM todos WHERE creationOrder = :order)")
+    suspend fun creationOrderUsed(order: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM todos WHERE completionOrder = :order)")
+    suspend fun completionOrderUsed(order: Long): Boolean
 
     @Query("SELECT * FROM todos WHERE id = :id")
     suspend fun todo(id: String): Todo?
