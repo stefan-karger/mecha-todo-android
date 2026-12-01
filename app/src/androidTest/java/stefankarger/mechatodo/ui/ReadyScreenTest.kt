@@ -82,8 +82,7 @@ class ReadyScreenTest {
             .performClick()
 
         composeRule.waitForText("TASK COMPLETE · +10 XP · LEVEL 1")
-        composeRule.onNodeWithText("LV 001").assertExists()
-        composeRule.onNodeWithText("0 / 10 XP").assertExists()
+        composeRule.onNode(hasContentDescription("Level 1, Cadet: 0 of 10 XP")).assertExists()
         composeRule.onNodeWithText(string(R.string.empty_active)).assertExists()
     }
 
