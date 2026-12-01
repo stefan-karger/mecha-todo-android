@@ -20,5 +20,6 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Protected open path | `connectedDebugAndroidTest` on Pixel_8 AVD, Android 16 (API 36), 2026-12-01: new install, reopen, empty file, foreign file with Retry, foreign SQLite database, damaged database with Retry, missing metadata, metadata stored as text, unsupported clock, no-backup location | Passed (11 device tests) |
 | Supported clock bounds | `testDebugUnitTest`, 2026-12-01 | Passed |
 | Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
+| GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |
 
 Detailed run notes belong in `.scratch/native-v1-design/verification/` and must not contain task content, credentials or identity documents.
