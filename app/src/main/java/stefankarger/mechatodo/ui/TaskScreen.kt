@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,7 +25,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +49,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -56,6 +62,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -120,8 +127,15 @@ private fun TaskScreen(snapshot: TaskSnapshot, viewModel: TodoViewModel, modifie
     var standbyOpen by rememberSaveable { mutableStateOf(false) }
     var completedOpen by rememberSaveable { mutableStateOf(false) }
     val row: @Composable (Todo) -> Unit = { todo ->
-        TaskRow(todo, viewModel.pendingChecks[todo.id], viewModel::setCompleted)
+        val editing = viewModel.editing?.takeIf { it.id == todo.id }
+        if (editing != null) {
+            TaskEditor(todo, editing, viewModel.pendingChecks[todo.id], viewModel)
+        } else {
+            TaskRow(todo, viewModel.pendingChecks[todo.id], viewModel::setCompleted, viewModel::startEdit)
+        }
     }
+    BackHandler(enabled = viewModel.editing != null) { viewModel.back() }
+    viewModel.interruption?.let { UnsavedEditDialog(viewModel::resolveInterruption) }
 
     DayRefreshEffects(viewModel::refreshDay)
     Column(modifier) {
@@ -323,7 +337,12 @@ private fun SectionHeader(@StringRes title: Int, countLabel: String, open: Boole
 
 /** A task with its completion control. [pendingCheck] is the requested state while a write runs. */
 @Composable
-private fun TaskRow(todo: Todo, pendingCheck: Boolean?, onSetCompleted: (String, Boolean) -> Unit) {
+private fun TaskRow(
+    todo: Todo,
+    pendingCheck: Boolean?,
+    onSetCompleted: (String, Boolean) -> Unit,
+    onEdit: (String, String) -> Unit,
+) {
     val completed = todo.status == TodoStatus.Completed
     val checked = pendingCheck ?: completed
     val action = stringResource(if (completed) R.string.reopen_task else R.string.complete_task, todo.text)
@@ -346,9 +365,93 @@ private fun TaskRow(todo: Todo, pendingCheck: Boolean?, onSetCompleted: (String,
             color = if (completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .weight(1f)
+                .heightIn(min = 48.dp)
+                .clickable(
+                    enabled = pendingCheck == null,
+                    onClickLabel = stringResource(R.string.edit_task, todo.text),
+                    role = Role.Button,
+                ) { onEdit(todo.id, todo.text) }
                 .padding(end = 12.dp, top = 12.dp, bottom = 12.dp),
         )
     }
+}
+
+/**
+ * The single inline editor. Save, IME Done or hardware Enter outside composition saves; Cancel or
+ * Escape discards. Losing focus does neither (IDEA section 9).
+ */
+@Composable
+private fun TaskEditor(todo: Todo, state: EditState, pendingCheck: Boolean?, viewModel: TodoViewModel) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(todo.id) { focus.requestFocus() }
+    val completed = todo.status == TodoStatus.Completed
+    val action = stringResource(if (completed) R.string.reopen_task else R.string.complete_task, todo.text)
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+        Checkbox(
+            checked = pendingCheck ?: completed,
+            onCheckedChange = { viewModel.setCompleted(todo.id, it) },
+            enabled = pendingCheck == null,
+            modifier = Modifier.semantics { contentDescription = action },
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = state.value,
+                onValueChange = viewModel::onEditChange,
+                label = { Text(stringResource(R.string.edit_task, todo.text)) },
+                readOnly = state.saving,
+                isError = state.error != null,
+                supportingText = state.error?.let { error -> { Text(stringResource(error)) } },
+                maxLines = 6,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { viewModel.saveEdit() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focus)
+                    .onPreviewKeyEvent { event ->
+                        when {
+                            event.key == Key.Escape -> {
+                                if (event.type == KeyEventType.KeyDown) viewModel.cancelEdit()
+                                true
+                            }
+                            event.key == Key.Enter && state.value.composition == null -> {
+                                if (event.type == KeyEventType.KeyDown) viewModel.saveEdit()
+                                true
+                            }
+                            else -> false
+                        }
+                    },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { viewModel.saveEdit() }, enabled = !state.saving, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.save))
+                }
+                OutlinedButton(onClick = viewModel::cancelEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        }
+    }
+}
+
+/** Save, Discard or Keep editing, shown before an action would leave a changed editor. */
+@Composable
+private fun UnsavedEditDialog(onChoice: (InterruptionChoice) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onChoice(InterruptionChoice.KeepEditing) },
+        title = { Text(stringResource(R.string.unsaved_title)) },
+        text = { Text(stringResource(R.string.unsaved_text)) },
+        confirmButton = {
+            TextButton(onClick = { onChoice(InterruptionChoice.Save) }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { onChoice(InterruptionChoice.Discard) }) { Text(stringResource(R.string.discard)) }
+                TextButton(onClick = { onChoice(InterruptionChoice.KeepEditing) }) {
+                    Text(stringResource(R.string.keep_editing))
+                }
+            }
+        },
+    )
 }
 
 @Composable

@@ -58,4 +58,12 @@
     <string name="link_ready">LINK BEREIT</string>
     <string name="link_active">LINK AKTIV</string>
     <string name="combo_hint">COMBO %1$s/%2$s</string>
+
+    <string name="edit_task">%1$s bearbeiten</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="discard">Verwerfen</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="unsaved_title">Ungespeicherte Änderungen</string>
+    <string name="unsaved_text">Änderungen an dieser Aufgabe speichern?</string>
 </resources>
