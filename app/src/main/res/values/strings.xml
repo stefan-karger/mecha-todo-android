@@ -22,4 +22,23 @@
     <string name="error_too_long">Task must be 280 characters or fewer.</string>
     <string name="feedback_added">Task added.</string>
     <string name="feedback_added_standby">ADDED TO STANDBY</string>
+
+    <string name="hud_level">LV %1$s</string>
+    <string name="hud_xp">%1$s / %2$s XP</string>
+    <string name="hud_description">Level %1$s: %2$s of %3$s XP</string>
+    <string name="complete_task">Complete %1$s</string>
+    <string name="reopen_task">Reopen %1$s</string>
+    <string name="list_changed">The list changed. Reload to continue.</string>
+    <string name="feedback_complete">TASK COMPLETE</string>
+    <string name="feedback_xp">+%1$s XP</string>
+    <string name="feedback_link">LINK +%1$s</string>
+    <string name="feedback_combo">COMBO +%1$s</string>
+    <string name="feedback_level">LEVEL %1$s</string>
+    <string name="feedback_capacity">CAPACITY %1$s</string>
+    <plurals name="feedback_promoted">
+        <item quantity="one">%1$s STANDBY TASK PROMOTED</item>
+        <item quantity="other">%1$s STANDBY TASKS PROMOTED</item>
+    </plurals>
+    <string name="feedback_already_credited">TASK COMPLETE · ALREADY CREDITED</string>
+    <string name="feedback_reopened">TASK REOPENED · XP RETAINED</string>
 </resources>

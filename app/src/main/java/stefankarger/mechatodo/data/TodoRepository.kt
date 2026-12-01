@@ -11,6 +11,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import stefankarger.mechatodo.domain.MAX_SUPPORTED_INTEGER
+import stefankarger.mechatodo.domain.Progression
+import stefankarger.mechatodo.domain.RewardRulesV1
+import stefankarger.mechatodo.domain.calculateAward
+import stefankarger.mechatodo.domain.dayKey
+import stefankarger.mechatodo.domain.levelForTotalXp
+import stefankarger.mechatodo.domain.progressionForTotalXp
+import stefankarger.mechatodo.domain.yesterdayKey
 import stefankarger.mechatodo.domain.TodoText
 import stefankarger.mechatodo.domain.activeCapacity
 import stefankarger.mechatodo.domain.isSupportedClock
@@ -18,6 +25,7 @@ import stefankarger.mechatodo.domain.isSupportedInteger
 import stefankarger.mechatodo.domain.normalizeTodoText
 import java.io.File
 import java.time.Clock
+import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
@@ -28,8 +36,10 @@ data class TaskSnapshot(
     val active: List<Todo>,
     val standby: List<Todo>,
     val completed: List<Todo>,
-    val activeCapacity: Int,
-)
+    val progression: Progression,
+) {
+    val activeCapacity: Int get() = activeCapacity(progression.level)
+}
 
 sealed interface AddResult {
     data class Added(val status: TodoStatus) : AddResult
@@ -37,6 +47,26 @@ sealed interface AddResult {
     data object UnsupportedClock : AddResult
     data object LimitReached : AddResult
     data object WriteFailed : AddResult
+}
+
+sealed interface CompletionResult {
+    /**
+     * The task is Completed. [award] is the new award of a first completion, or null when the task
+     * was already credited. Progression values come from the committing transaction.
+     */
+    data class Completed(
+        val award: CompletionAward?,
+        val changed: Boolean,
+        val before: Progression,
+        val after: Progression,
+        val promoted: Int,
+    ) : CompletionResult
+
+    data class Reopened(val changed: Boolean) : CompletionResult
+    data object Conflict : CompletionResult
+    data object UnsupportedClock : CompletionResult
+    data object LimitReached : CompletionResult
+    data object WriteFailed : CompletionResult
 }
 
 /**
@@ -91,14 +121,14 @@ class TodoRepository(
     /** Emits a consistent snapshot of the task lists now and after every change to them. */
     fun snapshots(): Flow<TaskSnapshot> {
         val db = requireDatabase()
-        return db.invalidationTracker.createFlow("todos", "app_meta").map {
+        return db.invalidationTracker.createFlow("todos", "app_meta", "completion_awards").map {
             db.withTransaction {
                 val dao = db.todoDao()
                 TaskSnapshot(
                     active = dao.openTodos(TodoStatus.Active),
                     standby = dao.openTodos(TodoStatus.Standby),
                     completed = dao.completedTodos(),
-                    activeCapacity = activeCapacity(level = 0),
+                    progression = progressionForTotalXp(lifetimeXp(dao)),
                 )
             }
         }
@@ -116,7 +146,8 @@ class TodoRepository(
                 if (!isSupportedClock(now, zone())) return@withTransaction AddResult.UnsupportedClock
                 val order = dao.meta().nextCreationOrder
                 if (order >= MAX_SUPPORTED_INTEGER) return@withTransaction AddResult.LimitReached
-                val status = if (dao.count(TodoStatus.Active) < activeCapacity(level = 0)) {
+                val capacity = activeCapacity(levelForTotalXp(lifetimeXp(dao)))
+                val status = if (dao.count(TodoStatus.Active) < capacity) {
                     TodoStatus.Active
                 } else {
                     TodoStatus.Standby
@@ -144,6 +175,101 @@ class TodoRepository(
         }
     }
 
+    /**
+     * Sets the desired completion state (IDEA section 6). A first completion inserts the one
+     * immutable award; completing again or reopening never changes it. Every changed completion
+     * promotes the oldest Standby tasks into free Active slots, using the level after the award.
+     */
+    suspend fun setTodoCompleted(id: String, completed: Boolean): CompletionResult {
+        val db = requireDatabase()
+        return try {
+            db.withTransaction {
+                val dao = db.todoDao()
+                val todo = dao.todo(id) ?: return@withTransaction CompletionResult.Conflict
+                val existingAward = dao.award(id)
+                if (!completed) {
+                    if (todo.status != TodoStatus.Completed) return@withTransaction CompletionResult.Reopened(false)
+                    if (existingAward == null) return@withTransaction CompletionResult.Conflict
+                    val now = clock.millis()
+                    if (!isSupportedClock(now, zone())) return@withTransaction CompletionResult.UnsupportedClock
+                    dao.update(
+                        todo.copy(
+                            status = TodoStatus.Active,
+                            completionOrder = null,
+                            completedAt = null,
+                            updatedAt = clampedUpdate(todo, now),
+                        ),
+                    )
+                    return@withTransaction CompletionResult.Reopened(true)
+                }
+
+                val before = progressionForTotalXp(lifetimeXp(dao))
+                if (todo.status == TodoStatus.Completed) {
+                    if (existingAward == null) return@withTransaction CompletionResult.Conflict
+                    return@withTransaction CompletionResult.Completed(null, false, before, before, 0)
+                }
+
+                // Sample time and zone only now, after waiting for the writer (IDEA section 4).
+                val now = clock.millis()
+                val zoneId = zone()
+                if (!isSupportedClock(now, zoneId)) return@withTransaction CompletionResult.UnsupportedClock
+                val completionOrder = dao.meta().nextCompletionOrder
+                if (completionOrder >= MAX_SUPPORTED_INTEGER) return@withTransaction CompletionResult.LimitReached
+
+                val award = if (existingAward == null) {
+                    val date = Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
+                    val key = dayKey(date)
+                    val values = calculateAward(dao.maxOrdinal(key) ?: 0, dao.hasAwardOn(yesterdayKey(date)))
+                    if (values.dailyOrdinal > MAX_SUPPORTED_INTEGER ||
+                        before.lifetimeXp > MAX_SUPPORTED_INTEGER - values.totalXp
+                    ) {
+                        return@withTransaction CompletionResult.LimitReached
+                    }
+                    CompletionAward(
+                        todoId = id,
+                        awardedAt = now,
+                        dayKey = key,
+                        dailyOrdinal = values.dailyOrdinal,
+                        baseXp = values.baseXp,
+                        linkBonus = values.linkBonus,
+                        comboBonus = values.comboBonus,
+                        totalXp = values.totalXp,
+                        rulesVersion = RewardRulesV1.VERSION,
+                    ).also { dao.insertAward(it) }
+                } else {
+                    null
+                }
+
+                dao.update(
+                    todo.copy(
+                        status = TodoStatus.Completed,
+                        completionOrder = completionOrder,
+                        completedAt = now,
+                        updatedAt = clampedUpdate(todo, now),
+                    ),
+                )
+                dao.setNextCompletionOrder(completionOrder + 1)
+                val after = progressionForTotalXp(before.lifetimeXp + (award?.totalXp ?: 0))
+                val promoted = promoteOldestStandby(dao, activeCapacity(after.level), now)
+                CompletionResult.Completed(award, true, before, after, promoted)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Completion failed: ${e::class.java.simpleName}")
+            CompletionResult.WriteFailed
+        }
+    }
+
+    /** Fills free Active slots from the oldest Standby tasks. Returns how many moved. */
+    private suspend fun promoteOldestStandby(dao: TodoDao, capacity: Int, now: Long): Int {
+        val free = capacity - dao.count(TodoStatus.Active)
+        if (free <= 0) return 0
+        val promoted = dao.oldestStandby(free)
+        promoted.forEach { dao.update(it.copy(status = TodoStatus.Active, updatedAt = clampedUpdate(it, now))) }
+        return promoted.size
+    }
+
     private fun requireDatabase(): MechaTodoDatabase =
         checkNotNull(database) { "Repository is not open" }
 
@@ -154,6 +280,13 @@ class TodoRepository(
 
     private companion object {
         const val TAG = "MechaTodo"
+
+        /** Update times never go backwards; actual event times stay raw (IDEA section 4, Q5). */
+        fun clampedUpdate(todo: Todo, now: Long): Long = maxOf(todo.updatedAt, todo.createdAt, now)
+
+        /** Lifetime XP from SUM(totalXp), refused when it leaves the supported range. */
+        suspend fun lifetimeXp(dao: TodoDao): Long =
+            dao.lifetimeXp().also { check(isSupportedInteger(it)) { "Lifetime XP out of range" } }
         val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
 
         fun hasSqliteHeader(file: File): Boolean {

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "cf4f117cfdbda5a2ce28eb66de506d9a",
+    "identityHash": "fe0873b74826f702382b4f945b0b5e80",
     "entities": [
       {
         "tableName": "app_meta",
@@ -145,11 +145,89 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_todos_status_completionOrder_id` ON `${TABLE_NAME}` (`status`, `completionOrder`, `id`)"
           }
         ]
+      },
+      {
+        "tableName": "completion_awards",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`todoId` TEXT NOT NULL, `awardedAt` INTEGER NOT NULL, `dayKey` TEXT NOT NULL, `dailyOrdinal` INTEGER NOT NULL, `baseXp` INTEGER NOT NULL, `linkBonus` INTEGER NOT NULL, `comboBonus` INTEGER NOT NULL, `totalXp` INTEGER NOT NULL, `rulesVersion` INTEGER NOT NULL, PRIMARY KEY(`todoId`))",
+        "fields": [
+          {
+            "fieldPath": "todoId",
+            "columnName": "todoId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "awardedAt",
+            "columnName": "awardedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dayKey",
+            "columnName": "dayKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dailyOrdinal",
+            "columnName": "dailyOrdinal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baseXp",
+            "columnName": "baseXp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "linkBonus",
+            "columnName": "linkBonus",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "comboBonus",
+            "columnName": "comboBonus",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalXp",
+            "columnName": "totalXp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rulesVersion",
+            "columnName": "rulesVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "todoId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_completion_awards_dayKey_dailyOrdinal",
+            "unique": true,
+            "columnNames": [
+              "dayKey",
+              "dailyOrdinal"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_completion_awards_dayKey_dailyOrdinal` ON `${TABLE_NAME}` (`dayKey`, `dailyOrdinal`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cf4f117cfdbda5a2ce28eb66de506d9a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fe0873b74826f702382b4f945b0b5e80')"
     ]
   }
 }
