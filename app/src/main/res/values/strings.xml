@@ -1,9 +1,25 @@
 <resources>
     <string name="app_name" translatable="false">Mecha Todo</string>
     <string name="opening_local_data">Opening local data</string>
-    <string name="section_active">Active</string>
-    <string name="empty_active">Nothing active right now. Add a task when you\'re ready.</string>
     <string name="local_data_problem">Local data could not be opened.</string>
     <string name="unsupported_clock">Check the device date and time, then try again.</string>
+    <string name="limit_reached">This action would exceed a supported limit and was not saved.</string>
+    <string name="write_failed">Task could not be saved. Retry.</string>
     <string name="retry">Retry</string>
+
+    <string name="section_active">Active</string>
+    <string name="section_standby">Standby</string>
+    <string name="section_completed">Completed</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="empty_active">Nothing active right now. Add a task when you\'re ready.</string>
+    <string name="empty_standby">Nothing on standby right now. Extra tasks will wait here.</string>
+    <string name="empty_completed">Nothing completed yet. Finished tasks will collect here.</string>
+
+    <string name="composer_label">New task</string>
+    <string name="add">Add</string>
+    <string name="error_empty">Enter a task.</string>
+    <string name="error_too_long">Task must be 280 characters or fewer.</string>
+    <string name="feedback_added">Task added.</string>
+    <string name="feedback_added_standby">ADDED TO STANDBY</string>
 </resources>

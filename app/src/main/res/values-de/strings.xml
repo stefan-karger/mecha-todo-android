@@ -1,9 +1,25 @@
 <resources>
     <!-- German drafts. The owner approves them before release (ticket 18). -->
     <string name="opening_local_data">Lokale Daten werden geöffnet</string>
-    <string name="section_active">Aktiv</string>
-    <string name="empty_active">Gerade ist nichts aktiv. Füge eine Aufgabe hinzu, wenn du so weit bist.</string>
     <string name="local_data_problem">Lokale Daten konnten nicht geöffnet werden.</string>
     <string name="unsupported_clock">Prüfe Datum und Uhrzeit des Geräts und versuche es dann erneut.</string>
+    <string name="limit_reached">Diese Aktion würde ein unterstütztes Limit überschreiten und wurde nicht gespeichert.</string>
+    <string name="write_failed">Die Aufgabe konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="retry">Erneut versuchen</string>
+
+    <string name="section_active">Aktiv</string>
+    <string name="section_standby">Standby</string>
+    <string name="section_completed">Erledigt</string>
+    <string name="state_expanded">Ausgeklappt</string>
+    <string name="state_collapsed">Eingeklappt</string>
+    <string name="empty_active">Gerade ist nichts aktiv. Füge eine Aufgabe hinzu, wenn du so weit bist.</string>
+    <string name="empty_standby">Gerade wartet nichts im Standby. Zusätzliche Aufgaben warten hier.</string>
+    <string name="empty_completed">Noch nichts erledigt. Erledigte Aufgaben sammeln sich hier.</string>
+
+    <string name="composer_label">Neue Aufgabe</string>
+    <string name="add">Hinzufügen</string>
+    <string name="error_empty">Gib eine Aufgabe ein.</string>
+    <string name="error_too_long">Eine Aufgabe darf höchstens 280 Zeichen lang sein.</string>
+    <string name="feedback_added">Aufgabe hinzugefügt.</string>
+    <string name="feedback_added_standby">ZUM STANDBY HINZUGEFÜGT</string>
 </resources>
