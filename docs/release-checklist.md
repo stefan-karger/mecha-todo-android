@@ -10,6 +10,8 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Room integration | Room 2.8.5 with KSP 2.3.14 and the framework SQLite open helper. `openHelperFactory` stays available, which the nondeleting open path requires. No bundled SQLite driver. | 01 |
 | Compose BOM | Stays at 2026.02.01. BOM 2026.11.01 pulls Compose test artifacts that require compileSdk 37.1, and the agreed compileSdk is 37. | 01 |
 | Coroutines in tests | `kotlinx-coroutines-test` matches the coroutines version the app resolves (1.9.0); a newer test artifact fails at runtime on the device. | 01 |
+| Version source | package.json (changesets 3.1.0, private package with privatePackages.version) is the only version. Gradle derives versionName and versionCode = major × 1,000,000 + minor × 1,000 + patch. | 15 |
+| Release signing | The release workflow decodes the app signing key from GitHub secrets into the runner temp directory and passes it to Gradle through MECHA_* environment variables. Without them a local release build is signed with the debug key for smoke tests; the workflow fails if a release APK carries the debug certificate. | 15 |
 | Other libraries | core-ktx 1.19.1, activity-compose 1.13.0, lifecycle 2.11.1, core-splashscreen 1.2.0 (used from ticket 13), androidx.test ext junit 1.3.0, espresso 3.7.0. | 01 |
 
 ## Evidence
@@ -35,7 +37,7 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Launcher icon and system splash | Cold starts (API_26 by `am start`, API_31 and API_37 by launcher tap) and hot starts in light and dark on API_26 (Android 8.0), API_31 (Android 12) and API_37 (Android 17) AVDs; verify-assets.ps1; verification/13-*.png, 2026-12-01 | Passed (themed icons on the physical device) |
 | Device suite across platforms | `connectedDebugAndroidTest` 101/101 on API_26, Pixel_8 (API 36) and API_37 AVDs, 2026-12-01 | Passed |
 | Adaptive layout, insets and focus | Phone portrait and landscape with keyboard, 200% font in German, Tablet_36 and Fold_36 (verification/14-*.png); FocusTest; device suite 103/103 on Pixel_8, Tablet_36 and Fold_36, 2026-12-01 | Passed (TalkBack and Switch Access in ticket 16) |
-| Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
+| Release build | `assembleRelease` and `bundleRelease` with R8, 2026-12-01; local smoke test of the shrunk APK on Pixel_8: fresh start, add a task, force-stop, restart shows the task (verification/15-release-smoke.png) | Passed |
 | GitHub check workflow | Debug build, unit tests and lint on push and pull_request; a deliberately failing test failed the run (ticket 02), 2026-12-01 | Passed |
 
 Detailed run notes belong in `.scratch/native-v1-design/verification/` and must not contain task content, credentials or identity documents.

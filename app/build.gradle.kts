@@ -5,6 +5,17 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// package.json is the single version source (IDEA section 14): versionName is its semantic version,
+// versionCode = major × 1,000,000 + minor × 1,000 + patch.
+val appVersion = Regex(""""version"\s*:\s*"(\d+)\.(\d+)\.(\d+)"""")
+    .find(rootProject.file("package.json").readText())
+    ?: error("package.json has no x.y.z version")
+val (versionMajor, versionMinor, versionPatch) = appVersion.destructured.toList().map { it.toInt() }
+
+// Release signing comes only from the environment, which the release workflow fills from GitHub
+// secrets. Without it a local release build is signed with the debug key, for smoke tests only.
+val releaseKeystore = providers.environmentVariable("MECHA_KEYSTORE_FILE").orNull
+
 android {
     namespace = "stefankarger.mechatodo"
     compileSdk {
@@ -15,10 +26,21 @@ android {
         applicationId = "stefankarger.mechatodo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = versionMajor * 1_000_000 + versionMinor * 1_000 + versionPatch
+        versionName = "$versionMajor.$versionMinor.$versionPatch"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable("MECHA_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("MECHA_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("MECHA_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
@@ -26,6 +48,7 @@ android {
             optimization {
                 enable = true
             }
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
     compileOptions {
