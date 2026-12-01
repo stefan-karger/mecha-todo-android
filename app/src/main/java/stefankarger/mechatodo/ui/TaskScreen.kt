@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -585,12 +588,16 @@ private fun UnsavedEditDialog(onChoice: (InterruptionChoice) -> Unit) {
     )
 }
 
+/** The space OutlinedTextField keeps above its border for the floating label. */
+private val OutlinedTextFieldLabelSpace = 8.dp
+
 @Composable
 private fun Composer(viewModel: TodoViewModel) {
     val keyboard = LocalSoftwareKeyboardController.current
     val error = viewModel.composerError
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Add matches the field: same top edge (below the space kept for the floating label) and same height.
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = viewModel.composer,
                 onValueChange = viewModel::onComposerChange,
@@ -617,7 +624,11 @@ private fun Composer(viewModel: TodoViewModel) {
                         true
                     },
             )
-            Button(shape = RectangleShape, onClick = { viewModel.add { keyboard?.hide() } }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Button(
+                shape = RectangleShape,
+                onClick = { viewModel.add { keyboard?.hide() } },
+                modifier = Modifier.padding(top = OutlinedTextFieldLabelSpace).fillMaxHeight().heightIn(min = 48.dp),
+            ) {
                 Text(stringResource(R.string.add))
             }
         }
