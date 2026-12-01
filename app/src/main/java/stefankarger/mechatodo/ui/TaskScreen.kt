@@ -52,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -262,7 +263,7 @@ internal fun Hud(progression: Progression, onOpenSettings: (() -> Unit)? = null)
         )
     }
     if (onOpenSettings != null) {
-        IconButton(onClick = onOpenSettings) {
+        IconButton(shape = RectangleShape, onClick = onOpenSettings) {
             Icon(SettingsIcon, contentDescription = stringResource(R.string.settings))
         }
     }
@@ -383,7 +384,7 @@ private fun LazyListScope.section(
     if (more != null) {
         items(todos, key = { it.id }) { todo -> row(todo) }
         item(key = "more-$key") {
-            TextButton(onClick = onMore, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
+            TextButton(shape = RectangleShape, onClick = onMore, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
                 Text(stringResource(more))
             }
         }
@@ -469,7 +470,7 @@ private fun TaskRow(
 
 @Composable
 private fun DeleteButton(task: String, enabled: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = enabled) {
+    IconButton(shape = RectangleShape, onClick = onClick, enabled = enabled) {
         Icon(CrossIcon, contentDescription = stringResource(R.string.delete_task, task))
     }
 }
@@ -551,10 +552,10 @@ private fun TaskEditor(todo: Todo, state: EditState, pendingCheck: Boolean?, vie
                     },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { viewModel.saveEdit() }, enabled = !state.saving, modifier = Modifier.heightIn(min = 48.dp)) {
+                Button(shape = RectangleShape, onClick = { viewModel.saveEdit() }, enabled = !state.saving, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.save))
                 }
-                OutlinedButton(onClick = viewModel::cancelEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                OutlinedButton(shape = RectangleShape, onClick = viewModel::cancelEdit, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -571,12 +572,12 @@ private fun UnsavedEditDialog(onChoice: (InterruptionChoice) -> Unit) {
         title = { Text(stringResource(R.string.unsaved_title)) },
         text = { Text(stringResource(R.string.unsaved_text)) },
         confirmButton = {
-            TextButton(onClick = { onChoice(InterruptionChoice.Save) }) { Text(stringResource(R.string.save)) }
+            TextButton(shape = RectangleShape, onClick = { onChoice(InterruptionChoice.Save) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { onChoice(InterruptionChoice.Discard) }) { Text(stringResource(R.string.discard)) }
-                TextButton(onClick = { onChoice(InterruptionChoice.KeepEditing) }) {
+                TextButton(shape = RectangleShape, onClick = { onChoice(InterruptionChoice.Discard) }) { Text(stringResource(R.string.discard)) }
+                TextButton(shape = RectangleShape, onClick = { onChoice(InterruptionChoice.KeepEditing) }) {
                     Text(stringResource(R.string.keep_editing))
                 }
             }
@@ -616,7 +617,7 @@ private fun Composer(viewModel: TodoViewModel) {
                         true
                     },
             )
-            Button(onClick = { viewModel.add { keyboard?.hide() } }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Button(shape = RectangleShape, onClick = { viewModel.add { keyboard?.hide() } }, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.add))
             }
         }
@@ -655,7 +656,7 @@ private fun UndoRow(task: String, onUndo: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.deleted_label, task), modifier = Modifier.weight(1f))
-        TextButton(
+        TextButton(shape = RectangleShape, 
             onClick = onUndo,
             modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = undoLabel },
         ) { Text(stringResource(R.string.undo)) }
@@ -717,9 +718,9 @@ private fun LocalDataProblemScreen(reason: ProblemReason, viewModel: TodoViewMod
         (viewModel.feedback as? Feedback.Message)?.takeIf { it.text == R.string.unsupported_clock }?.let {
             Text(stringResource(it.text), color = MaterialTheme.colorScheme.error)
         }
-        Button(onClick = viewModel::retry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
+        Button(shape = RectangleShape, onClick = viewModel::retry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
         if (reason != ProblemReason.NewerVersion) {
-            OutlinedButton(onClick = { confirming = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+            OutlinedButton(shape = RectangleShape, onClick = { confirming = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.erase_local_data))
             }
         }
@@ -744,12 +745,12 @@ fun EraseDialog(erasing: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) 
         title = { Text(stringResource(R.string.erase_title)) },
         text = { Text(stringResource(R.string.erase_body)) },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !erasing) {
+            TextButton(shape = RectangleShape, onClick = onConfirm, enabled = !erasing) {
                 Text(stringResource(if (erasing) R.string.erasing else R.string.erase_local_data), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !erasing) { Text(stringResource(R.string.cancel)) }
+            TextButton(shape = RectangleShape, onClick = onDismiss, enabled = !erasing) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -758,6 +759,6 @@ fun EraseDialog(erasing: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) 
 private fun ProblemScreen(@StringRes message: Int, onRetry: () -> Unit, modifier: Modifier) {
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(message), style = MaterialTheme.typography.titleMedium)
-        Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        Button(shape = RectangleShape, onClick = onRetry) { Text(stringResource(R.string.retry)) }
     }
 }

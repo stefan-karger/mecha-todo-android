@@ -120,7 +120,7 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            IconButton(onClick = onClose) {
+            IconButton(shape = RectangleShape, onClick = onClose) {
                 Icon(CrossIcon, contentDescription = stringResource(R.string.close_settings))
             }
         }
@@ -142,7 +142,7 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
             CollapsibleSection(R.string.privacy_policy) {
                 val privacyUrl = stringResource(R.string.privacy_url)
                 PolicyText(context)
-                OutlinedButton(
+                OutlinedButton(shape = RectangleShape, 
                     onClick = { context.openExternally(Intent(Intent.ACTION_VIEW, privacyUrl.toUri())) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.open_policy_online)) }
@@ -150,7 +150,7 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
             HorizontalDivider()
             CollapsibleSection(R.string.support) {
                 Text(stringResource(R.string.support_text, SUPPORT_EMAIL))
-                OutlinedButton(
+                OutlinedButton(shape = RectangleShape, 
                     onClick = { context.openExternally(Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL".toUri())) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.email_support)) }
@@ -164,7 +164,7 @@ private fun SettingsContent(snapshot: TaskSnapshot, viewModel: TodoViewModel, on
             HorizontalDivider()
             CollapsibleSection(R.string.erase_local_data) {
                 Text(stringResource(R.string.erase_settings_text))
-                Button(
+                Button(shape = RectangleShape, 
                     onClick = { confirmingErase = true },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,

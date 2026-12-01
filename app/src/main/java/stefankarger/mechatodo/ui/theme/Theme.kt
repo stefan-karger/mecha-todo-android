@@ -1,14 +1,17 @@
 package stefankarger.mechatodo.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.dp
 
 private val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
@@ -26,9 +29,13 @@ val palette: MechaPalette
 fun MechaTodoTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val palette = if (darkTheme) DarkPalette else LightPalette
     CompositionLocalProvider(LocalPalette provides palette) {
-        MaterialTheme(colorScheme = palette.toColorScheme(darkTheme), typography = Typography, content = content)
+        MaterialTheme(colorScheme = palette.toColorScheme(darkTheme), typography = Typography, shapes = SquareShapes, content = content)
     }
 }
+
+/** Square corners everywhere, matching the terminal look (Q41). Buttons set their shape themselves. */
+private val Square = RoundedCornerShape(0.dp)
+private val SquareShapes = Shapes(extraSmall = Square, small = Square, medium = Square, large = Square, extraLarge = Square)
 
 private fun MechaPalette.toColorScheme(dark: Boolean): ColorScheme {
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
