@@ -1,0 +1,84 @@
+package stefankarger.mechatodo.ui
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
+import stefankarger.mechatodo.MainActivity
+import stefankarger.mechatodo.R
+import stefankarger.mechatodo.resetAppData
+import stefankarger.mechatodo.seedTasks
+
+/** Focus moves to a stable control when the focused row leaves its section (IDEA section 10). */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+class FocusTest {
+    private val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val rules: TestRule = RuleChain
+        .outerRule { base, _ ->
+            object : Statement() {
+                override fun evaluate() {
+                    resetAppData()
+                    seedTasks(listOf("Water plants", "Send update"))
+                    base.evaluate()
+                }
+            }
+        }
+        .around(composeRule)
+
+    private fun string(id: Int, vararg args: Any) = composeRule.activity.getString(id, *args)
+
+    private fun waitFor(text: String, present: Boolean) = composeRule.waitUntil(10_000) {
+        composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() == present
+    }
+
+    /** Keyboard users are not in touch mode; only then can clickable controls hold focus. */
+    private fun keyboardMode() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        composeRule.waitForIdle()
+    }
+
+    private fun activeHeader() = composeRule.onNode(hasText(string(R.string.section_active)), useUnmergedTree = false)
+
+    @Test
+    fun deletingTheFocusedRowMovesFocusToItsSectionHeader() {
+        waitFor("Water plants", present = true)
+        val delete = composeRule.onNode(hasContentDescription(string(R.string.delete_task, "Water plants")))
+        keyboardMode()
+        delete.performSemanticsAction(SemanticsActions.RequestFocus)
+        delete.performKeyInput { pressKey(Key.Enter) }
+
+        waitFor("Water plants", present = false)
+        composeRule.waitForIdle()
+        activeHeader().assertIsFocused()
+    }
+
+    @Test
+    fun completingTheFocusedRowMovesFocusToItsSectionHeader() {
+        waitFor("Send update", present = true)
+        val complete = composeRule.onNode(hasContentDescription(string(R.string.complete_task, "Send update")))
+        keyboardMode()
+        complete.performSemanticsAction(SemanticsActions.RequestFocus)
+        complete.performKeyInput { pressKey(Key.Enter) }
+
+        waitFor("Send update", present = false)
+        composeRule.waitForIdle()
+        activeHeader().assertIsFocused()
+    }
+}

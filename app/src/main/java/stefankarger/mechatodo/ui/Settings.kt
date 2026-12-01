@@ -7,6 +7,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -287,14 +288,29 @@ private val ChevronIcon: ImageVector = ImageVector.Builder(
     }
 }.build()
 
-/** A label and its value. They wrap instead of being cut at large text sizes. */
+/**
+ * A label and its value side by side. With large text on a narrow window the label goes above the
+ * value, so neither breaks inside a word.
+ */
 @Composable
 private fun Stat(label: Int, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(value, modifier = Modifier.weight(1f))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < StatRowMinWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+            Column {
+                Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(value, modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
+
+/** Narrower than this (scaled with the font size), a Stat stacks its label above its value. */
+private val StatRowMinWidth = 300.dp
 
 /**
  * The bundled privacy policy in the app's language, word for word the same as the public page

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -108,7 +109,13 @@ class SettingsUiTest {
         composeRule.onNodeWithText("Water plants today").assertExists()
 
         openSettings()
-        Espresso.pressBack()
+        // The editor got focus back, so its keyboard may be open: the first Back then closes the keyboard.
+        repeat(2) {
+            if (composeRule.onAllNodes(hasText(string(R.string.progression))).fetchSemanticsNodes().isNotEmpty()) {
+                Espresso.pressBack()
+                composeRule.waitForIdle()
+            }
+        }
         waitForNoText(string(R.string.progression))
         composeRule.onNodeWithText("Water plants today").assertExists()
         composeRule.onNodeWithText(string(R.string.unsaved_title)).assertDoesNotExist()
@@ -130,7 +137,7 @@ class SettingsUiTest {
     }
 
     @Test
-    fun aConfigurationChangeKeepsTypedInputLiveUndoAndOpenSettings() {
+    fun aConfigurationChangeKeepsTypedInputLiveUndoAndOpenSettings() = withLongActionTimeout {
         composer.performTextInput("Half typed")
         composeRule.onNode(hasContentDescription(string(R.string.delete_task, "Water plants"))).performClick()
         waitForText("TASK DELETED")
@@ -144,5 +151,19 @@ class SettingsUiTest {
         composeRule.onNodeWithText("Half typed").assertExists()
         composeRule.onNode(hasContentDescription(string(R.string.undo_delete_of, "Water plants"))).performClick()
         waitForText("Water plants")
+    }
+
+    /**
+     * Raises the system "time to take action" accessibility setting, which the Undo deadline
+     * follows, so a slow emulator cannot let the offer expire mid-test.
+     */
+    private fun withLongActionTimeout(block: () -> Unit) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.executeShellCommand("settings put secure accessibility_interactive_ui_timeout_ms 60000").close()
+        try {
+            block()
+        } finally {
+            automation.executeShellCommand("settings delete secure accessibility_interactive_ui_timeout_ms").close()
+        }
     }
 }
