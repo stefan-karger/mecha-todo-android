@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "fe4cd1b779a0aedf45f12a5e63f9a7cf",
+    "identityHash": "cf4f117cfdbda5a2ce28eb66de506d9a",
     "entities": [
       {
         "tableName": "app_meta",
@@ -45,11 +45,111 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "todos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `text` TEXT NOT NULL, `status` TEXT NOT NULL, `creationOrder` INTEGER NOT NULL, `completionOrder` INTEGER, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `completedAt` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creationOrder",
+            "columnName": "creationOrder",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "completionOrder",
+            "columnName": "completionOrder",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "completedAt",
+            "columnName": "completedAt",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_todos_creationOrder",
+            "unique": true,
+            "columnNames": [
+              "creationOrder"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_todos_creationOrder` ON `${TABLE_NAME}` (`creationOrder`)"
+          },
+          {
+            "name": "index_todos_completionOrder",
+            "unique": true,
+            "columnNames": [
+              "completionOrder"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_todos_completionOrder` ON `${TABLE_NAME}` (`completionOrder`)"
+          },
+          {
+            "name": "index_todos_status_creationOrder_id",
+            "unique": false,
+            "columnNames": [
+              "status",
+              "creationOrder",
+              "id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_todos_status_creationOrder_id` ON `${TABLE_NAME}` (`status`, `creationOrder`, `id`)"
+          },
+          {
+            "name": "index_todos_status_completionOrder_id",
+            "unique": false,
+            "columnNames": [
+              "status",
+              "completionOrder",
+              "id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_todos_status_completionOrder_id` ON `${TABLE_NAME}` (`status`, `completionOrder`, `id`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fe4cd1b779a0aedf45f12a5e63f9a7cf')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cf4f117cfdbda5a2ce28eb66de506d9a')"
     ]
   }
 }
