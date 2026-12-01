@@ -19,3 +19,5 @@ _reference/mecha-todo
 *.jks
 keystore.properties
 *.keystore
+
+node_modules/

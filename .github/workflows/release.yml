@@ -1,0 +1,119 @@
+name: Release
+
+# Changesets on main open or update the "Version Packages" pull request. Merging that pull request
+# releases its version: signed App Bundle and APK, tag vX.Y.Z and a GitHub Release (IDEA section 14).
+# Only pushes to main run this workflow, so forks never receive the signing secrets.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Open or update the Version Packages pull request
+        id: changesets
+        uses: changesets/action@v2.1.2
+        with:
+          version-script: npm run version-packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  release:
+    name: Signed build and GitHub Release
+    needs: version
+    # Only the merged version pull request releases; other pushes without changesets do nothing.
+    if: needs.version.outputs.has-changesets == 'false' && startsWith(github.event.head_commit.message, 'Version Packages')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "Tag v$version already exists; nothing to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Gradle's daemon toolchain asks for Java 25 (gradle/gradle-daemon-jvm.properties).
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - if: steps.version.outputs.release == 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build the signed App Bundle and APK
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          MECHA_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          MECHA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MECHA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MECHA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$MECHA_KEYSTORE_FILE"
+          ./gradlew :app:bundleRelease :app:assembleRelease --console=plain
+          rm -f "$MECHA_KEYSTORE_FILE"
+
+      - name: Verify the signatures
+        if: steps.version.outputs.release == 'true'
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner
+          certs=$("$apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk)
+          echo "$certs" | grep -E "Verified using|certificate DN|certificate SHA-256"
+          # A release must never carry the debug key.
+          if echo "$certs" | grep -q "CN=Android Debug"; then
+            echo "::error::The APK is signed with the debug key."
+            exit 1
+          fi
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tail -n 1
+
+      - name: Create the tag and GitHub Release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The notes are this version's section of CHANGELOG.md.
+          awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > notes.md
+          cp app/build/outputs/apk/release/app-release.apk "mecha-todo-$VERSION.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "mecha-todo-$VERSION.aab"
+          # Versions below 1.0.0 are development builds.
+          prerelease=""
+          if [ "${VERSION%%.*}" = "0" ]; then prerelease="--prerelease"; fi
+          gh release create "v$VERSION" "mecha-todo-$VERSION.apk" "mecha-todo-$VERSION.aab" \
+            --target "$GITHUB_SHA" --title "MECHA//TODO $VERSION" --notes-file notes.md $prerelease
