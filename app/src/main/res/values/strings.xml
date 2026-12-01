@@ -1,3 +1,9 @@
 <resources>
-    <string name="app_name">Mecha Todo</string>
+    <string name="app_name" translatable="false">Mecha Todo</string>
+    <string name="opening_local_data">Opening local data</string>
+    <string name="section_active">Active</string>
+    <string name="empty_active">Nothing active right now. Add a task when you\'re ready.</string>
+    <string name="local_data_problem">Local data could not be opened.</string>
+    <string name="unsupported_clock">Check the device date and time, then try again.</string>
+    <string name="retry">Retry</string>
 </resources>

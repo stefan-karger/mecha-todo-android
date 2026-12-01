@@ -1,0 +1,24 @@
+# MECHA//TODO release checklist
+
+This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is only marked as passed with a named command, device and date. Planned checks are not passes.
+
+## Build decisions
+
+| Decision | Choice and reason | Ticket |
+| --- | --- | --- |
+| Release shrinking | R8 optimization is enabled for release builds. It keeps the Compose download small; Room and Compose ship their own keep rules. Every release-variant check must therefore run on the shrunk build. | 01 |
+| Room integration | Room 2.8.5 with KSP 2.3.14 and the framework SQLite open helper. `openHelperFactory` stays available, which the nondeleting open path requires. No bundled SQLite driver. | 01 |
+| Compose BOM | Stays at 2026.02.01. BOM 2026.11.01 pulls Compose test artifacts that require compileSdk 37.1, and the agreed compileSdk is 37. | 01 |
+| Coroutines in tests | `kotlinx-coroutines-test` matches the coroutines version the app resolves (1.9.0); a newer test artifact fails at runtime on the device. | 01 |
+| Other libraries | core-ktx 1.19.1, activity-compose 1.13.0, lifecycle 2.11.1, core-splashscreen 1.2.0 (used from ticket 13), androidx.test ext junit 1.3.0, espresso 3.7.0. | 01 |
+
+## Evidence
+
+| Area | Evidence | Result |
+| --- | --- | --- |
+| Starting point | Template skeleton at 4c96449: `assembleDebug`, `testDebugUnitTest`, `lintDebug` and `connectedDebugAndroidTest` passed on Pixel_8 AVD, Android 16 (API 36), on 2026-12-01 | Passed |
+| Protected open path | `connectedDebugAndroidTest` on Pixel_8 AVD, Android 16 (API 36), 2026-12-01: new install, reopen, empty file, foreign file with Retry, foreign SQLite database, damaged database with Retry, missing metadata, metadata stored as text, unsupported clock, no-backup location | Passed (11 device tests) |
+| Supported clock bounds | `testDebugUnitTest`, 2026-12-01 | Passed |
+| Release build | `assembleRelease` with R8, 2026-12-01; unsigned until ticket 15 | Builds |
+
+Detailed run notes belong in `.scratch/native-v1-design/verification/` and must not contain task content, credentials or identity documents.
