@@ -1,6 +1,9 @@
 package stefankarger.mechatodo.ui
 
+import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +27,9 @@ import stefankarger.mechatodo.MechaTodoApplication
 import stefankarger.mechatodo.R
 import stefankarger.mechatodo.data.AddResult
 import stefankarger.mechatodo.data.CompletionResult
+import stefankarger.mechatodo.data.DeleteResult
+import stefankarger.mechatodo.data.RestoreResult
+import stefankarger.mechatodo.data.Todo
 import stefankarger.mechatodo.data.EditResult
 import stefankarger.mechatodo.data.StartupResult
 import stefankarger.mechatodo.data.TaskSnapshot
@@ -53,10 +59,17 @@ data class EditState(
 sealed interface Interruption {
     data class OpenEditor(val id: String, val text: String) : Interruption
     data class SetCompleted(val id: String, val completed: Boolean) : Interruption
+    data class Delete(val id: String) : Interruption
     data object Leave : Interruption
 }
 
 enum class InterruptionChoice { Save, Discard, KeepEditing }
+
+/**
+ * The one live Undo offer: the exact deleted record, its dataset session, its commit order and a
+ * deadline on the monotonic elapsedRealtime clock. It lives in memory only (IDEA section 8).
+ */
+data class UndoOffer(val snapshot: Todo, val session: Long, val sequence: Long, val deadline: Long)
 
 /** The latest ordinary status message. A new one replaces the previous one; there is no queue. */
 sealed interface Feedback {
@@ -73,6 +86,8 @@ sealed interface Feedback {
 class TodoViewModel(
     private val repository: TodoRepository,
     private val completionHoldMillis: () -> Long = { 0 },
+    private val undoTimeoutMillis: () -> Long = { UNDO_BASE_MILLIS },
+    private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Opening)
     val state: StateFlow<ScreenState> = _state.asStateFlow()
@@ -103,6 +118,15 @@ class TodoViewModel(
     var interruption by mutableStateOf<Interruption?>(null)
         private set
 
+    var undoOffer by mutableStateOf<UndoOffer?>(null)
+        private set
+
+    /** Rows whose deletion is being written; they stay visible until the commit. */
+    var deleting by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    private var undoExpiry: Job? = null
+
     private var snapshotJob: Job? = null
     private val dayChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var holds = 0
@@ -118,8 +142,80 @@ class TodoViewModel(
     }
 
     fun retry() {
+        clearUndo()
         repository.close()
         open()
+    }
+
+    /**
+     * Deletes a task at once and offers Undo. A changed editor on the same task asks first. Only
+     * the newest successful deletion in commit order offers Undo; a failed deletion keeps the
+     * existing offer.
+     */
+    fun deleteTask(id: String) {
+        if (id in deleting || id in pendingChecks) return
+        val current = editing
+        if (current?.id == id) {
+            if (current.changed) {
+                interruption = Interruption.Delete(id)
+                return
+            }
+            editing = null
+        }
+        deleting = deleting + id
+        viewModelScope.launch {
+            val result = repository.deleteTodo(id)
+            deleting = deleting - id
+            feedback = when (result) {
+                is DeleteResult.Deleted -> {
+                    offerUndo(result)
+                    Feedback.Message(if (result.hadAward) R.string.feedback_deleted_retained else R.string.feedback_deleted)
+                }
+                DeleteResult.Conflict -> Feedback.Message(R.string.list_changed)
+                DeleteResult.UnsupportedClock -> Feedback.Message(R.string.unsupported_clock)
+                DeleteResult.WriteFailed -> Feedback.Message(R.string.write_failed)
+            }
+        }
+    }
+
+    /**
+     * Restores the offered deletion. A tap before the deadline stays eligible while waiting for
+     * the database; the offer is consumed first, so a failed Undo is not offered again.
+     */
+    fun undo() {
+        val offer = undoOffer ?: return
+        clearUndo()
+        if (elapsedRealtime() >= offer.deadline) return
+        viewModelScope.launch {
+            feedback = when (repository.restoreTodo(offer.snapshot, offer.session)) {
+                RestoreResult.Restored -> Feedback.Message(R.string.feedback_restored)
+                RestoreResult.Conflict -> Feedback.Message(R.string.list_changed)
+                RestoreResult.WriteFailed -> Feedback.Message(R.string.write_failed)
+            }
+        }
+    }
+
+    /** Drops an expired offer, for example when the app returns from the background. */
+    fun checkUndoExpiry() {
+        val offer = undoOffer ?: return
+        if (elapsedRealtime() >= offer.deadline) clearUndo()
+    }
+
+    private fun offerUndo(result: DeleteResult.Deleted) {
+        val existing = undoOffer
+        if (existing != null && existing.sequence > result.commitSequence) return
+        val offer = UndoOffer(result.snapshot, result.session, result.commitSequence, elapsedRealtime() + undoTimeoutMillis())
+        undoOffer = offer
+        undoExpiry?.cancel()
+        undoExpiry = viewModelScope.launch {
+            delay(offer.deadline - elapsedRealtime())
+            if (undoOffer == offer) undoOffer = null
+        }
+    }
+
+    private fun clearUndo() {
+        undoExpiry?.cancel()
+        undoOffer = null
     }
 
     fun onComposerChange(value: TextFieldValue) {
@@ -237,6 +333,7 @@ class TodoViewModel(
         when (action) {
             is Interruption.OpenEditor -> startEdit(action.id, action.text)
             is Interruption.SetCompleted -> setCompleted(action.id, action.completed)
+            is Interruption.Delete -> deleteTask(action.id)
             Interruption.Leave -> Unit
         }
     }
@@ -301,18 +398,34 @@ class TodoViewModel(
 
     companion object {
         private const val COMPLETION_HOLD_MILLIS = 240L
+        const val UNDO_BASE_MILLIS = 5_000L
 
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as MechaTodoApplication
-                TodoViewModel(app.repository) {
-                    val scale = Settings.Global.getFloat(
-                        app.contentResolver,
-                        Settings.Global.ANIMATOR_DURATION_SCALE,
-                        1f,
-                    )
-                    if (scale == 0f) 0 else COMPLETION_HOLD_MILLIS
-                }
+                val accessibility = app.getSystemService(AccessibilityManager::class.java)
+                TodoViewModel(
+                    repository = app.repository,
+                    completionHoldMillis = {
+                        val scale = Settings.Global.getFloat(
+                            app.contentResolver,
+                            Settings.Global.ANIMATOR_DURATION_SCALE,
+                            1f,
+                        )
+                        if (scale == 0f) 0 else COMPLETION_HOLD_MILLIS
+                    },
+                    // The 5-second Undo window grows when the user asked for more time to act (Q3).
+                    undoTimeoutMillis = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            accessibility.getRecommendedTimeoutMillis(
+                                UNDO_BASE_MILLIS.toInt(),
+                                AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
+                            ).toLong()
+                        } else {
+                            UNDO_BASE_MILLIS
+                        }
+                    },
+                )
             }
         }
     }

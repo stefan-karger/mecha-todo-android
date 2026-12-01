@@ -66,4 +66,12 @@
     <string name="keep_editing">Keep editing</string>
     <string name="unsaved_title">Unsaved changes</string>
     <string name="unsaved_text">Save your changes to this task?</string>
+
+    <string name="delete_task">Delete %1$s</string>
+    <string name="deleted_label">Deleted: %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="undo_delete_of">Undo delete of %1$s</string>
+    <string name="feedback_deleted">TASK DELETED</string>
+    <string name="feedback_deleted_retained">TASK DELETED · XP RETAINED</string>
+    <string name="feedback_restored">TASK RESTORED</string>
 </resources>

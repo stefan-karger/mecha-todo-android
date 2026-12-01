@@ -129,4 +129,28 @@ class InlineEditTest {
         composeRule.waitForText(string(R.string.error_empty))
         editor("Water plants").assertExists()
     }
+
+    @Test
+    fun deletingShowsALabelledUndoThatRestoresTheTask() {
+        composeRule.onNode(hasContentDescription(string(R.string.delete_task, "Water plants"))).performClick()
+
+        composeRule.waitForText(string(R.string.deleted_label, "Water plants"))
+        composeRule.onNodeWithText("TASK DELETED").assertExists()
+        composeRule.onNode(hasContentDescription(string(R.string.undo_delete_of, "Water plants"))).performClick()
+
+        composeRule.waitForText("TASK RESTORED")
+        composeRule.onNodeWithText("Water plants").assertExists()
+    }
+
+    @Test
+    fun deletingAChangedEditedTaskAsksFirst() {
+        composeRule.onNodeWithText("Water plants").performClick()
+        editor("Water plants").performTextReplacement("Changed")
+        composeRule.onNode(hasContentDescription(string(R.string.delete_task, "Water plants"))).performClick()
+
+        composeRule.onNodeWithText(string(R.string.unsaved_title)).assertExists()
+        composeRule.onNodeWithText(string(R.string.discard)).performClick()
+
+        composeRule.waitForText(string(R.string.deleted_label, "Water plants"))
+    }
 }
