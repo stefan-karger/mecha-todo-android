@@ -80,4 +80,17 @@
 
     <string name="draft_save_failed">Draft not saved. Your latest text may be lost if the app restarts.</string>
     <string name="draft_clear_failed">The saved draft could not be cleared. It may return after restarting.</string>
+
+    <string name="local_data_problem_hint">Retry, or erase MECHA//TODO data on this device and start again.</string>
+    <string name="load_failed">Tasks could not be loaded. Retry.</string>
+    <string name="saved_reload">Task saved. Reload the lists.</string>
+    <string name="newer_version">This data needs a newer version of MECHA//TODO. Update the app, then retry.</string>
+    <string name="erased_reload_failed">Local data erased. Reload to continue.</string>
+    <string name="reset_incomplete">Erasing did not finish. Retry.</string>
+    <string name="erase_rolled_back">Local data could not be erased. Your tasks are unchanged.</string>
+    <string name="erase_local_data">Erase local data</string>
+    <string name="erase_title">Erase local data?</string>
+    <string name="erase_body">This permanently removes every task, completion award and progression value on this device, including the unfinished task draft and any unfinished edit.</string>
+    <string name="erasing">Erasing&#8230;</string>
+    <string name="feedback_erased">LOCAL DATA ERASED</string>
 </resources>

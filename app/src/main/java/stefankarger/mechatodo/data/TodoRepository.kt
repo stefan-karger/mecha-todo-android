@@ -38,7 +38,22 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class StartupResult { Ready, LocalDataProblem, UnsupportedClock }
+enum class StartupResult { Ready, LocalDataProblem, UnsupportedClock, NewerVersion }
+
+/** Outcome of confirmed erasure (IDEA section 7, Confirmed erasure). */
+enum class EraseResult {
+    /** All local data is gone and a fresh dataset is open. */
+    Erased,
+
+    /** The healthy-database transaction rolled back; every task and award is unchanged. */
+    RolledBack,
+
+    /** Deleting or recreating an unreadable file did not finish. */
+    Incomplete,
+
+    /** The device clock is unsupported, so nothing was deleted. */
+    UnsupportedClock,
+}
 
 /**
  * How many history rows each section shows. 0 means the section is collapsed and not queried
@@ -160,6 +175,9 @@ class TodoRepository(
         if (fileExisted && !hasSqliteHeader(databaseFile)) {
             return@withContext problem("not an SQLite file")
         }
+        if (fileExisted && schemaVersion(databaseFile) > MECHA_TODO_SCHEMA_VERSION) {
+            return@withContext StartupResult.NewerVersion
+        }
         val createdAt = clock.millis()
         if (!fileExisted && !isSupportedClock(createdAt, zone())) {
             return@withContext StartupResult.UnsupportedClock
@@ -169,16 +187,67 @@ class TodoRepository(
             .addCallback(insertMetadataOnCreate(createdAt))
             .build()
         try {
-            validate(db.openHelper.writableDatabase)
+            val sqlite = db.openHelper.writableDatabase
+            sqlite.beginTransaction()
+            try {
+                validateAuthoritativeData(sqlite)
+                sqlite.setTransactionSuccessful()
+            } finally {
+                sqlite.endTransaction()
+            }
             database = db
             session++
             StartupResult.Ready
         } catch (e: CancellationException) {
             db.close()
             throw e
+        } catch (e: NewerDataException) {
+            db.close()
+            StartupResult.NewerVersion
         } catch (e: Exception) {
             db.close()
-            problem(e::class.java.simpleName)
+            problem(e.message?.takeIf { e is UntrustedDataException } ?: e::class.java.simpleName)
+        }
+    }
+
+    val isOpen: Boolean get() = database != null
+
+    /**
+     * Confirmed erasure. A trusted database is reset in one transaction; an unreadable one is
+     * closed and exactly its file and SQLite sidecars are deleted before a fresh one is created.
+     * The clock is checked first, so nothing is deleted when fresh metadata could not be written.
+     * Either way a new dataset session starts, which invalidates Undo and queued draft writes.
+     */
+    suspend fun eraseLocalData(): EraseResult = withContext(Dispatchers.IO) {
+        val now = clock.millis()
+        if (!isSupportedClock(now, zone())) return@withContext EraseResult.UnsupportedClock
+        val db = database
+        if (db != null) {
+            try {
+                db.withTransaction {
+                    val dao = db.todoDao()
+                    dao.deleteAllTodos()
+                    dao.deleteAllAwards()
+                    dao.clearComposerDraft()
+                    dao.clearEditDraft()
+                    dao.deleteMeta()
+                    dao.insertMeta(AppMeta(0, now, RewardRulesV1.VERSION, 0, 0))
+                }
+                session++
+                EraseResult.Erased
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Erase rolled back: ${e::class.java.simpleName}")
+                EraseResult.RolledBack
+            }
+        } else {
+            close()
+            val deleted = DATABASE_FILE_SUFFIXES.all { suffix ->
+                val file = File(databaseFile.path + suffix)
+                !file.exists() || file.delete()
+            }
+            if (deleted && open() == StartupResult.Ready) EraseResult.Erased else EraseResult.Incomplete
         }
     }
 
@@ -558,27 +627,15 @@ class TodoRepository(
             }
         }
 
-        /** Checks the file structure and the core metadata row before any typed mapping. */
-        fun validate(db: SupportSQLiteDatabase) {
-            db.query("PRAGMA quick_check").use { cursor ->
-                check(cursor.moveToFirst() && cursor.getString(0) == "ok" && !cursor.moveToNext()) {
-                    "quick_check failed"
-                }
-            }
-            db.query(
-                "SELECT typeof(id), typeof(createdAt), typeof(rulesVersion), typeof(nextCreationOrder), " +
-                    "typeof(nextCompletionOrder), id, createdAt, rulesVersion, nextCreationOrder, " +
-                    "nextCompletionOrder FROM app_meta",
-            ).use { cursor ->
-                check(cursor.count == 1) { "expected one metadata row" }
-                cursor.moveToFirst()
-                for (column in 0..4) check(cursor.getString(column) == "integer") { "metadata type" }
-                check(cursor.getLong(5) == 0L) { "metadata id" }
-                check(isSupportedInteger(cursor.getLong(6))) { "metadata createdAt" }
-                check(cursor.getLong(7) == REWARD_RULES_VERSION.toLong()) { "metadata rules version" }
-                check(isSupportedInteger(cursor.getLong(8))) { "metadata creation counter" }
-                check(isSupportedInteger(cursor.getLong(9))) { "metadata completion counter" }
-            }
+        /** The configured database file plus SQLite's journal and WAL sidecars, nothing else. */
+        val DATABASE_FILE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
+
+        /** SQLite's user_version, stored big-endian at byte 60 of the header. Room keeps the schema version there. */
+        fun schemaVersion(file: File): Int {
+            val header = ByteArray(64)
+            file.inputStream().use { input -> if (input.read(header) != header.size) return 0 }
+            return ((header[60].toInt() and 0xFF) shl 24) or ((header[61].toInt() and 0xFF) shl 16) or
+                ((header[62].toInt() and 0xFF) shl 8) or (header[63].toInt() and 0xFF)
         }
     }
 }

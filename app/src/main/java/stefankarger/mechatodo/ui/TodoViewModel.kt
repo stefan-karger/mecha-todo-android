@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
@@ -36,6 +37,7 @@ import stefankarger.mechatodo.data.DeleteResult
 import stefankarger.mechatodo.data.RestoreResult
 import stefankarger.mechatodo.data.Todo
 import stefankarger.mechatodo.data.EditResult
+import stefankarger.mechatodo.data.EraseResult
 import stefankarger.mechatodo.data.HistoryLimits
 import stefankarger.mechatodo.data.StartupResult
 import stefankarger.mechatodo.data.TaskSnapshot
@@ -46,8 +48,29 @@ import stefankarger.mechatodo.domain.TodoText
 sealed interface ScreenState {
     data object Opening : ScreenState
     data class Ready(val snapshot: TaskSnapshot) : ScreenState
-    data object LocalDataProblem : ScreenState
+    data class LocalDataProblem(val reason: ProblemReason) : ScreenState
     data object UnsupportedClock : ScreenState
+}
+
+/** Why the blocking LocalDataProblem screen shows (IDEA section 7 and R3). */
+enum class ProblemReason {
+    /** The stored data could not be opened or trusted. */
+    OpenFailed,
+
+    /** A read failed after opening. */
+    LoadFailed,
+
+    /** A read failed right after a change was saved: the change is kept. */
+    LoadFailedAfterSave,
+
+    /** The data needs a newer app version. */
+    NewerVersion,
+
+    /** Erasure committed, but reading the fresh dataset failed. */
+    ErasedReloadFailed,
+
+    /** Deleting or recreating an unreadable database did not finish. */
+    ResetIncomplete,
 }
 
 /** The one open inline editor. [original] is the saved text when editing started. */
@@ -168,6 +191,19 @@ class TodoViewModel(
     private val historyLimits = MutableStateFlow(HistoryLimits(0, 0))
 
     private var snapshotJob: Job? = null
+    private var draftWriters: Job? = null
+
+    /** True between a committed change and the next snapshot, so a failed read can say it was saved. */
+    private var committedSinceSnapshot = false
+    private var readRetried = false
+    private var erasedPendingReload = false
+
+    var erasing by mutableStateOf(false)
+        private set
+
+    /** Increases after every committed erasure, so the screen can reset its disclosures. */
+    var eraseCount by mutableIntStateOf(0)
+        private set
     private val dayChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var holds = 0
     private var heldSnapshot: TaskSnapshot? = null
@@ -207,10 +243,68 @@ class TodoViewModel(
         dayChanges.tryEmit(Unit)
     }
 
+    /**
+     * After a failed read, Retry first reads again on the open connection; if that fails too, or
+     * the data could not be opened at all, it follows the full startup path, which drops Undo.
+     */
     fun retry() {
+        val current = _state.value
+        val readFailure = current is ScreenState.LocalDataProblem &&
+            (current.reason == ProblemReason.LoadFailed || current.reason == ProblemReason.LoadFailedAfterSave)
+        if (readFailure && repository.isOpen && !readRetried) {
+            readRetried = true
+            collectSnapshots()
+            return
+        }
+        readRetried = false
         clearUndo()
         repository.close()
         open()
+    }
+
+    /**
+     * Confirmed erasure of every task, award, progression value and both drafts. Draft writes wait
+     * while it runs. On success every editor, draft, Undo offer and queued write of the old dataset
+     * is dropped; a rollback keeps tasks and typed text (IDEA section 7).
+     */
+    fun eraseLocalData() {
+        if (erasing) return
+        erasing = true
+        viewModelScope.launch {
+            val result = draftLock.withLock { repository.eraseLocalData() }
+            erasing = false
+            when (result) {
+                EraseResult.Erased -> {
+                    resetAfterErase()
+                    feedback = Feedback.Message(R.string.feedback_erased)
+                    erasedPendingReload = true
+                    open()
+                }
+                EraseResult.RolledBack -> feedback = Feedback.Message(R.string.erase_rolled_back)
+                EraseResult.Incomplete -> _state.value = ScreenState.LocalDataProblem(ProblemReason.ResetIncomplete)
+                EraseResult.UnsupportedClock -> feedback = Feedback.Message(R.string.unsupported_clock)
+            }
+        }
+    }
+
+    private fun resetAfterErase() {
+        snapshotJob?.cancel()
+        clearUndo()
+        composer = TextFieldValue("")
+        composerError = null
+        composerGeneration++
+        editing = null
+        editGeneration++
+        interruption = null
+        reveal = null
+        pendingChecks = emptyMap()
+        composerDraftFailed = false
+        editDraftFailed = false
+        draftClearFailed = false
+        updateDraftWarning()
+        standbyVisible = HistoryLimits.PAGE
+        completedVisible = HistoryLimits.PAGE
+        eraseCount++
     }
 
     /**
@@ -234,6 +328,7 @@ class TodoViewModel(
             deleting = deleting - id
             feedback = when (result) {
                 is DeleteResult.Deleted -> {
+                    committedSinceSnapshot = true
                     offerUndo(result)
                     Feedback.Message(if (result.hadAward) R.string.feedback_deleted_retained else R.string.feedback_deleted)
                 }
@@ -254,7 +349,10 @@ class TodoViewModel(
         if (elapsedRealtime() >= offer.deadline) return
         viewModelScope.launch {
             feedback = when (repository.restoreTodo(offer.snapshot, offer.session)) {
-                RestoreResult.Restored -> Feedback.Message(R.string.feedback_restored)
+                RestoreResult.Restored -> {
+                    committedSinceSnapshot = true
+                    Feedback.Message(R.string.feedback_restored)
+                }
                 RestoreResult.Conflict -> Feedback.Message(R.string.list_changed)
                 RestoreResult.WriteFailed -> Feedback.Message(R.string.write_failed)
             }
@@ -402,6 +500,7 @@ class TodoViewModel(
             adding = false
             when (result) {
                 is AddResult.Added -> {
+                    committedSinceSnapshot = true
                     composer = TextFieldValue("")
                     feedback = Feedback.Message(
                         if (result.status == TodoStatus.Standby) R.string.feedback_added_standby else R.string.feedback_added,
@@ -476,6 +575,7 @@ class TodoViewModel(
             val latest = editing
             when (result) {
                 EditResult.Saved -> {
+                    committedSinceSnapshot = true
                     if (latest?.id == current.id) editing = null
                     then()
                 }
@@ -541,7 +641,10 @@ class TodoViewModel(
             val result = repository.setTodoCompleted(id, completed)
             val changed = (result is CompletionResult.Completed && result.changed) ||
                 (result is CompletionResult.Reopened && result.changed)
-            if (changed) delay(completionHoldMillis())
+            if (changed) {
+                committedSinceSnapshot = true
+                delay(completionHoldMillis())
+            }
             pendingChecks = pendingChecks - id
             releaseHold()
             feedback = when (result) {
@@ -571,17 +674,42 @@ class TodoViewModel(
                 StartupResult.Ready -> {
                     restoreDrafts()
                     updateHistoryLimits()
-                    startDraftWriters()
-                    repository.snapshots(dayChanges, historyLimits)
-                    .catch { _state.value = ScreenState.LocalDataProblem }
-                    .collect { snapshot ->
-                        if (holds > 0) heldSnapshot = snapshot else _state.value = ScreenState.Ready(snapshot)
-                    }
+                    draftWriters?.cancel()
+                    draftWriters = startDraftWriters()
+                    collectSnapshotsInCurrentJob()
                 }
-                StartupResult.LocalDataProblem -> _state.value = ScreenState.LocalDataProblem
+                StartupResult.LocalDataProblem -> _state.value = ScreenState.LocalDataProblem(
+                    if (erasedPendingReload) ProblemReason.ErasedReloadFailed else ProblemReason.OpenFailed,
+                )
+                StartupResult.NewerVersion -> _state.value = ScreenState.LocalDataProblem(ProblemReason.NewerVersion)
                 StartupResult.UnsupportedClock -> _state.value = ScreenState.UnsupportedClock
             }
         }
+    }
+
+    private fun collectSnapshots() {
+        snapshotJob?.cancel()
+        snapshotJob = viewModelScope.launch { collectSnapshotsInCurrentJob() }
+    }
+
+    /** One committed screen value per change; a failed read replaces the stale list with the problem screen (R3). */
+    private suspend fun collectSnapshotsInCurrentJob() {
+        repository.snapshots(dayChanges, historyLimits)
+            .catch {
+                _state.value = ScreenState.LocalDataProblem(
+                    when {
+                        erasedPendingReload -> ProblemReason.ErasedReloadFailed
+                        committedSinceSnapshot -> ProblemReason.LoadFailedAfterSave
+                        else -> ProblemReason.LoadFailed
+                    },
+                )
+            }
+            .collect { snapshot ->
+                committedSinceSnapshot = false
+                erasedPendingReload = false
+                readRetried = false
+                if (holds > 0) heldSnapshot = snapshot else _state.value = ScreenState.Ready(snapshot)
+            }
     }
 
     companion object {

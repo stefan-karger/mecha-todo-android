@@ -80,4 +80,17 @@
 
     <string name="draft_save_failed">Entwurf nicht gespeichert. Dein neuester Text kann bei einem Neustart verloren gehen.</string>
     <string name="draft_clear_failed">Der gespeicherte Entwurf konnte nicht gelöscht werden. Er kann nach einem Neustart wieder erscheinen.</string>
+
+    <string name="local_data_problem_hint">Versuche es erneut oder lösche die MECHA//TODO-Daten auf diesem Gerät und beginne neu.</string>
+    <string name="load_failed">Die Aufgaben konnten nicht geladen werden. Versuche es erneut.</string>
+    <string name="saved_reload">Aufgabe gespeichert. Lade die Listen neu.</string>
+    <string name="newer_version">Diese Daten brauchen eine neuere Version von MECHA//TODO. Aktualisiere die App und versuche es dann erneut.</string>
+    <string name="erased_reload_failed">Lokale Daten gelöscht. Lade neu, um fortzufahren.</string>
+    <string name="reset_incomplete">Das Löschen wurde nicht abgeschlossen. Versuche es erneut.</string>
+    <string name="erase_rolled_back">Die lokalen Daten konnten nicht gelöscht werden. Deine Aufgaben sind unverändert.</string>
+    <string name="erase_local_data">Lokale Daten löschen</string>
+    <string name="erase_title">Lokale Daten löschen?</string>
+    <string name="erase_body">Damit werden alle Aufgaben, Belohnungen und Fortschrittswerte auf diesem Gerät dauerhaft gelöscht, einschließlich des unfertigen Aufgabenentwurfs und einer unfertigen Bearbeitung.</string>
+    <string name="erasing">Wird gelöscht&#8230;</string>
+    <string name="feedback_erased">LOKALE DATEN GELÖSCHT</string>
 </resources>
