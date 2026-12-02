@@ -1,5 +1,11 @@
 # mecha-todo-android
 
+## 0.1.1
+
+### Patch Changes
+
+- 0358012: Faster startup with a long history, Tab moves between controls instead of typing a tab character, and no emoji font download at runtime.
+
 ## 0.1.0
 
 ### Minor Changes
