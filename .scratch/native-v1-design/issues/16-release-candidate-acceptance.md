@@ -47,5 +47,7 @@
 - API 30 phone: no emulator image installed.
 - 16 KB page-size install and run: needs the 16 KB system image. The Pixel 10 Pro runs 4 KB pages.
 - Caption bars and split-screen resizing on a desktop-windowing tablet.
-- Install-over upgrade from v0.1.0 to the next release candidate.
 - Physical Pixel 10 Pro (Android 17, CP4A.261105.040.A1): TalkBack, Switch Access, real IME composition, launcher masks and themed icon, and a release smoke test.
+
+2026-12-02: Release candidate v0.1.1 was built by the release workflow (pre-release, same app signing certificate). Install-over upgrade on Pixel_8 AVD: v0.1.0 with two tasks, one completed and an unsent composer draft, then `adb install -r` of v0.1.1. Level 1, both tasks, the Completed count and the draft are intact (versionCode 1001).
+
