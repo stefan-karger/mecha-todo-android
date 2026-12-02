@@ -4,7 +4,7 @@
 
 **Blocked by:** 06 (LINK and COMBO indicators in the HUD), 13 (Launcher icon and system splash), 14 (Adaptive layout, insets, IME and accessibility), 15 (Release workflow with changesets and GitHub Releases)
 
-**Status:** in-progress (emulator part done; waiting for API 30 and 16 KB images and the physical-device session)
+**Status:** in-progress (all emulator configurations done; waiting for the physical-device session)
 
 - [ ] TalkBack, Switch Access and Tab / Shift-Tab order walkthrough on the physical device, in English and German (carried over from ticket 14).
 - [ ] Every configuration in the IDEA verification matrix is covered with named devices, OS builds, window sizes and commands; missing coverage is listed as a blocker, not as a pass.
@@ -44,10 +44,23 @@
 - **Device suite:** 106/106 on Pixel_8.
 
 **Open:**
-- API 30 phone: no emulator image installed.
-- 16 KB page-size install and run: needs the 16 KB system image. The Pixel 10 Pro runs 4 KB pages.
-- Caption bars and split-screen resizing on a desktop-windowing tablet.
 - Physical Pixel 10 Pro (Android 17, CP4A.261105.040.A1): TalkBack, Switch Access, real IME composition, launcher masks and themed icon, and a release smoke test.
 
 2026-12-02: Release candidate v0.1.1 was built by the release workflow (pre-release, same app signing certificate). Install-over upgrade on Pixel_8 AVD: v0.1.0 with two tasks, one completed and an unsent composer draft, then `adb install -r` of v0.1.1. Level 1, both tasks, the Completed count and the draft are intact (versionCode 1001).
+
+2026-12-02, remaining emulator configurations:
+- **API_30 AVD (Pixel 5, Android 11, three-button navigation):**
+  - Device suite 107/107.
+  - `bmgr backupnow` reports "Backup is not allowed" through the `fullBackupContent` rules path.
+  - Process death: 25/25 (`verification/16-process-death-api30.log`; the script now adds tasks through the Add button).
+  - Light and dark with three-button navigation (`verification/16-api30-*.png`).
+  - Observation for the physical-device session: on this image, adb-typed text stays in Gboard's composing state. A hardware Enter then commits the word and inserts a line break instead of adding. That matches IDEA's rule not to intercept an Enter that commits composition; check it with a real keyboard on the device.
+- **Pixel_16K AVD (Android 17, PAGE_SIZE 16384):** CI-built v0.1.1 installs and starts without a crash; device suite 107/107.
+- **Tablet_36 AVD, freeform and desktop windowing:**
+  - With the desktop-mode flag, the system draws a caption bar (captionBar inset 84 px) and the content starts below it (`verification/16-desktop-caption.png`).
+  - Resizing the window to 350 dp wide, 250 dp tall and back keeps the composer text. The short window switches to the single-scroll layout.
+  - A mouse click on Add adds the task.
+- **Test hardening:**
+  - FocusTest now leaves touch mode with a real key press and retries focus until it holds; it failed once on API 30 in the full suite.
+  - HistoryUiTest waits for "Show 20 more" after the list reloads.
 

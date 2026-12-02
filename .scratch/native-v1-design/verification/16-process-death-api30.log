@@ -1,0 +1,31 @@
+== delay 0 ms
+  ok   complete+kill: content-desc="Level 1, Cadet: 0 of 10 XP"
+  ok   delete+kill: present=0, undo offers=0
+  ok   undo+kill: copies=1
+  ok   erase+kill: content-desc="Level 0, Cadet: 0 of 10 XP", task rows=0
+  ok   draft+kill: 'Draft Epsilon'
+== delay 100 ms
+  ok   complete+kill: content-desc="Level 1, Cadet: 0 of 10 XP"
+  ok   delete+kill: present=0, undo offers=0
+  ok   undo+kill: copies=1
+  ok   erase+kill: content-desc="Level 0, Cadet: 0 of 10 XP", task rows=0
+  ok   draft+kill: 'Draft Epsilon'
+== delay 250 ms
+  ok   complete+kill: content-desc="Level 1, Cadet: 0 of 10 XP"
+  ok   delete+kill: present=0, undo offers=0
+  ok   undo+kill: copies=1
+  ok   erase+kill: content-desc="Level 0, Cadet: 0 of 10 XP", task rows=0
+  ok   draft+kill: 'Draft Epsilon'
+== delay 500 ms
+  ok   complete+kill: content-desc="Level 1, Cadet: 0 of 10 XP"
+  ok   delete+kill: present=0, undo offers=0
+  ok   undo+kill: copies=1
+  ok   erase+kill: content-desc="Level 0, Cadet: 0 of 10 XP", task rows=0
+  ok   draft+kill: 'Draft Epsilon'
+== delay 1000 ms
+  ok   complete+kill: content-desc="Level 1, Cadet: 0 of 10 XP"
+  ok   delete+kill: present=0, undo offers=0
+  ok   undo+kill: copies=1
+  ok   erase+kill: content-desc="Level 0, Cadet: 0 of 10 XP", task rows=0
+  ok   draft+kill: 'Draft Epsilon'
+RESULT PASS

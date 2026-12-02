@@ -42,10 +42,12 @@ This file maps the acceptance areas of [IDEA.md](IDEA.md) to evidence. A row is 
 | Backup, reinstall, transfer | bmgr backupnow: "Backup is not allowed"; reinstall shows no tasks, awards or drafts; extraction rules exclude every domain, 2026-12-02 | Passed |
 | Offline | Airplane mode cold start, add, complete, delete and Undo on Pixel_8 AVD, 2026-12-02 | Passed |
 | Release manifest and dependency audit | v0.1.0 APK: no runtime permissions, AndroidX-only components and dependencies, no task text in 116,679 logcat lines; EmojiCompat font download removed, 2026-12-02 | Passed |
-| 16 KB page size | libandroidx.graphics.path.so PT_LOAD alignment 16 KB on all ABIs; zipalign -P 16 passes; install and run on a 16 KB system image still open | Partial |
+| 16 KB page size | libandroidx.graphics.path.so PT_LOAD alignment 16 KB on all ABIs; zipalign -P 16 passes; Pixel_16K AVD (Android 17, PAGE_SIZE 16384): v0.1.1 installs and runs, device suite 107/107, 2026-12-02 | Passed |
 | Keyboard focus order | Tab and Shift-Tab walk on Pixel_8 AVD; Tab in text fields moves focus (FocusTest), 2026-12-02 | Passed |
 | Foldable continuity | Fold_36 AVD fold and unfold with composer text, open editor and live Undo, 2026-12-02 | Passed |
 | Upgrade install | CI-built v0.1.0 to v0.1.1 with adb install -r on Pixel_8 AVD: tasks, award, level and composer draft kept, 2026-12-02 | Passed |
+| API 30 phone | API_30 AVD (Android 11, three-button navigation): device suite 107/107, fullBackupContent refuses backup, process death 25/25, light and dark, 2026-12-02 | Passed |
+| Desktop windowing and resizing | Tablet_36 AVD with desktop mode: caption bar inset respected, resize to 350 dp × 250 dp and back keeps input, mouse click adds, 2026-12-02 | Passed |
 | Release build | `assembleRelease` and `bundleRelease` with R8, 2026-12-01; local smoke test of the shrunk APK on Pixel_8: fresh start, add a task, force-stop, restart shows the task (verification/15-release-smoke.png) | Passed |
 | App signing certificate | CN=Stefan Eideloth-Karger, C=DE; SHA-256 `16387d9fcb47ba29a44ea18838d6ccd6899ea3eef5e58ad2a3c49757bc21f764`; APK Signature Scheme v2 (minSdk 26), checked with apksigner on the released mecha-todo-0.1.0.apk; the AAB passes jarsigner -verify, 2026-12-01 | Recorded |
 | Release workflow | Changeset merged in PR #18 opened "Version Packages" PR #19 (0.0.1 → 0.1.0, CHANGELOG.md). Merging it built and signed the AAB and APK in CI and published pre-release v0.1.0 with both files and the changelog notes. The CI-built APK installs and starts on the Pixel_8 AVD (versionCode 1000), 2026-12-01 | Passed |

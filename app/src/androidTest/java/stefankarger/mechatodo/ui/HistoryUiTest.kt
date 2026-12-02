@@ -3,6 +3,7 @@ package stefankarger.mechatodo.ui
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -46,7 +47,11 @@ class HistoryUiTest {
         composeRule.onNodeWithText("21").assertExists()
         composeRule.onNodeWithText(string(R.string.section_standby)).performClick()
 
-        list.performScrollToNode(hasText(string(R.string.show_more_standby)))
+        // Opening Standby reloads the list, so the button can be briefly absent after the scroll.
+        composeRule.waitUntil(10_000) {
+            list.performScrollToNode(hasText(string(R.string.show_more_standby)))
+            composeRule.onAllNodesWithText(string(R.string.show_more_standby)).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Task 29").assertDoesNotExist()
         composeRule.onNodeWithText(string(R.string.show_more_standby)).performClick()
 

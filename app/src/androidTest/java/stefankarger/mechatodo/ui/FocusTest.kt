@@ -1,6 +1,7 @@
 package stefankarger.mechatodo.ui
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -55,8 +56,19 @@ class FocusTest {
 
     /** Keyboard users are not in touch mode; only then can clickable controls hold focus. */
     private fun keyboardMode() {
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.setInTouchMode(false)
+        // A real key press leaves touch mode the way a keyboard user does; Shift alone changes nothing.
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_SHIFT_LEFT)
         composeRule.waitForIdle()
+    }
+
+    /** Requests focus until it holds; leaving touch mode can take a frame on older platforms. */
+    private fun focus(node: SemanticsNodeInteraction) {
+        composeRule.waitUntil(5_000) {
+            node.performSemanticsAction(SemanticsActions.RequestFocus)
+            node.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true
+        }
     }
 
     private fun activeHeader() = composeRule.onNode(hasText(string(R.string.section_active)), useUnmergedTree = false)
@@ -66,7 +78,7 @@ class FocusTest {
         waitFor("Water plants", present = true)
         val delete = composeRule.onNode(hasContentDescription(string(R.string.delete_task, "Water plants")))
         keyboardMode()
-        delete.performSemanticsAction(SemanticsActions.RequestFocus)
+        focus(delete)
         delete.performKeyInput { pressKey(Key.Enter) }
 
         waitFor("Water plants", present = false)
@@ -79,7 +91,7 @@ class FocusTest {
         waitFor("Send update", present = true)
         val complete = composeRule.onNode(hasContentDescription(string(R.string.complete_task, "Send update")))
         keyboardMode()
-        complete.performSemanticsAction(SemanticsActions.RequestFocus)
+        focus(complete)
         complete.performKeyInput { pressKey(Key.Enter) }
 
         waitFor("Send update", present = false)
@@ -92,7 +104,7 @@ class FocusTest {
         waitFor("Water plants", present = true)
         val composer = composeRule.onNode(hasSetTextAction() and hasText(string(R.string.composer_label)))
         keyboardMode()
-        composer.performSemanticsAction(SemanticsActions.RequestFocus)
+        focus(composer)
         composer.performKeyInput { pressKey(Key.Tab) }
 
         composeRule.waitForIdle()
