@@ -12,6 +12,11 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -80,5 +85,18 @@ class FocusTest {
         waitFor("Send update", present = false)
         composeRule.waitForIdle()
         activeHeader().assertIsFocused()
+    }
+
+    @Test
+    fun tabLeavesTheComposerWithoutTypingATab() {
+        waitFor("Water plants", present = true)
+        val composer = composeRule.onNode(hasSetTextAction() and hasText(string(R.string.composer_label)))
+        keyboardMode()
+        composer.performSemanticsAction(SemanticsActions.RequestFocus)
+        composer.performKeyInput { pressKey(Key.Tab) }
+
+        composeRule.waitForIdle()
+        composeRule.onNode(hasText(string(R.string.add)) and hasClickAction()).assertIsFocused()
+        assertEquals("", composer.fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text ?: "")
     }
 }

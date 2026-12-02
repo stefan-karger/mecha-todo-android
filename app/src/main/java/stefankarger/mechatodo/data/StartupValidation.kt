@@ -121,6 +121,8 @@ private fun validateTodos(db: SupportSQLiteDatabase): Pair<Long?, Long?> {
 
 private fun validateAwards(db: SupportSQLiteDatabase) {
     var lifetimeXp = 0L
+    // Many awards share a day; each distinct day key is parsed once.
+    val validDays = HashSet<String>()
     db.query(
         "SELECT typeof(todoId), typeof(awardedAt), typeof(dayKey), typeof(dailyOrdinal), typeof(baseXp), " +
             "typeof(linkBonus), typeof(comboBonus), typeof(totalXp), typeof(rulesVersion), " +
@@ -138,7 +140,8 @@ private fun validateAwards(db: SupportSQLiteDatabase) {
             val link = c.getLong(14)
             val combo = c.getLong(15)
             val total = c.getLong(16)
-            val valid = c.getString(9).isNotEmpty() && isSupportedInteger(c.getLong(10)) && isDayKey(c.getString(11)) &&
+            val valid = c.getString(9).isNotEmpty() && isSupportedInteger(c.getLong(10)) &&
+                c.getString(11).let { it in validDays || (isDayKey(it) && validDays.add(it)) } &&
                 ordinal >= 1 && isSupportedInteger(ordinal) && base == RewardRulesV1.BASE_XP.toLong() &&
                 (link == 0L || (link == RewardRulesV1.LINK_BONUS.toLong() && ordinal == 1L)) &&
                 combo == (RewardRulesV1.COMBO_BONUS[ordinal] ?: 0).toLong() &&
@@ -150,8 +153,11 @@ private fun validateAwards(db: SupportSQLiteDatabase) {
     }
 }
 
+/** Compiled once: startup checks every award, which can be hundreds of thousands. */
+private val DAY_KEY_SHAPE = Regex("""\d{4}-\d{2}-\d{2}""")
+
 private fun isDayKey(value: String): Boolean =
-    Regex("""\d{4}-\d{2}-\d{2}""").matches(value) && runCatching { LocalDate.parse(value, DAY_KEY) }.isSuccess
+    DAY_KEY_SHAPE.matches(value) && runCatching { LocalDate.parse(value, DAY_KEY) }.isSuccess
 
 private fun requireNone(db: SupportSQLiteDatabase, sql: String, category: String) {
     db.query(sql).use { if (it.moveToFirst()) throw UntrustedDataException(category) }

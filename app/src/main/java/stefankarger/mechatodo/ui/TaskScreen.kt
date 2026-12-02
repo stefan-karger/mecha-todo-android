@@ -56,6 +56,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.focus.onFocusChanged
@@ -608,6 +613,7 @@ private val SettingsIcon: ImageVector = ImageVector.Builder(
 @Composable
 private fun TaskEditor(todo: Todo, state: EditState, pendingCheck: Boolean?, viewModel: TodoViewModel) {
     val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     LaunchedEffect(todo.id) { if (state.focus) focus.requestFocus() }
     val completed = todo.status == TodoStatus.Completed
     val action = stringResource(if (completed) R.string.reopen_task else R.string.complete_task, todo.text)
@@ -634,6 +640,7 @@ private fun TaskEditor(todo: Todo, state: EditState, pendingCheck: Boolean?, vie
                     .focusRequester(focus)
                     .onPreviewKeyEvent { event ->
                         when {
+                            moveFocusOnTab(event, focusManager) -> true
                             event.key == Key.Escape -> {
                                 if (event.type == KeyEventType.KeyDown) viewModel.cancelEdit()
                                 true
@@ -680,6 +687,18 @@ private fun UnsavedEditDialog(onChoice: (InterruptionChoice) -> Unit) {
     )
 }
 
+/**
+ * Tab and Shift-Tab move focus to the next or previous control. Multi-line text fields would
+ * otherwise type a tab character and trap keyboard users (IDEA section 10).
+ */
+private fun moveFocusOnTab(event: KeyEvent, focusManager: FocusManager): Boolean {
+    if (event.key != Key.Tab) return false
+    if (event.type == KeyEventType.KeyDown) {
+        focusManager.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+    }
+    return true
+}
+
 /** Narrower than this (scaled with the font size), Add moves below the composer field. */
 private val ComposerRowMinWidth = 300.dp
 
@@ -689,6 +708,7 @@ private val OutlinedTextFieldLabelSpace = 8.dp
 @Composable
 private fun Composer(viewModel: TodoViewModel) {
     val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val error = viewModel.composerError
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val field: @Composable (Modifier) -> Unit = { fieldModifier ->
@@ -706,6 +726,7 @@ private fun Composer(viewModel: TodoViewModel) {
                 keyboardActions = KeyboardActions(onDone = { viewModel.add { keyboard?.hide() } }),
                 modifier = fieldModifier
                     .onPreviewKeyEvent { event ->
+                        if (moveFocusOnTab(event, focusManager)) return@onPreviewKeyEvent true
                         // Hardware Enter adds and keeps focus; Enter that commits composed text is left to the IME.
                         if (event.key != Key.Enter || viewModel.composer.composition != null) {
                             return@onPreviewKeyEvent false
