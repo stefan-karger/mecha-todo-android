@@ -14,7 +14,7 @@ center() { # $1 = grep pattern on a node; prints "x y"
 tap() { local c; c=$(center "$1"); [ -z "$c" ] && { echo "  !! not found: $1"; return 1; }; ADB shell input tap $c; }
 start() { ADB shell am start -W -n $P/.MainActivity >/dev/null; sleep 2; }
 fresh() { ADB shell pm clear $P >/dev/null; start; }
-add() { tap 'class="android.widget.EditText"'; sleep 0.5; ADB shell input text "$1"; ADB shell input keyevent 66; sleep 1; ADB shell input keyevent 111; sleep 0.5; }
+add() { tap 'class="android.widget.EditText"'; sleep 0.5; ADB shell input text "$1"; sleep 0.5; tap 'text="Add"'; sleep 1; ADB shell input keyevent 111; sleep 0.5; }
 hud() { dump | grep -o 'content-desc="Level [^"]*"'; }
 has() { dump | grep -c -- "$1"; }
 check() { # $1 = label, $2 = condition result (0 = ok)
