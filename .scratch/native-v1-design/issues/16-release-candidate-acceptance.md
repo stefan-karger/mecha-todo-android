@@ -4,7 +4,7 @@
 
 **Blocked by:** 06 (LINK and COMBO indicators in the HUD), 13 (Launcher icon and system splash), 14 (Adaptive layout, insets, IME and accessibility), 15 (Release workflow with changesets and GitHub Releases)
 
-**Status:** ready-for-agent
+**Status:** in-progress (emulator part done; waiting for API 30 and 16 KB images and the physical-device session)
 
 - [ ] TalkBack, Switch Access and Tab / Shift-Tab order walkthrough on the physical device, in English and German (carried over from ticket 14).
 - [ ] Every configuration in the IDEA verification matrix is covered with named devices, OS builds, window sizes and commands; missing coverage is listed as a blocker, not as a pass.
@@ -14,3 +14,38 @@
 - [ ] An offline cold start works, and all task operations work offline.
 - [ ] The merged release manifest, dependencies, packaged assets and logs contain no unexpected permission, analytics, runtime font download, task text or secret; the 16 KB page-size check passes.
 - [ ] Results and fixes are recorded in `docs/release-checklist.md`; checks affected by a fix are rerun.
+
+## Comments
+
+2026-12-02, emulator part:
+- **Deep history:**
+  - LargeFixture writes valid file-backed datasets with orphaned awards. LargeDatasetTest validates, opens, changes and pages them; LargeDatasetUiTest starts the real app on 10,000 / 100,000.
+  - The first measurement showed 7.9 s of startup validation for 100,000 awards. The day-key regex was rebuilt for every award; it is now compiled once, and each distinct day is parsed once.
+  - Pixel_8 AVD, API 36, now:
+    - 1,000 / 10,000: open and validate 184 ms, first snapshot 9 ms, add/complete/delete ≤ 6 ms, 50 history pages 426 ms, PSS 93 MB.
+    - 10,000 / 100,000: open and validate 2,256 ms, first snapshot 38 ms, add/complete/delete ≤ 14 ms, 50 history pages 799 ms, PSS 93 MB.
+  - UI on 10,000 / 100,000: ready after 2.7 s, history pages without ANR.
+- **Process death:** the R8 release build was killed with `am force-stop` 0, 100, 250, 500 and 1,000 ms after each action: complete, delete, Undo, erase and draft typing.
+  - All 25 cases restart consistent: at most one award, no surviving Undo offer, erase all-or-nothing, a draft equal to a prefix of the typed text.
+  - Script and log: `verification/16-process-death.*`.
+- **Backup and reinstall:** `bmgr backupnow` reports "Backup is not allowed". Uninstall and reinstall show no tasks, awards or drafts. `data_extraction_rules.xml` excludes all domains for cloud backup and device transfer.
+- **Offline:** airplane mode, cold start, then add, complete, delete and Undo all work. The app requests no INTERNET permission.
+- **Release audit** (CI-built v0.1.0 APK):
+  - Permissions: only the generated DYNAMIC_RECEIVER_NOT_EXPORTED permission.
+  - Components: standard AndroidX only.
+  - Dependencies: AndroidX, Kotlin and Guava listenablefuture only.
+  - Native code: `libandroidx.graphics.path.so` has PT_LOAD segments aligned to 16 KB for all four ABIs, and `zipalign -c -P 16` passes.
+  - Fixed: EmojiCompatInitializer, which would fetch an emoji font at runtime, is removed through a manifest merge rule.
+  - Logs: 116,679 logcat lines from the process-death run contain no task text, and there are no app crashes.
+- **Keyboard:** Tab order is Settings, Active, then per task complete / text / delete, Standby, Completed, composer, Add, and it wraps. Shift-Tab reverses it.
+  - Fixed: Tab inside the composer and the editor typed a tab character. It now moves focus; FocusTest covers it.
+- **Foldable (Fold_36):** with a half-typed composer, an open editor with a change and a live Undo offer, fold and unfold keep all three. The keyguard after folding is the Pixel default.
+- **Widths:** 600 dp (Settings full-window at the threshold) and 840 dp (centered column); see `verification/16-*`.
+- **Device suite:** 106/106 on Pixel_8.
+
+**Open:**
+- API 30 phone: no emulator image installed.
+- 16 KB page-size install and run: needs the 16 KB system image. The Pixel 10 Pro runs 4 KB pages.
+- Caption bars and split-screen resizing on a desktop-windowing tablet.
+- Install-over upgrade from v0.1.0 to the next release candidate.
+- Physical Pixel 10 Pro (Android 17, CP4A.261105.040.A1): TalkBack, Switch Access, real IME composition, launcher masks and themed icon, and a release smoke test.
