@@ -46,25 +46,25 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [x] **Händlerstatus (Trader) nach dem EU Digital Services Act** als "Händler" erklärt (2026-12-03). Bei einem Unternehmen ist das in der Regel "Händler"; im Zweifel rechtlich prüfen.
 - [x] **Website bestätigt** (2026-12-03): Domain-Property `stefan-karger.de` in der Google Search Console per DNS-TXT-Eintrag bei Strato (`google-site-verification=…`, Präfix leer). Den TXT-Eintrag nicht löschen, sonst verfällt die Bestätigung. Die Play Console zeigt "Website bestätigt".
 - [x] Dokumente für die Identitätsprüfung hochgeladen (2026-12-03).
-- [ ] Verifizierung durch Google abwarten; die Mail kommt an `kontakt@`.
-- [ ] Danach beide Telefonnummern per Code bestätigen (erst nach der Identitätsprüfung möglich). Erst dann wird "App erstellen" freigeschaltet.
+- [x] Verifizierung durch Google abgeschlossen (2026-12-03).
+- [x] Beide Telefonnummern bestätigt; "App erstellen" ist freigeschaltet (2026-12-03).
 - Entfällt beim Organisationskonto: der geschlossene Test mit 12 Testern über 14 Tage und die Verifizierung eines physischen Android-Geräts. Beides gilt nur für neue persönliche Konten.
 
 ## 4. App anlegen und Signatur
 
-- [ ] App in der Console anlegen: Name "Mecha Todo", Standardsprache Englisch (USA), Typ App (kein Spiel), kostenlos.
+- [x] App in der Console angelegt (2026-12-03): Name "Mecha Todo", Standardsprache Englisch (USA), Typ App (kein Spiel), kostenlos. "Automatischer Schutz" deaktiviert (Q42).
   - Achtung: Eine einmal kostenlos veröffentlichte App lässt sich nicht mehr auf kostenpflichtig umstellen. Das passt zur Entscheidung "kostenlos, ohne Käufe".
 - [ ] Übersetzung Deutsch (de-DE) für den Store-Eintrag hinzufügen.
-- [ ] Paketname `stefankarger.mechatodo` bestätigen. Er wird mit dem ersten Upload dauerhaft festgelegt.
+- [x] Paketname `stefankarger.mechatodo` beim Anlegen festgelegt (2026-12-03).
 - [x] **Signaturstrategie:** eigener App-Signaturschlüssel. Damit sind die GitHub-APK und die Play-Installation gegenseitig aktualisierbar (IDEA Abschnitt 14).
 - [x] **App-Signaturschlüssel erzeugen (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup und sonst nur in die GitHub-Secrets, niemals ins Repository. Erledigt am 2026-12-01: `mecha-todo-release.jks`, Alias `mecha-todo`, SHA-256 des Zertifikats `16387d9fcb47ba29a44ea18838d6ccd6899ea3eef5e58ad2a3c49757bc21f764`.
-- [ ] Beim Einrichten von Play App Signing die Option wählen, einen eigenen Schlüssel zu verwenden, und ihn mit dem Werkzeug hochladen, das die Console anbietet. Nicht den von Google erzeugten Schlüssel nehmen; ein späterer Wechsel ist nur aufwendig möglich.
+- [x] Play App Signing mit dem eigenen Schlüssel eingerichtet (2026-12-03): mit `pepk.jar` und Googles `encryption_public_key.pem` verschlüsselt exportiert und hochgeladen. Die Console zeigt für den App-Signaturschlüssel denselben SHA-256-Fingerabdruck `16:38:7D:…:F7:64` wie der eigene Schlüssel.
 
 ## 5. GitHub-Automatisierung
 
 - [x] **Signatur-Secrets** im GitHub-Repository unter Settings > Secrets and variables > Actions anlegen (ich sage dir die Namen): Keystore als Base64, Keystore-Passwort, Key-Alias, Key-Passwort. Erledigt am 2026-12-01: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Der Alias steht direkt im Workflow; das Secret `ANDROID_KEY_ALIAS` wird nicht mehr gebraucht und kann gelöscht werden.
-- [ ] **Erstes App Bundle manuell hochladen.** Die API kann eine neue App nicht registrieren. Lade das erste vom Workflow gebaute `.aab` in der Console in den internen Test-Track.
-- [ ] **Dienstkonto für die automatische Übertragung:**
+- [x] **Erstes App Bundle manuell hochgeladen** (2026-12-03): `mecha-todo-0.1.1.aab` (versionCode 1001) aus dem GitHub-Release in den internen Test-Track, Testerliste `Intern`. Über den Teilnahme-Link auf dem Pixel 10 Pro aus dem Play Store installiert.
+- [x] **Dienstkonto für die automatische Übertragung** (2026-12-03): Projekt `mecha-todo-play`, Dienstkonto `github-play-upload@mecha-todo-play.iam.gserviceaccount.com`, nur App-Berechtigungen für Test-Tracks, Secret `PLAY_SERVICE_ACCOUNT_JSON`, lokale Datei gelöscht.
   - In der Google Cloud ein Projekt anlegen und die "Google Play Android Developer API" aktivieren.
   - Ein Dienstkonto erstellen und einen JSON-Schlüssel herunterladen.
   - In der Play Console unter "Nutzer und Berechtigungen" das Dienstkonto einladen. Gib ihm nur Rechte für Test-Tracks, keine für Produktions-Releases.
