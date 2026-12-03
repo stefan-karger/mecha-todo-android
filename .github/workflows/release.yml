@@ -118,3 +118,15 @@ jobs:
           if [ "${VERSION%%.*}" = "0" ]; then prerelease="--prerelease"; fi
           gh release create "v$VERSION" "mecha-todo-$VERSION.apk" "mecha-todo-$VERSION.aab" \
             --target "$GITHUB_SHA" --title "MECHA//TODO $VERSION" --notes-file notes.md $prerelease
+
+      # Last step, so a rejected upload leaves the tag and GitHub Release in place (ticket 17).
+      - name: Upload to the Play internal track
+        if: steps.version.outputs.release == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! node scripts/play.mjs upload "mecha-todo-$VERSION.aab" notes.md internal; then
+            echo "::error::Google Play refused version $VERSION (see the message above, for example a reused versionCode). The GitHub Release v$VERSION is intact. Fix the cause, then upload mecha-todo-$VERSION.aab from that release in the Play Console."
+            exit 1
+          fi
