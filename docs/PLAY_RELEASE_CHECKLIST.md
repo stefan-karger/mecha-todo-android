@@ -107,7 +107,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 ## 10. Jedes weitere Update
 
 - [ ] Jede Änderung bekommt eine Changeset-Datei (`npx changeset`).
-- [ ] Den "Version Packages"-Pull-Request mergen. Der Workflow baut daraus das signierte App Bundle und die APK, erstellt das GitHub-Release und lädt das App Bundle in den internen Test-Track.
+- [ ] Den "Version Packages"-Pull-Request mergen. Falls der Play-Upload am Ende scheitert (etwa wenn Google kurz nicht erreichbar ist), den Workflow "Play upload" mit der Version von Hand starten. Der Workflow baut daraus das signierte App Bundle und die APK, erstellt das GitHub-Release und lädt das App Bundle in den internen Test-Track.
 - [ ] In der Console vom internen Test in die Produktion übernehmen.
 - [ ] Die Anforderung an die Ziel-API steigt jährlich, meist Ende August. Plane das Update rechtzeitig.
 - [ ] E-Mails und Hinweise der Play Console beachten, etwa neue Erklärungen und Fristen.
