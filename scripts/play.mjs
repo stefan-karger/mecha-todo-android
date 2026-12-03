@@ -4,8 +4,9 @@
 //   node scripts/play.mjs upload <bundle.aab> <notes.md> [track]
 //       Uploads the App Bundle and rolls it out to the track (default "internal") with the notes.
 //   node scripts/play.mjs check-production-refused <versionCode>
-//       Proves the service account cannot release to production: assigning an existing
-//       versionCode to the production track must be refused. The edit is always discarded.
+//       Proves the service account cannot release to production: committing a production draft
+//       with an existing versionCode must be refused with HTTP 403. Should it ever succeed, the
+//       draft is removed again and the command fails.
 //
 // The key comes from the PLAY_SERVICE_ACCOUNT_JSON environment variable and is never printed.
 import { createSign } from "node:crypto"
@@ -93,18 +94,24 @@ async function checkProductionRefused(versionCode) {
   try {
     // Reading the internal track must work; otherwise a 403 below would only mean "no access at all".
     await call(token, "Reading the internal track", `${API}/edits/${edit.id}/tracks/internal`)
+    // Google checks the production permission when an edit is committed, not when a track is
+    // assigned, so the attempt has to go as far as the commit. A draft never goes live by itself.
     await call(token, "Assigning to production", `${API}/edits/${edit.id}/tracks/production`, json({
       track: "production",
       releases: [{ versionCodes: [String(versionCode)], status: "draft" }],
     }))
-    throw new Error("The service account was allowed to assign a production release. Remove its production permission now.")
+    await call(token, "Committing a production draft", `${API}/edits/${edit.id}:commit`, { method: "POST" })
   } catch (error) {
+    await call(token, "Discarding the edit", `${API}/edits/${edit.id}`, { method: "DELETE" }).catch(() => {})
     if (!(error instanceof PlayError) || error.status !== 403) throw error
     console.log(`Production refused as expected (HTTP 403): ${error.message}`)
-  } finally {
-    // Never commit: the edit only existed for this check.
-    await call(token, "Discarding the edit", `${API}/edits/${edit.id}`, { method: "DELETE" }).catch(() => {})
+    return
   }
+  // The commit went through: remove the production draft again, then fail loudly.
+  const cleanup = await call(token, "Creating a cleanup edit", `${API}/edits`, { method: "POST" })
+  await call(token, "Removing the production draft", `${API}/edits/${cleanup.id}/tracks/production`, json({ track: "production", releases: [] }))
+  await call(token, "Committing the cleanup", `${API}/edits/${cleanup.id}:commit`, { method: "POST" })
+  throw new Error("The service account could commit a production release; the draft was removed again. Remove its production permission now.")
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("play.mjs")) {
