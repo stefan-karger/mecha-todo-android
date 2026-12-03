@@ -21,3 +21,6 @@ keystore.properties
 *.keystore
 
 node_modules/
+
+# Intermediate pages of docs/store/compose.mjs
+docs/store/out/**/*.html
