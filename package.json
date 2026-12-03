@@ -1,6 +1,6 @@
 {
   "name": "mecha-todo-android",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Single version source for MECHA//TODO Android. Node is only used for changesets.",
   "scripts": {
