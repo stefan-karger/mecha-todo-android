@@ -47,11 +47,17 @@ async function accessToken() {
 }
 
 async function call(token, action, url, options = {}) {
-  const response = await fetch(url, { ...options, headers: { authorization: `Bearer ${token}`, ...options.headers } })
-  const text = await response.text()
-  const body = text ? JSON.parse(text) : {}
-  if (!response.ok) throw new PlayError(action, response.status, body)
-  return body
+  // Google answers with 429 or 5xx when it is briefly unavailable; those calls are retried.
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, { ...options, headers: { authorization: `Bearer ${token}`, ...options.headers } })
+    const text = await response.text()
+    const body = text ? JSON.parse(text) : {}
+    if (response.ok) return body
+    const transient = response.status === 429 || response.status >= 500
+    if (!transient || attempt === 3) throw new PlayError(action, response.status, body)
+    console.log(`${action}: HTTP ${response.status}, retrying in ${attempt * 20} s`)
+    await new Promise((resolve) => setTimeout(resolve, attempt * 20_000))
+  }
 }
 
 const json = (value) => ({ method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(value) })
