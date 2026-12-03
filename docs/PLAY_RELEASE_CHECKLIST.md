@@ -23,7 +23,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [x] Website ist online, mit Deutsch unter `/` und Englisch unter `/en/`.
 - [x] Impressum ist verlinkt (`/impressum/`, englisch `/en/legal-notice/`). Lass rechtlich prüfen, ob es für den App-Vertrieb ausreicht.
-- [ ] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache. Vorbereitet im Website-PR https://github.com/stefan-karger/astro-portfolio/pull/8 (App-Seiten und Datenschutzerklärungen, Entwurfsstand 2026-11-30).
+- [x] **Datenschutzseiten für MECHA//TODO** nach dem Muster deiner n8n-Seiten, eine pro Sprache. Vorbereitet im Website-PR https://github.com/stefan-karger/astro-portfolio/pull/8 (App-Seiten und Datenschutzerklärungen, Entwurfsstand 2026-11-30). Live seit 2026-12-03 (Website-PR #8 squash-gemergt); beide URLs mit HTTP 200 geprüft.
   - **Erinnerung:** Der PR bleibt offen, bis die finalen Daten feststehen: geprüfte Datenschutztexte, aktuelles Datum und der Google-Play-Link statt des Hinweises "in Entwicklung". Danach wird er per Squash-Merge zusammengeführt; Auto-Merge mit Squash ist dann erlaubt. Verfolgt in Ticket 18.
   - Ausnahme: Verlangt die Play Console die Datenschutz-URL schon früher, etwa beim ersten internen Upload, wird der Entwurf vorher gemergt und in einem Folge-PR finalisiert.
   - Englisch: `https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/`, Überschrift "MECHA//TODO privacy policy". Diese URL kommt in die Play Console.
@@ -31,7 +31,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
   - Optional eine kurze App-Seite unter `/en/apps/mecha-todo/` und `/apps/mecha-todo/`, wie bei n8n.
   - Beide Seiten verlinken aufeinander.
   - Googles Anforderungen: HTTPS mit gültigem Zertifikat, weltweit ohne Login und ohne Geoblocking erreichbar, normale Webseite statt PDF, klar als Datenschutzerklärung betitelt, App oder Herausgeber genannt. Eine Sprache schreibt Google nicht vor. Weil die App standardmäßig englisch ist, brauchst du trotzdem beide Fassungen.
-- [ ] **Text beider Fassungen (ich).** Der Entwurf steht im Website-PR. Vor dem Release prüfe ich ihn gegen das tatsächliche Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht.
+- [x] **Text beider Fassungen (ich).** Der Entwurf steht im Website-PR. Vor dem Release prüfe ich ihn gegen das tatsächliche Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht. Am 2026-12-03 gegen Release-Kandidat 0.1.2 geprüft, GitHub-Vertrieb ergänzt; `node scripts/check-privacy-policy.mjs` bestätigt, dass App und Live-Seiten absatzgenau übereinstimmen.
 - [ ] **Support-E-Mail testen:** eine Testmail an `support@stefan-karger.de` schicken und den Empfang prüfen. Vermutlich schon durch den Bestätigungscode der Play Console bei der Kontoerstellung erledigt; noch vom Herausgeber zu bestätigen.
 
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
@@ -72,10 +72,10 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 ## 6. Store-Eintrag (Inhalte liefere ich, du prüfst)
 
-- [ ] Englisch und Deutsch jeweils: Titel `Mecha Todo` (höchstens 30 Zeichen), Kurzbeschreibung (höchstens 80), Beschreibung (höchstens 4.000).
+- [x] Englisch und Deutsch jeweils: Titel `Mecha Todo` (höchstens 30 Zeichen), Kurzbeschreibung (höchstens 80), Beschreibung (höchstens 4.000). Freigegeben am 2026-12-03: `docs/store/listing.md`, Längen geprüft mit `node docs/store/check-listing.mjs`.
 - [ ] App-Symbol 512 × 512 (liegt bereits vor: `docs/assets/appicon/google-play-icon.png`).
-- [ ] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich).
-- [ ] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird.
+- [x] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich). `docs/store/out/<lang>/feature-graphic.png`, freigegeben am 2026-12-03 (Q43).
+- [x] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird. `docs/store/out/<lang>/01…06-*.png`, freigegeben am 2026-12-03 (Q43).
 - [ ] Kategorie "Productivity", Kontakt-E-Mail `support@stefan-karger.de`, Website, Datenschutz-URL (englisch).
 
 ## 7. App-Inhalte (Erklärungen in der Console)
