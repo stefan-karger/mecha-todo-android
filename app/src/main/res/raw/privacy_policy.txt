@@ -1,6 +1,6 @@
 # MECHA//TODO privacy policy
 
-Last updated: 30 November 2026
+Last updated: 3 December 2026
 
 This privacy policy applies to the Android app MECHA//TODO. It describes which data the app processes, where it is stored, and how you delete it.
 
@@ -34,15 +34,17 @@ The app excludes its data from Android backup and from transfer to a new device.
 
 When you delete a task, the app removes it together with its text. A completion award the task already earned remains without the task text, so that your XP is kept.
 
-In the app's settings you can erase all local data at once: every task, every completion award and any unfinished input. Your progress then starts again from zero. Uninstalling the app also removes all of its data. This removes the data from the app's usable storage. I cannot promise forensically secure deletion from the storage medium.
+In the app's settings, "Erase local data" removes all local data at once: every task, every completion award and any unfinished input. Your progress then starts again from zero. Uninstalling the app also removes all of its data. This removes the data from the app's usable storage. I cannot promise forensically secure deletion from the storage medium.
 
 ## Keyboard and operating system
 
 What you type is first processed by your device's keyboard app. The keyboard, the operating system and services from your device manufacturer are outside my control. Their providers' privacy notices apply to them.
 
-## Google Play
+## Google Play and GitHub
 
 You get MECHA//TODO through Google Play. Google processes data under its own responsibility, for example about your Google account, the download and updates. Depending on your device settings, Android also sends crash and diagnostic reports to Google. For more information, see Google's privacy policy.
+
+The installation file (APK) of every version is also published on GitHub. If you download it there, GitHub processes data under its own responsibility, for example about the download. The app itself behaves the same whichever way you install it. For more information, see GitHub's privacy statement.
 
 In the Google Play Console I see aggregated statistics, such as install numbers, and technical error reports. They contain no task content. I use this information only to fix errors and improve the app. Where personal data is involved, the legal basis is Article 6(1)(f) of the GDPR. My legitimate interest is an app that works without errors.
 

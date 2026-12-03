@@ -1,6 +1,6 @@
 # Datenschutzerklärung für MECHA//TODO
 
-Stand: 30. November 2026
+Stand: 3. Dezember 2026
 
 Diese Datenschutzerklärung gilt für die Android-App MECHA//TODO. Sie beschreibt, welche Daten die App verarbeitet, wo sie gespeichert werden und wie du sie löschst.
 
@@ -34,15 +34,17 @@ Die App schließt ihre Daten von der Android-Datensicherung und von der Übertra
 
 Wenn du eine Aufgabe löschst, entfernt die App sie samt Text. Eine bereits erhaltene Belohnung bleibt ohne Aufgabentext erhalten, damit deine XP bestehen bleiben.
 
-In den Einstellungen der App kannst du alle lokalen Daten auf einmal löschen: alle Aufgaben, Belohnungen und unfertigen Eingaben. Danach beginnt dein Fortschritt wieder bei null. Auch eine Deinstallation entfernt alle Daten der App. Gelöscht wird dabei der nutzbare Speicher der App. Eine forensisch sichere Löschung des Speichermediums kann ich nicht zusagen.
+In den Einstellungen der App entfernt „Lokale Daten löschen“ alle lokalen Daten auf einmal: alle Aufgaben, Belohnungen und unfertigen Eingaben. Danach beginnt dein Fortschritt wieder bei null. Auch eine Deinstallation entfernt alle Daten der App. Gelöscht wird dabei der nutzbare Speicher der App. Eine forensisch sichere Löschung des Speichermediums kann ich nicht zusagen.
 
 ## Tastatur und Betriebssystem
 
 Was du eintippst, verarbeitet zunächst die Tastatur-App deines Geräts. Tastatur, Betriebssystem und Dienste des Geräteherstellers liegen außerhalb meines Einflusses. Für sie gelten die Datenschutzhinweise ihrer Anbieter.
 
-## Google Play
+## Google Play und GitHub
 
 Du erhältst MECHA//TODO über Google Play. Dabei verarbeitet Google Daten in eigener Verantwortung, etwa zu deinem Google-Konto, zum Download und zu Updates. Je nach deinen Geräteeinstellungen übermittelt Android außerdem Absturz- und Diagnoseberichte an Google. Weitere Informationen findest du in der Datenschutzerklärung von Google.
+
+Die Installationsdatei (APK) jeder Version wird außerdem auf GitHub veröffentlicht. Lädst du sie dort herunter, verarbeitet GitHub Daten in eigener Verantwortung, etwa zum Download. Die App selbst verhält sich gleich, egal auf welchem Weg du sie installierst. Weitere Informationen findest du in der Datenschutzerklärung von GitHub.
 
 In der Google Play Console sehe ich zusammengefasste Statistiken, zum Beispiel Installationszahlen, sowie technische Fehlerberichte. Aufgabeninhalte sind darin nicht enthalten. Ich nutze diese Informationen nur, um Fehler zu beheben und die App zu verbessern. Soweit dabei personenbezogene Daten verarbeitet werden, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist eine fehlerfreie App.
 

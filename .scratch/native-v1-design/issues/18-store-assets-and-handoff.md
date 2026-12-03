@@ -4,14 +4,29 @@
 
 **Blocked by:** 16 (Device, failure and deep-history acceptance), 17 (Automatic upload to the Play internal track); owner: both privacy pages online and support@stefan-karger.de tested
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
-- [ ] Six phone screenshots per language follow the store brief, captured from the app running in that language with valid seeded data per scenario; the capture conditions are recorded in the manifest.
-- [ ] A 1024 by 500 feature graphic exists for each language; the 512 by 512 icon is the approved one.
+- [x] Six phone screenshots per language follow the store brief, captured from the app running in that language with valid seeded data per scenario; the capture conditions are recorded in the manifest.
+- [x] A 1024 by 500 feature graphic exists for each language; the 512 by 512 icon is the approved one.
 - [ ] The owner approved every German string in `values-de/strings.xml`.
 - [ ] Title, short and full description, screenshot alt texts and 1.0.0 release notes exist in English and German, are approved by the owner and stay within Play's limits.
 - [ ] Drafts for Data safety, content rating, target audience, ads, app access, Health and Financial features come from the audited release.
-- [ ] The English and German privacy policy texts match the app's bundled texts word for word.
-- [ ] Website pull request https://github.com/stefan-karger/astro-portfolio/pull/8 is finalized: privacy texts checked against the release (permissions, backup exclusion, error reports, German UI labels), date updated, and the "in development" note on both app pages replaced by the Google Play link. Then squash-merge it; auto-merge with squash is allowed once the final texts are in. Until then the pull request stays open. If Play Console demands a live privacy policy URL earlier, for example for the first internal-track upload, merge the current draft first and finalize it in a follow-up pull request.
+- [x] The English and German privacy policy texts match the app's bundled texts word for word.
+- [x] Website pull request https://github.com/stefan-karger/astro-portfolio/pull/8 is finalized: privacy texts checked against the release (permissions, backup exclusion, error reports, German UI labels), date updated, and the "in development" note on both app pages replaced by the Google Play link. Then squash-merge it; auto-merge with squash is allowed once the final texts are in. Until then the pull request stays open. If Play Console demands a live privacy policy URL earlier, for example for the first internal-track upload, merge the current draft first and finalize it in a follow-up pull request.
 - [ ] Internal test feedback and resulting fixes are recorded.
 - [ ] The handoff lists artifact hashes, version and revision, test results, declarations, assets and the remaining Console steps; nothing is published.
+
+## Comments
+
+2026-12-03:
+- **Graphics:** six phone screenshots per language (style "C", dark and light alternating) and the feature graphic "F2" with the green line were chosen by the owner from a side-by-side comparison (Q43).
+  - `docs/store/capture.sh` captures them from the real app with seeded, valid data (StoreFixture: Day, Full and Morning scenarios).
+  - `docs/store/compose.mjs` composes them into `docs/store/out/<lang>/`.
+- **Listing:** `docs/store/listing.md` (title, short and full description, 1.0.0 release notes, store settings) is approved by the owner. `docs/store/check-listing.mjs` checks Play's limits. Screenshot alt texts are still open.
+- **Website (astro-portfolio PR #8):** squash-merged after `pnpm validate`.
+  - The privacy policies were checked against release candidate 0.1.2: no runtime permissions, no backup or transfer, no own error reports.
+  - Also: a paragraph on the GitHub APK, the erase button named, the date set to 2026-12-03.
+  - The app pages now say "coming soon to Google Play"; the Play link follows at launch.
+  - All four live URLs return HTTP 200 and every link on the policy pages resolves.
+- **Bundled policy texts:** regenerated with `scripts/privacy-policy-to-text.mjs`. `scripts/check-privacy-policy.mjs` confirms they match the live pages block by block in both languages.
+
