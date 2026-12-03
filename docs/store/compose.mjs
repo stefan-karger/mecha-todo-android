@@ -5,7 +5,7 @@
 //
 //   node docs/store/compose.mjs
 //
-// Writes docs/store/out/<lang>/NN-<motif>.png and feature-graphic*.png.
+// Writes docs/store/out/<lang>/NN-<motif>.png and feature-graphic.png (with the green line, Q43).
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -20,7 +20,7 @@ const browser = [
 ].find(existsSync)
 if (!browser) throw new Error("No Edge or Chrome found for rendering")
 
-// Draft copy: the owner approves it in ticket 18 before upload.
+// Copy approved by the owner on 2026-12-03 (ticket 18, Q43). Change it together with the listing.
 export const copy = {
   en: {
     tagline: ["Tasks that level you up.", "XP, ranks, streaks. Offline."],
@@ -123,6 +123,5 @@ for (const [lang, text] of Object.entries(copy)) {
     render(screenshotPage(text.motifs[index], theme, crop, image, base), join(out, `${name}.png`), 1080, 1920)
   })
   const hero = pathToFileURL(join(here, "raw", lang, "01-focus-dark.png")).href
-  render(featurePage(text.tagline, hero, base, true), join(out, "feature-graphic-line.png"), 1024, 500)
-  render(featurePage(text.tagline, hero, base, false), join(out, "feature-graphic.png"), 1024, 500)
+  render(featurePage(text.tagline, hero, base, true), join(out, "feature-graphic.png"), 1024, 500)
 }
