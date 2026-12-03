@@ -84,7 +84,13 @@ async function upload(bundlePath, notesPath, track = "internal") {
     const notes = releaseNotes(readFileSync(notesPath, "utf8"))
     await call(token, `Assigning versionCode ${bundle.versionCode} to the ${track} track`, `${API}/edits/${edit.id}/tracks/${track}`, json({
       track,
-      releases: [{ versionCodes: [String(bundle.versionCode)], status: "completed", releaseNotes: [{ language: "en-US", text: notes }] }],
+      releases: [{
+        // Same naming as the Console's own uploads, for example "1002 (0.1.2)"; VERSION comes from the workflow.
+        name: process.env.VERSION ? `${bundle.versionCode} (${process.env.VERSION})` : undefined,
+        versionCodes: [String(bundle.versionCode)],
+        status: "completed",
+        releaseNotes: [{ language: "en-US", text: notes }],
+      }],
     }))
     await call(token, "Committing the edit", `${API}/edits/${edit.id}:commit`, { method: "POST" })
     console.log(`Uploaded versionCode ${bundle.versionCode} to the ${track} track.`)
