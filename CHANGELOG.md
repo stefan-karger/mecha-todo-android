@@ -1,5 +1,11 @@
 # mecha-todo-android
 
+## 0.1.2
+
+### Patch Changes
+
+- e7e1654: Every release now also reaches testers through Google Play's internal test track.
+
 ## 0.1.1
 
 ### Patch Changes
