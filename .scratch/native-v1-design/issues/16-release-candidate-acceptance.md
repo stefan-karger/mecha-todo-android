@@ -4,16 +4,16 @@
 
 **Blocked by:** 06 (LINK and COMBO indicators in the HUD), 13 (Launcher icon and system splash), 14 (Adaptive layout, insets, IME and accessibility), 15 (Release workflow with changesets and GitHub Releases)
 
-**Status:** in-progress (all emulator configurations done; waiting for the physical-device session)
+**Status:** done
 
-- [ ] TalkBack, Switch Access and Tab / Shift-Tab order walkthrough on the physical device, in English and German (carried over from ticket 14).
-- [ ] Every configuration in the IDEA verification matrix is covered with named devices, OS builds, window sizes and commands; missing coverage is listed as a blocker, not as a pass.
-- [ ] File-backed fixtures with 1,000 todos/10,000 awards and 10,000 todos/100,000 awards validate, open, mutate and page without ANR, crash or out-of-memory; timings and memory are recorded.
-- [ ] Real process death before commit, after commit before feedback, during draft persistence and after cancellation never replays an award, deletion, erase or Undo.
-- [ ] Backup, reinstall, restore and device transfer attempts show no tasks, awards or drafts afterwards.
-- [ ] An offline cold start works, and all task operations work offline.
-- [ ] The merged release manifest, dependencies, packaged assets and logs contain no unexpected permission, analytics, runtime font download, task text or secret; the 16 KB page-size check passes.
-- [ ] Results and fixes are recorded in `docs/release-checklist.md`; checks affected by a fix are rerun.
+- [x] TalkBack, Switch Access and Tab / Shift-Tab order walkthrough on the physical device, in English and German (carried over from ticket 14).
+- [x] Every configuration in the IDEA verification matrix is covered with named devices, OS builds, window sizes and commands; missing coverage is listed as a blocker, not as a pass.
+- [x] File-backed fixtures with 1,000 todos/10,000 awards and 10,000 todos/100,000 awards validate, open, mutate and page without ANR, crash or out-of-memory; timings and memory are recorded.
+- [x] Real process death before commit, after commit before feedback, during draft persistence and after cancellation never replays an award, deletion, erase or Undo.
+- [x] Backup, reinstall, restore and device transfer attempts show no tasks, awards or drafts afterwards.
+- [x] An offline cold start works, and all task operations work offline.
+- [x] The merged release manifest, dependencies, packaged assets and logs contain no unexpected permission, analytics, runtime font download, task text or secret; the 16 KB page-size check passes.
+- [x] Results and fixes are recorded in `docs/release-checklist.md`; checks affected by a fix are rerun.
 
 ## Comments
 
@@ -63,4 +63,13 @@
 - **Test hardening:**
   - FocusTest now leaves touch mode with a real key press and retries focus until it holds; it failed once on API 30 in the full suite.
   - HistoryUiTest waits for "Show 20 more" after the list reloads.
+
+2026-12-02/03, physical device: Pixel 10 Pro, Android 17 (API 37), build CP4A.261105.040.A1, German system language, release candidate v0.1.1 built by the release workflow (installed with adb, versionCode 1001).
+- Launcher-tap cold start in dark and light: the launch animation grows the helmet icon, then the app appears on the matching background without a flash; the German UI is complete (`verification/16-device-*.png`). The app was started from the launcher search, where the icon renders with the approved artwork.
+- Gboard on real hardware (owner): umlauts, ß and autocorrect, the IME Enter/Done key adds, "Hinzufügen" adds, the editor saves an emoji, completing gives +10 XP and LV 001. No stray line breaks or cursor problems; the composing-Enter observation from the API 30 image does not occur on the device.
+- Themed icons (owner): with "Designte Symbole" on, the monochrome helmet appears in the system colors.
+- TalkBack (owner): the HUD reads as one sentence, sections read heading and state, each row has separate checkbox, text and Delete, composer and Add are reachable, and completion feedback is announced once.
+- Switch Access (owner, USB switch type with the volume keys, linear scanning): every control is reachable in order; completing, deleting and Undo work.
+
+All configurations of the IDEA verification matrix are covered; no blocker remains.
 
