@@ -8,7 +8,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [x] **D-U-N-S-Nummer beantragt am 2026-11-30.** D&B hat den Eingang bestätigt, Bearbeitungszeit bis zu 5–6 Werktage, also etwa bis 2026-12-08. Antwort kommt an `kontakt@`. Direkt und kostenlos bei Dun & Bradstreet. Laut Google kann das bis zu 30 Tage dauern. Keine Drittanbieter bezahlen, Google warnt ausdrücklich vor hohen Gebühren solcher Dienste. Ohne D-U-N-S-Nummer lässt sich kein Organisationskonto anlegen.
 - [x] **Name und Adresse im Antrag:** Rechtlicher Name `Stefan Eideloth-Karger`, genau so wie auf der Gewerbeanmeldung. Name und Adresse müssen später exakt mit dem Google-Zahlungsprofil übereinstimmen, einschließlich Schreibweise, Bindestrich und Straße. Abweichungen blockieren die Verifizierung. "Stefan Karger" ist nur der Anzeigename im Store.
-- [ ] **D-U-N-S-Nummer erhalten am 2026-12-03** (Mail von D&B an `kontakt@`, Referenz im Postfach; die Nummer steht nicht im öffentlichen Repository). Noch offen: den Eintrag prüfen, Name `Stefan Eideloth-Karger`, Adresse und Telefon genau wie später im Google-Zahlungsprofil. Abweichungen über das Digital Service Center von D&B korrigieren lassen.
+- [x] **D-U-N-S-Nummer erhalten am 2026-12-03** (Mail von D&B an `kontakt@`, Referenz im Postfach; die Nummer steht nicht im öffentlichen Repository). Eintrag in UPIK geprüft: Name `Stefan Eideloth-Karger`, Adresse mit der Schreibweise `Blumenstr. 1a`; im Zahlungsprofil genauso übernommen. Ursprüngliche Prüfpunkte: Name `Stefan Eideloth-Karger`, Adresse und Telefon genau wie später im Google-Zahlungsprofil. Abweichungen über das Digital Service Center von D&B korrigieren lassen.
 - [x] **Kontotyp:** Organisationskonto für dein angemeldetes Kleinstgewerbe (Einzelunternehmen). Googles Beschreibung "commercial, industrial, professional, or governmental activities" passt auf ein angemeldetes Gewerbe; ausdrücklich genannt werden Einzelunternehmen aber nicht. Achte bei der Registrierung darauf, ob die Console etwas anderes verlangt, bevor du die Gebühr zahlst.
 - [x] Firmen-Telefonnummer und Firmen-E-Mail vorhanden.
 - [x] **E-Mail-Rollen festgelegt.** Bei Organisationskonten zeigt Google im Store den rechtlichen Namen, die D-U-N-S-Nummer, die Geschäftsadresse sowie Entwickler-E-Mail und -Telefon.
@@ -32,7 +32,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
   - Beide Seiten verlinken aufeinander.
   - Googles Anforderungen: HTTPS mit gültigem Zertifikat, weltweit ohne Login und ohne Geoblocking erreichbar, normale Webseite statt PDF, klar als Datenschutzerklärung betitelt, App oder Herausgeber genannt. Eine Sprache schreibt Google nicht vor. Weil die App standardmäßig englisch ist, brauchst du trotzdem beide Fassungen.
 - [ ] **Text beider Fassungen (ich).** Der Entwurf steht im Website-PR. Vor dem Release prüfe ich ihn gegen das tatsächliche Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht.
-- [ ] **Support-E-Mail testen:** eine Testmail an `support@stefan-karger.de` schicken und den Empfang prüfen.
+- [ ] **Support-E-Mail testen:** eine Testmail an `support@stefan-karger.de` schicken und den Empfang prüfen. Vermutlich schon durch den Bestätigungscode der Play Console bei der Kontoerstellung erledigt; noch vom Herausgeber zu bestätigen.
 
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
 
@@ -40,11 +40,14 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 - [x] Authenticator-App für dieses Konto hinzugefügt (2026-12-01).
 - [x] 2-Schritt-Bestätigung aktiviert (2026-12-01), mit Authenticator-App und Telefonnummer.
 - [x] Backup-Codes erzeugt und im Passwortmanager gesichert (2026-12-01).
-- [ ] Konto vom Typ "Organisation" anlegen und die einmalige Gebühr zahlen (am 2026-09-23 waren es 25 USD; den Betrag zeigt die Console).
-- [ ] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B anlegen.
-- [ ] Eintragen: Entwicklername (Anzeige im Store) `Stefan Karger`, offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon. Den rechtlichen Namen `Stefan Eideloth-Karger` zeigt Google zusätzlich in den Entwicklerangaben.
-- [ ] **Händlerstatus (Trader) nach dem EU Digital Services Act** direkt bei der Kontoerstellung erklären. Bei einem Unternehmen ist das in der Regel "Händler"; im Zweifel rechtlich prüfen.
-- [ ] Verifizierung durch Google abwarten.
+- [x] Konto vom Typ "Organisation" ("Organisation oder Unternehmen") angelegt und die einmalige Gebühr gezahlt (2026-12-03). Prepaid-Karten lehnt Google ab (OR_CCR_61); bezahlt mit der Debit Mastercard des Geschäftskontos.
+- [x] Zahlungsprofil vom Typ Organisation mit Name und Adresse exakt wie bei D&B angelegt (2026-12-03).
+- [x] Eingetragen (2026-12-03): Entwicklername (Anzeige im Store) `Stefan Karger`, offizielle Firmen-Telefonnummer, Website `https://stefan-karger.de`, Kontaktperson und Kontakt-E-Mail `kontakt@`, Entwickler-E-Mail `support@` und Entwickler-Telefon. Den rechtlichen Namen `Stefan Eideloth-Karger` zeigt Google zusätzlich in den Entwicklerangaben.
+- [x] **Händlerstatus (Trader) nach dem EU Digital Services Act** als "Händler" erklärt (2026-12-03). Bei einem Unternehmen ist das in der Regel "Händler"; im Zweifel rechtlich prüfen.
+- [x] **Website bestätigt** (2026-12-03): Domain-Property `stefan-karger.de` in der Google Search Console per DNS-TXT-Eintrag bei Strato (`google-site-verification=…`, Präfix leer). Den TXT-Eintrag nicht löschen, sonst verfällt die Bestätigung. Die Play Console zeigt "Website bestätigt".
+- [x] Dokumente für die Identitätsprüfung hochgeladen (2026-12-03).
+- [ ] Verifizierung durch Google abwarten; die Mail kommt an `kontakt@`.
+- [ ] Danach beide Telefonnummern per Code bestätigen (erst nach der Identitätsprüfung möglich). Erst dann wird "App erstellen" freigeschaltet.
 - Entfällt beim Organisationskonto: der geschlossene Test mit 12 Testern über 14 Tage und die Verifizierung eines physischen Android-Geräts. Beides gilt nur für neue persönliche Konten.
 
 ## 4. App anlegen und Signatur
