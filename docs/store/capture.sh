@@ -58,4 +58,6 @@ for MODE in light dark; do
   seed Day;     tap "content-desc=\"$SETTINGS\""; tap "text=\"$DEVICE_DATA\""; ADB shell input swipe 540 1700 540 900 400; shot "06-privacy-$MODE"
 done
 ADB shell cmd uimode night no >/dev/null
+# The device tests expect English; leave the app in English, not in the captured language.
+ADB shell cmd locale set-app-locales $P --locales en-US
 demo exit
