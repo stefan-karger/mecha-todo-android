@@ -94,7 +94,7 @@ Alle Antworten mit Begründung stehen in [store/declarations.md](store/declarati
 
 ## 8. Vor dem Live-Schalten
 
-- [ ] **Release-Kandidat (ich).** Er ist vom Release-Workflow gebaut und hat alle Prüfungen aus Phase 08 bestanden, mit Nachweisen in `docs/release-checklist.md`.
+- [x] **Release-Kandidat (ich).** Er ist vom Release-Workflow gebaut und hat alle Prüfungen aus Phase 08 bestanden, mit Nachweisen in `docs/release-checklist.md`. Version 1.0.0 (versionCode 1000000) seit 2026-12-04 im internen Test; Hashes und Abgleich in [store/handoff-1.0.0.md](store/handoff-1.0.0.md).
 - [x] Ziel-API: Google verlangt seit 2026-08-31 mindestens API 36. Die App zielt auf API 37 und erfüllt das (im Manifest von 0.1.3 geprüft, 2026-12-04).
 - [x] **Interner Test** am 2026-12-04 vom Herausgeber auf dem Pixel 10 Pro erfolgreich abgeschlossen, ohne Befund. Ursprüngliche Vorgabe: Installiere die App aus dem internen Test-Track auf 2 bis 3 echten Geräten, mindestens eines auf Deutsch. Teste den Kernablauf: Aufgabe anlegen, abschließen, XP, Löschen mit Undo, Einstellungen, Erase, Neustart und Flugmodus. Freiwillig, aber dringend empfohlen.
 - [ ] Den Pre-Launch-Bericht der Console auf Abstürze und Barrierefreiheitshinweise prüfen.
