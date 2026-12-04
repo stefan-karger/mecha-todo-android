@@ -80,8 +80,10 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 ## 7. App-Inhalte (Erklärungen in der Console)
 
+Alle Antworten mit Begründung stehen in [store/declarations.md](store/declarations.md) (Entwurf vom 2026-12-04 aus dem Audit der Release-Version 0.1.3).
+
 - [ ] Datenschutzerklärung: englische URL aus Abschnitt 2.
-- [ ] Datensicherheit (Data safety): voraussichtlich "keine Daten erhoben oder geteilt". Ich bestätige das erst nach dem Audit der fertigen Release-Version.
+- [ ] Datensicherheit (Data safety): "keine Daten erhoben oder geteilt", bestätigt durch das Audit der Release-Version 0.1.3.
 - [ ] Werbung: "enthält keine Werbung".
 - [ ] App-Zugriff: keine Anmeldung nötig, alle Funktionen frei zugänglich.
 - [ ] Inhaltsbewertung: IARC-Fragebogen ausfüllen.
@@ -93,8 +95,8 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 ## 8. Vor dem Live-Schalten
 
 - [ ] **Release-Kandidat (ich).** Er ist vom Release-Workflow gebaut und hat alle Prüfungen aus Phase 08 bestanden, mit Nachweisen in `docs/release-checklist.md`.
-- [ ] Ziel-API: Google verlangt seit 2026-08-31 mindestens API 36. Die App zielt auf API 37 und erfüllt das.
-- [ ] **Interner Test.** Installiere die App aus dem internen Test-Track auf 2 bis 3 echten Geräten, mindestens eines auf Deutsch. Teste den Kernablauf: Aufgabe anlegen, abschließen, XP, Löschen mit Undo, Einstellungen, Erase, Neustart und Flugmodus. Freiwillig, aber dringend empfohlen.
+- [x] Ziel-API: Google verlangt seit 2026-08-31 mindestens API 36. Die App zielt auf API 37 und erfüllt das (im Manifest von 0.1.3 geprüft, 2026-12-04).
+- [x] **Interner Test** am 2026-12-04 vom Herausgeber auf dem Pixel 10 Pro erfolgreich abgeschlossen, ohne Befund. Ursprüngliche Vorgabe: Installiere die App aus dem internen Test-Track auf 2 bis 3 echten Geräten, mindestens eines auf Deutsch. Teste den Kernablauf: Aufgabe anlegen, abschließen, XP, Löschen mit Undo, Einstellungen, Erase, Neustart und Flugmodus. Freiwillig, aber dringend empfohlen.
 - [ ] Den Pre-Launch-Bericht der Console auf Abstürze und Barrierefreiheitshinweise prüfen.
 
 ## 9. Live schalten
