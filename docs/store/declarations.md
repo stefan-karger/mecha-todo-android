@@ -1,6 +1,6 @@
 # Play Console: App-Inhalte
 
-Entwurf für Ticket 18, Stand 2026-12-04. Die Antworten stützen sich auf das Audit der Release-Version **0.1.3** (unten). Sie gelten für 1.0.0 weiter, solange 1.0.0 keine neuen Berechtigungen, Bibliotheken oder Netzwerkfunktionen bringt. Das prüfe ich vor der Übergabe erneut.
+Entwurf für Ticket 18, Stand 2026-12-04. Die Antworten stützen sich auf das Audit der Release-Version **0.1.3** (unten). Sie gelten auch für **1.0.0**: Deren APK hat dieselbe Dateiliste und, bis auf die Versionsangaben, dasselbe Manifest (geprüft 2026-12-04, siehe [handoff-1.0.0.md](handoff-1.0.0.md)).
 
 Die Console fragt manche Punkte anders oder in anderer Reihenfolge, als sie hier stehen. Maßgeblich ist der Sinn der Antwort. Wenn eine Frage auftaucht, die hier fehlt, nicht raten, sondern nachfragen.
 

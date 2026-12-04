@@ -14,7 +14,7 @@
 - [x] The English and German privacy policy texts match the app's bundled texts word for word.
 - [x] Website pull request https://github.com/stefan-karger/astro-portfolio/pull/8 is finalized: privacy texts checked against the release (permissions, backup exclusion, error reports, German UI labels), date updated, and the "in development" note on both app pages replaced by the Google Play link. Then squash-merge it; auto-merge with squash is allowed once the final texts are in. Until then the pull request stays open. If Play Console demands a live privacy policy URL earlier, for example for the first internal-track upload, merge the current draft first and finalize it in a follow-up pull request.
 - [x] Internal test feedback and resulting fixes are recorded.
-- [ ] The handoff lists artifact hashes, version and revision, test results, declarations, assets and the remaining Console steps; nothing is published.
+- [x] The handoff lists artifact hashes, version and revision, test results, declarations, assets and the remaining Console steps; nothing is published.
 
 ## Comments
 
@@ -38,3 +38,5 @@
   - They rest on an audit of the v0.1.3 APK: one AndroidX-internal permission only (no INTERNET, no AD_ID), AndroidX and kotlinx libraries only, backup off.
   - Data safety: no data collected or shared. Ads: none. App access: unrestricted. Content rating: lowest tier expected. Target audience: 13–15, 16–17, 18+. Health, Financial, Government, News: none.
 - **Location:** store files live in `docs/store/` instead of the `docs/release-assets/1.0/` the plan suggested; `capture.sh` and `compose.mjs` record how each image was made.
+- **1.0.0:** released through the workflow at `6e2435b` (owner chose to release it now), GitHub Release v1.0.0 marked Latest, uploaded to the internal track as versionCode 1000000. Compared with v0.1.3, nothing under `app/` or `gradle/` changed; the APK has the same file list and, apart from the version, the same manifest; signed with the app signing key.
+- **Handoff:** `docs/store/handoff-1.0.0.md`. Remaining before closing: the owner approves the screenshot alt texts, completes the Console steps and submits; after approval the Play link goes onto both website app pages.
