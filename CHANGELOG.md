@@ -1,5 +1,11 @@
 # mecha-todo-android
 
+## 1.0.0
+
+### Major Changes
+
+- acccf55: First release of MECHA//TODO: a focused to-do list with XP, LINK and COMBO bonuses, ranks from Cadet to Marshal, Standby, Undo, light and dark mode, in English and German. Works offline, without an account or tracking.
+
 ## 0.1.3
 
 ### Patch Changes
