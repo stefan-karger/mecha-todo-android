@@ -47,6 +47,15 @@ PRIVATE BY DESIGN
 
 Questions or feedback: support@stefan-karger.de
 
+### Screenshot alt texts
+
+1. Dark task screen at level 23, rank Captain: LINK active, COMBO 4 of 5, seven tasks in Active with 12 slots, Standby empty.
+2. Light task list right after a completion: a status line reads “Task complete”, +12 XP, COMBO +2.
+3. Dark Settings showing the Captain badge, next rank Major at level 25, level 23 and 670 lifetime XP.
+4. Light task list with a full Active list and three new tasks waiting in Standby.
+5. Dark task list after the first completion of the day: “Task complete”, +15 XP, LINK +5.
+6. Light Settings with the opened “Device-local data” section: tasks stay on this device, backup and transfer are off.
+
 ### Release notes 1.0.0
 
 First release of MECHA//TODO: a focused to-do list with XP, LINK and COMBO bonuses, ranks from Cadet to Marshal, Standby, Undo, light and dark mode, in English and German. Works offline, without an account or tracking.
@@ -93,6 +102,15 @@ PRIVAT VON GRUND AUF
 • App-Sicherung und Geräteübertragung sind bewusst ausgeschaltet. Wenn du die App deinstallierst oder ihren Speicher löschst, sind deine Daten weg. „Lokale Daten löschen“ in den Einstellungen entfernt alles auf einmal.
 
 Fragen oder Feedback: support@stefan-karger.de
+
+### Screenshot-Alternativtexte
+
+1. Dunkle Aufgabenansicht auf Level 23, Rang Hauptmann: LINK aktiv, COMBO 4 von 5, sieben Aufgaben in Aktiv mit 12 Plätzen, Standby leer.
+2. Helle Aufgabenliste direkt nach dem Erledigen: Die Statuszeile meldet „Aufgabe erledigt“, +12 XP, COMBO +2.
+3. Dunkle Einstellungen mit dem Abzeichen des Hauptmanns, nächster Rang Major auf Level 25, Level 23 und 670 Gesamt-XP.
+4. Helle Aufgabenliste mit voller Aktiv-Liste und drei neuen Aufgaben, die in Standby warten.
+5. Dunkle Aufgabenliste nach der ersten erledigten Aufgabe des Tages: „Aufgabe erledigt“, +15 XP, LINK +5.
+6. Helle Einstellungen mit geöffnetem Abschnitt „Daten auf diesem Gerät“: Aufgaben bleiben auf diesem Gerät, Sicherung und Übertragung sind aus.
 
 ### Versionshinweise 1.0.0
 
