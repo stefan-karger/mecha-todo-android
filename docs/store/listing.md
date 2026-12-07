@@ -2,7 +2,7 @@
 
 Draft for owner approval (ticket 18). English (en-US) is the default listing, German (de-DE) the translation. Paste each field into Play Console → "Grow users" → "Store presence" → "Main store listing". `node docs/store/check-listing.mjs` checks the length limits.
 
-Graphics: `docs/store/out/<lang>/` (six phone screenshots, `feature-graphic.png`); app icon: `docs/assets/appicon/google-play-icon.png`.
+Graphics: `docs/store/out/<lang>/` (six phone screenshots, `<lang>_feature-graphic.png`; every file starts with `de_` or `en_`); app icon: `docs/assets/appicon/google-play-icon.png`.
 
 ## en-US
 

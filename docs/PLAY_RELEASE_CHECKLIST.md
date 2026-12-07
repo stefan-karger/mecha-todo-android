@@ -74,8 +74,8 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [x] Englisch und Deutsch jeweils: Titel `Mecha Todo` (höchstens 30 Zeichen), Kurzbeschreibung (höchstens 80), Beschreibung (höchstens 4.000). Freigegeben am 2026-12-03: `docs/store/listing.md`, Längen geprüft mit `node docs/store/check-listing.mjs`.
 - [ ] App-Symbol 512 × 512 (liegt bereits vor: `docs/assets/appicon/google-play-icon.png`).
-- [x] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich). `docs/store/out/<lang>/feature-graphic.png`, freigegeben am 2026-12-03 (Q43).
-- [x] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird. `docs/store/out/<lang>/01…06-*.png`, freigegeben am 2026-12-03 (Q43).
+- [x] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich). `docs/store/out/<lang>/<lang>_feature-graphic.png`, freigegeben am 2026-12-03 (Q43).
+- [x] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird. `docs/store/out/<lang>/<lang>_01…06-*.png`, freigegeben am 2026-12-03 (Q43).
 - [ ] Kategorie "Productivity", Kontakt-E-Mail `support@stefan-karger.de`, Website, Datenschutz-URL (englisch).
 
 ## 7. App-Inhalte (Erklärungen in der Console)
