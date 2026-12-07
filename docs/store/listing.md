@@ -8,14 +8,19 @@ Graphics: `docs/store/out/<lang>/` (six phone screenshots, `feature-graphic.png`
 
 ### App name
 
+```text
 Mecha Todo
+```
 
 ### Short description
 
+```text
 A focused to-do list that levels you up: XP, ranks and streaks. Offline.
+```
 
 ### Full description
 
+```text
 MECHA//TODO turns your to-do list into steady progress. Every finished task earns XP, every level brings you closer to the next rank, and a short Active list keeps you focused on what you can do now.
 
 FOCUS, NOT OVERLOAD
@@ -46,6 +51,7 @@ PRIVATE BY DESIGN
 • App backup and transfer are turned off on purpose, so uninstalling the app or clearing its storage deletes your data. "Erase local data" in Settings removes everything at once.
 
 Questions or feedback: support@stefan-karger.de
+```
 
 ### Screenshot alt texts
 
@@ -58,20 +64,27 @@ Questions or feedback: support@stefan-karger.de
 
 ### Release notes 1.0.0
 
+```text
 First release of MECHA//TODO: a focused to-do list with XP, LINK and COMBO bonuses, ranks from Cadet to Marshal, Standby, Undo, light and dark mode, in English and German. Works offline, without an account or tracking.
+```
 
 ## de-DE
 
 ### App-Name
 
+```text
 Mecha Todo
+```
 
 ### Kurzbeschreibung
 
+```text
 Eine fokussierte To-do-Liste, mit der du aufsteigst: XP, Ränge, Serien. Offline.
+```
 
 ### Vollständige Beschreibung
 
+```text
 MECHA//TODO macht aus deiner To-do-Liste stetigen Fortschritt. Jede erledigte Aufgabe bringt XP, jedes Level bringt dich dem nächsten Rang näher, und eine kurze Aktiv-Liste hält den Blick auf dem, was jetzt dran ist.
 
 FOKUS STATT ÜBERFORDERUNG
@@ -102,6 +115,7 @@ PRIVAT VON GRUND AUF
 • App-Sicherung und Geräteübertragung sind bewusst ausgeschaltet. Wenn du die App deinstallierst oder ihren Speicher löschst, sind deine Daten weg. „Lokale Daten löschen“ in den Einstellungen entfernt alles auf einmal.
 
 Fragen oder Feedback: support@stefan-karger.de
+```
 
 ### Screenshot-Alternativtexte
 
@@ -114,7 +128,9 @@ Fragen oder Feedback: support@stefan-karger.de
 
 ### Versionshinweise 1.0.0
 
+```text
 Erste Version von MECHA//TODO: eine fokussierte To-do-Liste mit XP, LINK- und COMBO-Bonus, Rängen vom Kadett bis zum Marschall, Standby, Rückgängig, hellem und dunklem Modus, auf Deutsch und Englisch. Funktioniert offline, ohne Konto und ohne Tracking.
+```
 
 ## Store settings (both languages)
 
