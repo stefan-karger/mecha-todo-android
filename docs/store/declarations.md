@@ -80,6 +80,17 @@ Google zählt nur Daten als **erhoben**, die die App vom Gerät überträgt. Dat
 
 **Nein.**
 
+## KI-Assets (im Store-Eintrag, Schritt "Bewerten")
+
+**"Assets nicht kennzeichnen"**, Entscheidung des Herausgebers vom 2026-12-07.
+
+- Das App-Symbol stammt aus `docs/assets/appicon_logo.png`, erzeugt mit gpt-image 2.0 (C2PA-Nachweis in der Datei). Screenshots und Feature-Grafik sind echte App-Aufnahmen, per Skript gerahmt.
+- Google verlangt die Kennzeichnung für Assets, die der Entwickler als von den Vorschriften erfasst ansieht ([Hilfe](https://support.google.com/googleplay/android-developer/answer/17262077?hl=en)). Ein stilisiertes Logo ist nach den geprüften Fachartikeln kein Deepfake im Sinne des EU AI Act. Andere Länder wurden nicht geprüft.
+
+## Händlerstatus auf App-Ebene
+
+**Ja**, der Händlerstatus gilt für diese App. Nutzungsbedingungen: leer, es gibt keine.
+
 ## Weitere Erklärungen
 
 Fragt die Console nach Fotos und Videos, Vordergrunddiensten, Vollbild-Intents, exakten Weckern, Standort im Hintergrund oder Kontolöschung: Die App nutzt nichts davon. Diese Erklärungen erscheinen normalerweise nur, wenn das App Bundle die passende Berechtigung enthält oder die App Konten anbietet.

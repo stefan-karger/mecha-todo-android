@@ -132,7 +132,7 @@ Erste Version von MECHA//TODO: eine fokussierte To-do-Liste mit XP, LINK- und CO
 
 | Field | Value |
 | --- | --- |
-| App category | Productivity |
+| App category | Productivity (German Console: "Effizienz") |
 | Tags | Productivity, To-do list (pick the closest offered) |
 | Email | support@stefan-karger.de |
 | Website | https://stefan-karger.de/en/apps/mecha-todo/ (de: https://stefan-karger.de/apps/mecha-todo/) |
