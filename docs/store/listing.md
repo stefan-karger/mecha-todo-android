@@ -49,8 +49,6 @@ PRIVATE BY DESIGN
 • Works completely offline. No account, no ads, no analytics, no tracking.
 • Your tasks are stored only in the app on this device and are never sent anywhere.
 • App backup and transfer are turned off on purpose, so uninstalling the app or clearing its storage deletes your data. "Erase local data" in Settings removes everything at once.
-
-Questions or feedback: support@stefan-karger.de
 ```
 
 ### Screenshot alt texts
@@ -113,8 +111,6 @@ PRIVAT VON GRUND AUF
 • Funktioniert komplett offline. Kein Konto, keine Werbung, keine Analyse, kein Tracking.
 • Deine Aufgaben liegen nur in der App auf diesem Gerät und werden nirgendwohin gesendet.
 • App-Sicherung und Geräteübertragung sind bewusst ausgeschaltet. Wenn du die App deinstallierst oder ihren Speicher löschst, sind deine Daten weg. „Lokale Daten löschen“ in den Einstellungen entfernt alles auf einmal.
-
-Fragen oder Feedback: support@stefan-karger.de
 ```
 
 ### Screenshot-Alternativtexte
