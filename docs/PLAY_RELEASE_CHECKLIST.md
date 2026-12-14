@@ -101,10 +101,10 @@ Alle Antworten mit Begründung stehen in [store/declarations.md](store/declarati
 
 ## 9. Live schalten
 
-- [x] Produktions-Release 1.0.0 (1000000) mit Versionshinweisen angelegt (2026-12-07), noch nicht eingereicht. Vorgabe: Das geprüfte Release aus dem internen Test in die Produktion übernehmen, mit Release Notes in Englisch und Deutsch.
-- [ ] Optional "Verwaltete Veröffentlichung" aktivieren. Dann geht die App nach der Freigabe erst live, wenn du auf "Veröffentlichen" klickst.
-- [ ] Zur Prüfung einreichen. Die Prüfung neuer Apps kann mehrere Tage dauern.
-- [ ] Nach der Freigabe den Store-Eintrag in beiden Sprachen kontrollieren: Name, Entwicklerangaben und Datenschutzlink. Die App einmal frisch aus dem Store installieren.
+- [x] Produktions-Release 1.0.0 (1000000) mit Versionshinweisen angelegt (2026-12-07). Vorgabe: Das geprüfte Release aus dem internen Test in die Produktion übernehmen, mit Release Notes in Englisch und Deutsch.
+- [x] Optional "Verwaltete Veröffentlichung" aktivieren (2026-12-07 eingeschaltet). Dann geht die App nach der Freigabe erst live, wenn du auf "Veröffentlichen" klickst.
+- [x] Zur Prüfung einreichen (2026-12-07). Freigegeben am 2026-12-10, veröffentlicht am 2026-12-14. Die Prüfung neuer Apps kann mehrere Tage dauern.
+- [x] Nach der Freigabe den Store-Eintrag in beiden Sprachen kontrollieren: Name, Entwicklerangaben und Datenschutzlink (2026-12-14: lädt ohne Anmeldung, beide Sprachen stimmen). Die App einmal frisch aus dem Store installieren.
 
 ## 10. Jedes weitere Update
 
