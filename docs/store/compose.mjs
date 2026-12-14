@@ -5,7 +5,7 @@
 //
 //   node docs/store/compose.mjs
 //
-// Writes docs/store/out/<lang>/NN-<motif>.png and feature-graphic.png (with the green line, Q43).
+// Writes docs/store/out/<lang>/<lang>_NN-<motif>.png and <lang>_feature-graphic.png (with the green line, Q43).
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -120,8 +120,8 @@ for (const [lang, text] of Object.entries(copy)) {
   mkdirSync(out, { recursive: true })
   shots.forEach(([name, theme, crop], index) => {
     const image = pathToFileURL(join(here, "raw", lang, `${name}-${theme}.png`)).href
-    render(screenshotPage(text.motifs[index], theme, crop, image, base), join(out, `${name}.png`), 1080, 1920)
+    render(screenshotPage(text.motifs[index], theme, crop, image, base), join(out, `${lang}_${name}.png`), 1080, 1920)
   })
   const hero = pathToFileURL(join(here, "raw", lang, "01-focus-dark.png")).href
-  render(featurePage(text.tagline, hero, base, true), join(out, "feature-graphic.png"), 1024, 500)
+  render(featurePage(text.tagline, hero, base, true), join(out, `${lang}_feature-graphic.png`), 1024, 500)
 }

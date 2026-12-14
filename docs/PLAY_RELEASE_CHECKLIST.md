@@ -32,7 +32,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
   - Beide Seiten verlinken aufeinander.
   - Googles Anforderungen: HTTPS mit gültigem Zertifikat, weltweit ohne Login und ohne Geoblocking erreichbar, normale Webseite statt PDF, klar als Datenschutzerklärung betitelt, App oder Herausgeber genannt. Eine Sprache schreibt Google nicht vor. Weil die App standardmäßig englisch ist, brauchst du trotzdem beide Fassungen.
 - [x] **Text beider Fassungen (ich).** Der Entwurf steht im Website-PR. Vor dem Release prüfe ich ihn gegen das tatsächliche Verhalten der fertigen App. Jede Webseite muss wörtlich mit dem Text in den App-Einstellungen derselben Sprache übereinstimmen. Stelle die Seiten erst online, wenn die Release-Version feststeht. Am 2026-12-03 gegen Release-Kandidat 0.1.2 geprüft, GitHub-Vertrieb ergänzt; `node scripts/check-privacy-policy.mjs` bestätigt, dass App und Live-Seiten absatzgenau übereinstimmen.
-- [ ] **Support-E-Mail testen:** eine Testmail an `support@stefan-karger.de` schicken und den Empfang prüfen. Vermutlich schon durch den Bestätigungscode der Play Console bei der Kontoerstellung erledigt; noch vom Herausgeber zu bestätigen.
+- [x] **Support-E-Mail getestet** (2026-12-07): Testmail an `support@stefan-karger.de` kommt an.
 
 ## 3. Play-Console-Organisationskonto (nach Eingang der D-U-N-S-Nummer)
 
@@ -54,7 +54,7 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 
 - [x] App in der Console angelegt (2026-12-03): Name "Mecha Todo", Standardsprache Englisch (USA), Typ App (kein Spiel), kostenlos. "Automatischer Schutz" deaktiviert (Q42).
   - Achtung: Eine einmal kostenlos veröffentlichte App lässt sich nicht mehr auf kostenpflichtig umstellen. Das passt zur Entscheidung "kostenlos, ohne Käufe".
-- [ ] Übersetzung Deutsch (de-DE) für den Store-Eintrag hinzufügen.
+- [x] Übersetzung Deutsch (de-DE) für den Store-Eintrag hinzufügen.
 - [x] Paketname `stefankarger.mechatodo` beim Anlegen festgelegt (2026-12-03).
 - [x] **Signaturstrategie:** eigener App-Signaturschlüssel. Damit sind die GitHub-APK und die Play-Installation gegenseitig aktualisierbar (IDEA Abschnitt 14).
 - [x] **App-Signaturschlüssel erzeugen (ich, mit dir).** Keystore und Passwörter gehören in deinen Passwortmanager plus ein Offline-Backup und sonst nur in die GitHub-Secrets, niemals ins Repository. Erledigt am 2026-12-01: `mecha-todo-release.jks`, Alias `mecha-todo`, SHA-256 des Zertifikats `16387d9fcb47ba29a44ea18838d6ccd6899ea3eef5e58ad2a3c49757bc21f764`.
@@ -73,24 +73,24 @@ Die Liste ist nach Vorlaufzeit sortiert. Punkte mit "(ich)" bereitet die Impleme
 ## 6. Store-Eintrag (Inhalte liefere ich, du prüfst)
 
 - [x] Englisch und Deutsch jeweils: Titel `Mecha Todo` (höchstens 30 Zeichen), Kurzbeschreibung (höchstens 80), Beschreibung (höchstens 4.000). Freigegeben am 2026-12-03: `docs/store/listing.md`, Längen geprüft mit `node docs/store/check-listing.mjs`.
-- [ ] App-Symbol 512 × 512 (liegt bereits vor: `docs/assets/appicon/google-play-icon.png`).
-- [x] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich). `docs/store/out/<lang>/feature-graphic.png`, freigegeben am 2026-12-03 (Q43).
-- [x] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird. `docs/store/out/<lang>/01…06-*.png`, freigegeben am 2026-12-03 (Q43).
-- [ ] Kategorie "Productivity", Kontakt-E-Mail `support@stefan-karger.de`, Website, Datenschutz-URL (englisch).
+- [x] App-Symbol 512 × 512 (liegt bereits vor: `docs/assets/appicon/google-play-icon.png`).
+- [x] Feature-Grafik 1024 × 500 in Englisch und Deutsch (ich). `docs/store/out/<lang>/<lang>_feature-graphic.png`, freigegeben am 2026-12-03 (Q43).
+- [x] Sechs Smartphone-Screenshots je Sprache, hell und dunkel, aus der echten App in der jeweiligen Sprache (ich). Tablet-Screenshots, falls die App für Tablets beworben wird. `docs/store/out/<lang>/<lang>_01…06-*.png`, freigegeben am 2026-12-03 (Q43).
+- [x] Kategorie "Productivity", Kontakt-E-Mail `support@stefan-karger.de`, Website, Datenschutz-URL (englisch).
 
 ## 7. App-Inhalte (Erklärungen in der Console)
 
 Alle Antworten mit Begründung stehen in [store/declarations.md](store/declarations.md) (Entwurf vom 2026-12-04 aus dem Audit der Release-Version 0.1.3).
 
-- [ ] Datenschutzerklärung: englische URL aus Abschnitt 2.
-- [ ] Datensicherheit (Data safety): "keine Daten erhoben oder geteilt", bestätigt durch das Audit der Release-Version 0.1.3.
-- [ ] Werbung: "enthält keine Werbung".
-- [ ] App-Zugriff: keine Anmeldung nötig, alle Funktionen frei zugänglich.
-- [ ] Inhaltsbewertung: IARC-Fragebogen ausfüllen.
-- [ ] Zielgruppe: 13–15, 16–17 und 18+.
-- [ ] Gesundheit, Finanzfunktionen, Regierungs-App und News: jeweils "nein".
-- [ ] Werbe-ID: wird nicht verwendet.
-- [ ] Länder: alle, die das Konto zulässt.
+- [x] Datenschutzerklärung: englische URL aus Abschnitt 2.
+- [x] Datensicherheit (Data safety): "keine Daten erhoben oder geteilt", bestätigt durch das Audit der Release-Version 0.1.3.
+- [x] Werbung: "enthält keine Werbung".
+- [x] App-Zugriff: keine Anmeldung nötig, alle Funktionen frei zugänglich.
+- [x] Inhaltsbewertung: IARC-Fragebogen ausfüllen.
+- [x] Zielgruppe: 13–15, 16–17 und 18+.
+- [x] Gesundheit, Finanzfunktionen, Regierungs-App und News: jeweils "nein".
+- [x] Werbe-ID: wird nicht verwendet.
+- [x] Länder: alle, die das Konto zulässt.
 
 ## 8. Vor dem Live-Schalten
 
@@ -101,10 +101,10 @@ Alle Antworten mit Begründung stehen in [store/declarations.md](store/declarati
 
 ## 9. Live schalten
 
-- [ ] Das geprüfte Release aus dem internen Test in die Produktion übernehmen, mit Release Notes in Englisch und Deutsch.
-- [ ] Optional "Verwaltete Veröffentlichung" aktivieren. Dann geht die App nach der Freigabe erst live, wenn du auf "Veröffentlichen" klickst.
-- [ ] Zur Prüfung einreichen. Die Prüfung neuer Apps kann mehrere Tage dauern.
-- [ ] Nach der Freigabe den Store-Eintrag in beiden Sprachen kontrollieren: Name, Entwicklerangaben und Datenschutzlink. Die App einmal frisch aus dem Store installieren.
+- [x] Produktions-Release 1.0.0 (1000000) mit Versionshinweisen angelegt (2026-12-07). Vorgabe: Das geprüfte Release aus dem internen Test in die Produktion übernehmen, mit Release Notes in Englisch und Deutsch.
+- [x] Optional "Verwaltete Veröffentlichung" aktivieren (2026-12-07 eingeschaltet). Dann geht die App nach der Freigabe erst live, wenn du auf "Veröffentlichen" klickst.
+- [x] Zur Prüfung einreichen (2026-12-07). Freigegeben am 2026-12-10, veröffentlicht am 2026-12-14. Die Prüfung neuer Apps kann mehrere Tage dauern.
+- [x] Nach der Freigabe den Store-Eintrag in beiden Sprachen kontrollieren: Name, Entwicklerangaben und Datenschutzlink (2026-12-14: lädt ohne Anmeldung, beide Sprachen stimmen). Die App einmal frisch aus dem Store installieren.
 
 ## 10. Jedes weitere Update
 

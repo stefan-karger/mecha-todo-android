@@ -48,8 +48,8 @@ Alle Antworten für "App-Inhalte" stehen in [declarations.md](declarations.md). 
 | Versionshinweise 1.0.0 en-US und de-DE | [listing.md](listing.md) | freigegeben 2026-12-03 |
 | Alt-Texte der Screenshots | [listing.md](listing.md) | Entwurf, Freigabe offen |
 | App-Symbol 512 × 512 | `docs/assets/appicon/google-play-icon.png` | freigegeben |
-| Feature-Grafik 1024 × 500 | `docs/store/out/<lang>/feature-graphic.png` | freigegeben 2026-12-03 |
-| Sechs Smartphone-Screenshots je Sprache | `docs/store/out/<lang>/01…06-*.png` | freigegeben 2026-12-03 |
+| Feature-Grafik 1024 × 500 | `docs/store/out/<lang>/<lang>_feature-graphic.png` | freigegeben 2026-12-03 |
+| Sechs Smartphone-Screenshots je Sprache | `docs/store/out/<lang>/<lang>_01…06-*.png` | freigegeben 2026-12-03 |
 | Datenschutzerklärung | https://stefan-karger.de/en/apps/mecha-todo/privacy-policy/ | online, gleicht der App (`node scripts/check-privacy-policy.mjs`) |
 
 ## Verbleibende Schritte in der Console

@@ -16,8 +16,8 @@ for (const language of text.split(/^## /m).slice(1)) {
     const [title, ...rest] = section.split("\n")
     const limit = limits[title.trim()]
     if (!limit) continue
-    // Play counts characters (code points); the field is the trimmed section body.
-    const length = [...rest.join("\n").trim()].length
+    // Play counts characters (code points); the field is the content of the section's code block.
+    const length = [...rest.join("\n").split("```")[1].replace("text\n", "").trim()].length
     const ok = length <= limit
     failed ||= !ok
     console.log(`${ok ? "ok  " : "FAIL"} ${code} · ${title.trim()}: ${length} / ${limit}`)

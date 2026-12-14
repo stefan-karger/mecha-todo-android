@@ -2,20 +2,25 @@
 
 Draft for owner approval (ticket 18). English (en-US) is the default listing, German (de-DE) the translation. Paste each field into Play Console → "Grow users" → "Store presence" → "Main store listing". `node docs/store/check-listing.mjs` checks the length limits.
 
-Graphics: `docs/store/out/<lang>/` (six phone screenshots, `feature-graphic.png`); app icon: `docs/assets/appicon/google-play-icon.png`.
+Graphics: `docs/store/out/<lang>/` (six phone screenshots, `<lang>_feature-graphic.png`; every file starts with `de_` or `en_`); app icon: `docs/assets/appicon/google-play-icon.png`.
 
 ## en-US
 
 ### App name
 
+```text
 Mecha Todo
+```
 
 ### Short description
 
+```text
 A focused to-do list that levels you up: XP, ranks and streaks. Offline.
+```
 
 ### Full description
 
+```text
 MECHA//TODO turns your to-do list into steady progress. Every finished task earns XP, every level brings you closer to the next rank, and a short Active list keeps you focused on what you can do now.
 
 FOCUS, NOT OVERLOAD
@@ -44,8 +49,7 @@ PRIVATE BY DESIGN
 • Works completely offline. No account, no ads, no analytics, no tracking.
 • Your tasks are stored only in the app on this device and are never sent anywhere.
 • App backup and transfer are turned off on purpose, so uninstalling the app or clearing its storage deletes your data. "Erase local data" in Settings removes everything at once.
-
-Questions or feedback: support@stefan-karger.de
+```
 
 ### Screenshot alt texts
 
@@ -58,20 +62,27 @@ Questions or feedback: support@stefan-karger.de
 
 ### Release notes 1.0.0
 
+```text
 First release of MECHA//TODO: a focused to-do list with XP, LINK and COMBO bonuses, ranks from Cadet to Marshal, Standby, Undo, light and dark mode, in English and German. Works offline, without an account or tracking.
+```
 
 ## de-DE
 
 ### App-Name
 
+```text
 Mecha Todo
+```
 
 ### Kurzbeschreibung
 
+```text
 Eine fokussierte To-do-Liste, mit der du aufsteigst: XP, Ränge, Serien. Offline.
+```
 
 ### Vollständige Beschreibung
 
+```text
 MECHA//TODO macht aus deiner To-do-Liste stetigen Fortschritt. Jede erledigte Aufgabe bringt XP, jedes Level bringt dich dem nächsten Rang näher, und eine kurze Aktiv-Liste hält den Blick auf dem, was jetzt dran ist.
 
 FOKUS STATT ÜBERFORDERUNG
@@ -100,8 +111,7 @@ PRIVAT VON GRUND AUF
 • Funktioniert komplett offline. Kein Konto, keine Werbung, keine Analyse, kein Tracking.
 • Deine Aufgaben liegen nur in der App auf diesem Gerät und werden nirgendwohin gesendet.
 • App-Sicherung und Geräteübertragung sind bewusst ausgeschaltet. Wenn du die App deinstallierst oder ihren Speicher löschst, sind deine Daten weg. „Lokale Daten löschen“ in den Einstellungen entfernt alles auf einmal.
-
-Fragen oder Feedback: support@stefan-karger.de
+```
 
 ### Screenshot-Alternativtexte
 
@@ -114,13 +124,15 @@ Fragen oder Feedback: support@stefan-karger.de
 
 ### Versionshinweise 1.0.0
 
+```text
 Erste Version von MECHA//TODO: eine fokussierte To-do-Liste mit XP, LINK- und COMBO-Bonus, Rängen vom Kadett bis zum Marschall, Standby, Rückgängig, hellem und dunklem Modus, auf Deutsch und Englisch. Funktioniert offline, ohne Konto und ohne Tracking.
+```
 
 ## Store settings (both languages)
 
 | Field | Value |
 | --- | --- |
-| App category | Productivity |
+| App category | Productivity (German Console: "Effizienz") |
 | Tags | Productivity, To-do list (pick the closest offered) |
 | Email | support@stefan-karger.de |
 | Website | https://stefan-karger.de/en/apps/mecha-todo/ (de: https://stefan-karger.de/apps/mecha-todo/) |
